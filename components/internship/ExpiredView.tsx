@@ -1,25 +1,45 @@
 'use client'
 
-import { ExternalLink, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { ExternalLink, RotateCcw, Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { updateApplication } from '@/lib/internship/supabase'
+import { updateApplication, clearExpiredApplications } from '@/lib/internship/supabase'
 import { formatShortDate } from '@/lib/internship/dates'
 import { daysSinceScraped, MAX_POSTING_AGE_DAYS } from '@/lib/internship/expiry'
 import type { Application } from '@/types/internship'
-import { LaneBadge, CityBadge } from './ui'
+import { LaneBadge, CityBadge, Button } from './ui'
 
 export default function ExpiredView({
   applications,
   expiryDays,
   onChange,
+  onCleared,
   onOpen,
 }: {
   applications: Application[]
   expiryDays: number
   onChange: (app: Application) => void
+  onCleared: (ids: string[], at: string) => void
   onOpen: (a: Application) => void
 }) {
   const sorted = [...applications].sort((a, b) => (b.scraped_at ?? '').localeCompare(a.scraped_at ?? ''))
+
+  const [clearing, setClearing] = useState(false)
+
+  async function clearAll() {
+    const n = sorted.length
+    if (!confirm(`Clear all ${n} expired posting${n === 1 ? '' : 's'}? They can't be restored, and the scan won't re-add them.`)) return
+    setClearing(true)
+    try {
+      const ids = sorted.map(a => a.id)
+      const at = await clearExpiredApplications(createClient(), ids)
+      onCleared(ids, at)
+    } catch (e) {
+      alert(`Couldn't clear expired postings: ${e instanceof Error ? e.message : String(e)}`)
+    } finally {
+      setClearing(false)
+    }
+  }
 
   async function restore(app: Application) {
     await updateApplication(createClient(), app.id, { expiry_kept: true })
@@ -28,12 +48,22 @@ export default function ExpiredView({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[13px] max-w-[620px]" style={{ color: 'var(--iven-muted)' }}>
-        Postings the scan found that were posted over {MAX_POSTING_AGE_DAYS} days ago, or sat in Wishlist for {expiryDays}+
-        days without an application. They&apos;re
-        hidden from the board and reminders, and staying here keeps the scan from re-adding them. Restore one to put it
-        back on the board for good. Change the window in Settings.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="text-[13px] max-w-[620px]" style={{ color: 'var(--iven-muted)' }}>
+          Postings the scan found that were posted over {MAX_POSTING_AGE_DAYS} days ago, or sat in Wishlist for {expiryDays}+
+          days without an application. They&apos;re
+          hidden from the board and reminders, and staying here keeps the scan from re-adding them. Restore one to put it
+          back on the board for good. Change the window in Settings.
+        </p>
+        {sorted.length > 0 && (
+          <Button variant="danger" onClick={clearAll} disabled={clearing} title="Remove every expired posting from this list">
+            <span className="inline-flex items-center gap-1.5">
+              <Trash2 size={12} />
+              {clearing ? 'Clearing…' : `Clear all (${sorted.length})`}
+            </span>
+          </Button>
+        )}
+      </div>
 
       {sorted.length === 0 ? (
         <div

@@ -144,6 +144,8 @@ export interface Application {
   posted_at: string | null
   /** Restored from Expired by hand, so it no longer auto-expires. */
   expiry_kept: boolean
+  /** Cleared out of the Expired tab; kept only so the scan's dedupe still sees it. */
+  expiry_cleared_at: string | null
   created_at: string
   updated_at: string
 }

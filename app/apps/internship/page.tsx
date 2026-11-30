@@ -154,7 +154,10 @@ function InternshipTracker() {
     const now = new Date()
     const live: Application[] = []
     const gone: Application[] = []
-    for (const a of applications) (isExpired(a, expiryDays, now) ? gone : live).push(a)
+    for (const a of applications) {
+      if (!isExpired(a, expiryDays, now)) live.push(a)
+      else if (!a.expiry_cleared_at) gone.push(a)
+    }
     return [live, gone]
   }, [applications, expiryDays])
 
@@ -274,6 +277,10 @@ function InternshipTracker() {
               applications={expired}
               expiryDays={expiryDays}
               onChange={updated => setApplications(prev => prev.map(a => (a.id === updated.id ? updated : a)))}
+              onCleared={(ids, at) => {
+                const cleared = new Set(ids)
+                setApplications(prev => prev.map(a => (cleared.has(a.id) ? { ...a, expiry_cleared_at: at } : a)))
+              }}
               onOpen={openApp}
             />
           )}

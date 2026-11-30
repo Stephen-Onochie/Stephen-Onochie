@@ -40,6 +40,7 @@ export function isExpired(
   now: Date = new Date()
 ): boolean {
   if (app.stage !== 'wishlist' || app.expiry_kept) return false
+  if (app.expiry_cleared_at) return true
   const days = daysSinceScraped(app, now)
   if (days === null) return false
   return days >= expiryDays || hoursSincePosted(app, now) > MAX_POSTING_AGE_DAYS * 24
