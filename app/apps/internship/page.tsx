@@ -43,7 +43,7 @@ import { Button } from '@/components/internship/ui'
 import ApplyTracker from '@/components/internship/ApplyTracker'
 import ApplyCelebration, { type CelebrationEvent } from '@/components/internship/ApplyCelebration'
 import { applyPace } from '@/lib/internship/reminders'
-import { isExpired, inPostedWindow, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
+import { isExpired, sortByPosted, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
 
 type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'dashboard' | 'settings'
 const TABS: { key: Tab; label: string }[] = [
@@ -163,19 +163,18 @@ function InternshipTracker() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    const now = new Date()
-    return active.filter(a => {
+    const matches = active.filter(a => {
       if (filters.lane !== 'all' && a.lane !== filters.lane) return false
       if (filters.city !== 'all' && a.city_tag !== filters.city) return false
       if (filters.roleType !== 'all' && a.role_type !== filters.roleType) return false
       if (filters.priority !== 'all' && a.priority !== filters.priority) return false
       if (filters.referral !== 'all' && a.referral_status !== filters.referral) return false
       if (filters.area !== 'all' && a.focus_area_id !== filters.area) return false
-      if (!inPostedWindow(a, filters.posted, now)) return false
       if (filters.paidOnly && a.is_paid_confirmed) return false
       if (q && !a.company.toLowerCase().includes(q) && !a.role_title.toLowerCase().includes(q)) return false
       return true
     })
+    return sortByPosted(matches, filters.sort)
   }, [active, filters, search])
 
   function openApp(a: Application) {
@@ -268,6 +267,7 @@ function InternshipTracker() {
                 }}
                 onOpen={openApp}
                 view={view}
+                postedSort={filters.sort}
               />
             </>
           )}

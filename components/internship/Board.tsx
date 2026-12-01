@@ -18,7 +18,7 @@ import { moveApplicationStage, stageChangePatch } from '@/lib/internship/supabas
 import type { Application, Stage } from '@/types/internship'
 import { STAGES, STAGE_LABELS } from '@/types/internship'
 import { daysUntil, formatShortDate } from '@/lib/internship/dates'
-import { daysSinceScraped, scrapedAgoLabel, hoursSincePosted, postedAgoLabel } from '@/lib/internship/expiry'
+import { daysSinceScraped, scrapedAgoLabel, hoursSincePosted, postedAgoLabel, type PostedSort } from '@/lib/internship/expiry'
 import { LaneBadge, CityBadge, PriorityDot, ReferralPill } from './ui'
 
 function Card({
@@ -142,12 +142,14 @@ export default function Board({
   onChange,
   onOpen,
   view,
+  postedSort,
 }: {
   applications: Application[]
   expiryDays: number
   onChange: (apps: Application[]) => void
   onOpen: (a: Application) => void
   view: 'board' | 'table'
+  postedSort: PostedSort | 'all'
 }) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
@@ -188,7 +190,15 @@ export default function Board({
   }
 
   if (view === 'table') {
-    return <TableView applications={applications} onOpen={onOpen} />
+    // Remount on sort change so a posted sort takes over from any clicked column.
+    return (
+      <TableView
+        key={postedSort}
+        applications={applications}
+        onOpen={onOpen}
+        initialSortKey={postedSort === 'all' ? 'updated_at' : null}
+      />
+    )
   }
 
   return (
@@ -206,14 +216,17 @@ export default function Board({
 function TableView({
   applications,
   onOpen,
+  initialSortKey,
 }: {
   applications: Application[]
   onOpen: (a: Application) => void
+  initialSortKey: keyof Application | null
 }) {
-  const [sortKey, setSortKey] = useState<keyof Application>('updated_at')
+  const [sortKey, setSortKey] = useState<keyof Application | null>(initialSortKey)
   const [asc, setAsc] = useState(false)
 
   const sorted = useMemo(() => {
+    if (!sortKey) return applications
     const copy = [...applications]
     copy.sort((a, b) => {
       const av = a[sortKey] ?? ''

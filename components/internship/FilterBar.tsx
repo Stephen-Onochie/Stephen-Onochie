@@ -2,7 +2,7 @@
 
 import { Search, LayoutGrid, List } from 'lucide-react'
 import type { Lane, CityTag, RoleType, Priority, ReferralStatus } from '@/types/internship'
-import { POSTED_WINDOW_LABELS, type PostedWindow } from '@/lib/internship/expiry'
+import { POSTED_SORT_LABELS, type PostedSort } from '@/lib/internship/expiry'
 import {
   LANE_LABELS,
   CITY_LABELS,
@@ -18,7 +18,7 @@ export interface Filters {
   priority: Priority | 'all'
   referral: ReferralStatus | 'all'
   area: string | 'all'
-  posted: PostedWindow
+  sort: PostedSort | 'all'
   paidOnly: boolean
 }
 
@@ -29,7 +29,7 @@ export const EMPTY_FILTERS: Filters = {
   priority: 'all',
   referral: 'all',
   area: 'all',
-  posted: 'all',
+  sort: 'all',
   paidOnly: false,
 }
 
@@ -150,7 +150,7 @@ export default function FilterBar({
       <RoleSelect filters={filters} onChange={onChange} areaOptions={areaOptions} />
       <FilterSelect value={filters.priority} onChange={v => onChange({ ...filters, priority: v })} options={PRIORITY_LABELS} allLabel="All Priority" />
       <FilterSelect value={filters.referral} onChange={v => onChange({ ...filters, referral: v })} options={REFERRAL_LABELS} allLabel="All Referral" />
-      <FilterSelect value={filters.posted} onChange={v => onChange({ ...filters, posted: v })} options={POSTED_WINDOW_LABELS} allLabel="Posted Anytime" />
+      <FilterSelect value={filters.sort} onChange={v => onChange({ ...filters, sort: v })} options={POSTED_SORT_LABELS} allLabel="Default Order" />
 
       <button
         onClick={() => onChange({ ...filters, paidOnly: !filters.paidOnly })}
