@@ -3,7 +3,7 @@
 // views and click tracking skip any browser carrying the flag.
 const OWNER_FLAG_KEY = 'iven-owner'
 
-const PRIVATE_PATH_PREFIXES = ['/apps', '/login', '/auth']
+const PRIVATE_PATH_PREFIXES = ['/apps', '/login', '/auth', '/wishlist']
 
 export function isPrivatePath(pathname: string): boolean {
   return PRIVATE_PATH_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`))
