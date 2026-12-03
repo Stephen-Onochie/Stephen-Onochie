@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { itemSpecSchema, itemDimsSchema, normalizeSpecCandidate, type ItemSpec } from '@/lib/dorm/spec'
+import { openRouterChat } from '@/lib/openrouter'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 function systemPrompt(name: string, wFt: number, dFt: number, hFt: number) {
   return (
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
   if (!dims.success) return NextResponse.json({ error: 'Invalid dims' }, { status: 400 })
   const wFt = dims.data.w / 12, dFt = dims.data.d / 12, hFt = dims.data.h / 12
 
-  const model = process.env.DORM_VISION_MODEL || process.env.OPENROUTER_MODEL || DEFAULT_MODEL
+  const preferred = [process.env.DORM_VISION_MODEL, process.env.OPENROUTER_MODEL]
   const userContent: unknown[] = [
     { type: 'image_url', image_url: { url: body.image } },
     {
@@ -80,11 +80,7 @@ export async function POST(request: Request) {
       { role: 'user', content: userContent },
     ]
     if (extraNote) messages.push({ role: 'user', content: extraNote })
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature: 0.2 }),
-    })
+    const res = await openRouterChat(apiKey!, { messages, temperature: 0.2 }, preferred)
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     const json = await res.json()
     return String(json.choices?.[0]?.message?.content ?? '')

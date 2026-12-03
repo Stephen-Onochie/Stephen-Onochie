@@ -3,10 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { fetchDailySeries } from '@/lib/health/aggregate'
 import { getMetricDef } from '@/lib/health/metrics'
 import type { DateRange } from '@/types/health'
+import { openRouterChat } from '@/lib/openrouter'
 
 export const dynamic = 'force-dynamic'
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 const MAX_TOOL_ROUNDS = 5
 
 // Tool the model calls to pull aggregated data for a metric it cares about.
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
   const availableTypes = (typeRows ?? []).map((r: { metric_type: string }) => r.metric_type)
   const menu = availableTypes.map((t: string) => `${t} (${getMetricDef(t).label}, ${getMetricDef(t).unit})`).join(', ')
 
-  const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL
+  const preferred = [process.env.OPENROUTER_MODEL]
   const messages: any[] = [
     {
       role: 'system',
@@ -82,11 +82,7 @@ export async function POST(request: Request) {
   ]
 
   async function callModel(msgs: any[]) {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages: msgs, tools: TOOLS, temperature: 0.4 }),
-    })
+    const res = await openRouterChat(apiKey!, { messages: msgs, tools: TOOLS, temperature: 0.4 }, preferred)
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     return res.json()
   }
@@ -123,11 +119,7 @@ export async function POST(request: Request) {
       }
     }
     // Ran out of tool rounds — ask for a final answer with no more tools.
-    const final = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature: 0.4 }),
-    }).then(r => r.json())
+    const final = await openRouterChat(apiKey, { messages, temperature: 0.4 }, preferred).then(r => r.json())
     return NextResponse.json({ answer: final.choices?.[0]?.message?.content ?? '' })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Q&A failed'

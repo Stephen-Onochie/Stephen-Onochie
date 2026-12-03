@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { todoUserId } from '@/lib/todo/admin'
 import type { Todo, TodoList, TriageSuggestion } from '@/types/todo'
+import { openRouterChat } from '@/lib/openrouter'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 // Nightly inbox auto-triage. Reads untriaged inbox tasks and asks the model to
 // suggest a project + priority + due date. Suggestions are STAGED into
@@ -47,7 +47,6 @@ export async function GET(request: Request) {
   const tasks = (taskRows as Todo[]) ?? []
   if (!tasks.length) return NextResponse.json({ triaged: 0, reason: 'no untriaged inbox items' })
 
-  const model = process.env.TODO_TRIAGE_MODEL || process.env.OPENROUTER_MODEL || DEFAULT_MODEL
   const projectList = projects.map(p => `${p.name} (id: ${p.id})`).join(', ')
 
   const system =
@@ -59,18 +58,17 @@ export async function GET(request: Request) {
 
   let suggestions: { task_id: string; project_id: string | null; priority: number; due_at: string | null }[] = []
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
+    const res = await openRouterChat(
+      apiKey,
+      {
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: userMsg },
         ],
         temperature: 0,
-      }),
-    })
+      },
+      [process.env.TODO_TRIAGE_MODEL, process.env.OPENROUTER_MODEL]
+    )
     if (!res.ok) throw new Error(`OpenRouter ${res.status}`)
     const json = await res.json()
     const raw = String(json.choices?.[0]?.message?.content ?? '')
