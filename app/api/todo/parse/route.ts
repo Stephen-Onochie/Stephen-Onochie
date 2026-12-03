@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { openRouterChat } from '@/lib/openrouter'
 
 export const dynamic = 'force-dynamic'
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 const parsedSchema = z.object({
   title: z.string(),
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   if (!text) return NextResponse.json({ error: 'text is required' }, { status: 400 })
   const projects = Array.isArray(body.projects) ? body.projects.filter(p => typeof p === 'string') : []
 
-  const model = process.env.TODO_PARSE_MODEL || process.env.OPENROUTER_MODEL || DEFAULT_MODEL
+  const preferred = [process.env.TODO_PARSE_MODEL, process.env.OPENROUTER_MODEL]
 
   async function callModel(extraNote?: string): Promise<string> {
     const messages: unknown[] = [
@@ -59,11 +59,7 @@ export async function POST(request: Request) {
       { role: 'user', content: text! },
     ]
     if (extraNote) messages.push({ role: 'user', content: extraNote })
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature: 0 }),
-    })
+    const res = await openRouterChat(apiKey!, { messages, temperature: 0 }, preferred)
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     const json = await res.json()
     return String(json.choices?.[0]?.message?.content ?? '')

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { openRouterChat } from '@/lib/openrouter'
 
 // Suggests companies (and search terms) for a focus area the owner is
 // exploring, via OpenRouter with web search so the list reflects who is
@@ -8,7 +9,6 @@ import { createClient } from '@/lib/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 interface Suggestion {
   company: string
@@ -57,19 +57,18 @@ export async function POST(request: Request) {
     (existing.length ? ` Exclude: ${existing.join(', ')}.` : '')
 
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
+    const res = await openRouterChat(
+      apiKey,
+      {
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: user_msg },
         ],
         plugins: [{ id: 'web', max_results: 8 }],
         temperature: 0.3,
-      }),
-    })
+      },
+      [process.env.OPENROUTER_MODEL]
+    )
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     const json = await res.json()
     const content: string = json.choices?.[0]?.message?.content ?? ''

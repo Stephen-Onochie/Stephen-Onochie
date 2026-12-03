@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { openRouterChat } from '@/lib/openrouter'
 
 // Generates a short company bio + the skills they typically hire for, using
 // OpenRouter with its web-search plugin so the summary reflects current info.
@@ -7,8 +8,6 @@ import { createClient } from '@/lib/supabase/server'
 // surfaces rather than writing anything on failure.
 
 export const dynamic = 'force-dynamic'
-
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -36,7 +35,6 @@ export async function POST(request: Request) {
   if (!company) return NextResponse.json({ error: 'company is required' }, { status: 400 })
   const roleTitle = body.role_title?.trim()
 
-  const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL
   const messages = [
     {
       role: 'system',
@@ -61,16 +59,11 @@ export async function POST(request: Request) {
   ]
 
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages,
-        plugins: [{ id: 'web', max_results: 5 }],
-        temperature: 0.3,
-      }),
-    })
+    const res = await openRouterChat(
+      apiKey,
+      { messages, plugins: [{ id: 'web', max_results: 5 }], temperature: 0.3 },
+      [process.env.OPENROUTER_MODEL]
+    )
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     const json = await res.json()
     const notes = json.choices?.[0]?.message?.content?.trim()
