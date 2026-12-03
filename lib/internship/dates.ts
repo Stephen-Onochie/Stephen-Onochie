@@ -52,8 +52,10 @@ export function isSunday(now: Date = new Date()): boolean {
   return easternWeekday(now) === 0
 }
 
+const SHORT_DATE_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+
 export function formatShortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return SHORT_DATE_FMT.format(new Date(iso))
 }
 
 export function formatDateTime(iso: string): string {
