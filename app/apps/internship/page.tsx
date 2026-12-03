@@ -281,9 +281,9 @@ function InternshipTracker() {
               applications={expired}
               expiryDays={expiryDays}
               onChange={updated => setApplications(prev => prev.map(a => (a.id === updated.id ? updated : a)))}
-              onCleared={(ids, at) => {
+              onCleared={ids => {
                 const cleared = new Set(ids)
-                setApplications(prev => prev.map(a => (cleared.has(a.id) ? { ...a, expiry_cleared_at: at } : a)))
+                setApplications(prev => prev.filter(a => !cleared.has(a.id)))
               }}
               onOpen={openApp}
             />

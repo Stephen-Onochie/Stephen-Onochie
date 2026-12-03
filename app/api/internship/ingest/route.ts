@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { dedupeKeys, computePriority } from '@/lib/internship/ingest'
 import { buildIngestEmail } from '@/lib/internship/ingest-email'
 import { daysUntil } from '@/lib/internship/dates'
-import { isPostingTooOld } from '@/lib/internship/expiry'
+import { isPostingTooOld, isExpired, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
 import type {
   IngestRequest,
   IngestResponse,
@@ -12,6 +12,7 @@ import type {
   CityTag,
   Lane,
   RoleType,
+  Application,
 } from '@/types/internship'
 
 export const dynamic = 'force-dynamic'
@@ -21,6 +22,58 @@ const INSERT_CAP = 50
 // so inserts from the last few minutes count against it.
 const RUN_WINDOW_MS = 15 * 60_000
 const PAGE = 1000
+// Expired scan cards beyond the newest few are deleted after every scan; their
+// keys stay in internship_seen_keys so they are never re-added.
+const EXPIRED_KEEP = 50
+
+type Admin = ReturnType<typeof createAdminClient>
+
+/** Every row of a user-scoped query, paging past PostgREST's 1000-row limit. */
+async function fetchAll<T>(
+  build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+): Promise<T[]> {
+  const all: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await build(from, from + PAGE - 1)
+    if (error) throw new Error(error.message)
+    all.push(...(data ?? []))
+    if ((data ?? []).length < PAGE) return all
+  }
+}
+
+type ExpiryRow = Pick<
+  Application,
+  'id' | 'stage' | 'expiry_kept' | 'expiry_cleared_at' | 'scraped_at' | 'posted_at' | 'created_at'
+>
+
+async function pruneExpired(supabase: Admin, userId: string, now: Date): Promise<number> {
+  const { data: settings } = await supabase
+    .from('internship_settings')
+    .select('expiry_days')
+    .eq('user_id', userId)
+    .maybeSingle()
+  const expiryDays = settings?.expiry_days ?? DEFAULT_EXPIRY_DAYS
+  const rows = await fetchAll<ExpiryRow>((from, to) =>
+    supabase
+      .from('internship_applications')
+      .select('id, stage, expiry_kept, expiry_cleared_at, scraped_at, posted_at, created_at')
+      .eq('user_id', userId)
+      .eq('stage', 'wishlist')
+      .eq('created_via', 'ingestion')
+      .order('id', { ascending: true })
+      .range(from, to)
+  )
+  const surplus = rows
+    .filter(r => isExpired(r as Application, expiryDays, now))
+    .sort((a, b) => (b.scraped_at ?? '').localeCompare(a.scraped_at ?? ''))
+    .slice(EXPIRED_KEEP)
+    .map(r => r.id)
+  for (let i = 0; i < surplus.length; i += 200) {
+    const { error } = await supabase.from('internship_applications').delete().in('id', surplus.slice(i, i + 200))
+    if (error) throw new Error(error.message)
+  }
+  return surplus.length
+}
 
 // Ingestion endpoint for the scheduled Claude routine. Authenticates with a
 // shared bearer secret and writes via the service-role client (bypassing RLS),
@@ -68,33 +121,35 @@ export async function POST(req: Request) {
   })
 
   // 3) Dedupe — against existing rows AND within the batch.
-  // PostgREST returns at most 1000 rows per request, so page through them all:
-  // reading only the first page let every older posting be inserted again.
-  const existingRows: { job_url: string | null; company: string; role_title: string; location: string | null }[] = []
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase
-      .from('internship_applications')
-      .select('job_url, company, role_title, location')
-      .eq('user_id', userId)
-      .order('id', { ascending: true })
-      .range(from, from + PAGE - 1)
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-    existingRows.push(...(data ?? []))
-    if ((data ?? []).length < PAGE) break
+  // Existing rows AND the keys of postings deleted since (expired and pruned).
+  type KeyRow = { job_url: string | null; company: string; role_title: string; location: string | null }
+  let existingRows: KeyRow[]
+  let seenRows: { key: string }[]
+  try {
+    ;[existingRows, seenRows] = await Promise.all([
+      fetchAll<KeyRow>((from, to) =>
+        supabase
+          .from('internship_applications')
+          .select('job_url, company, role_title, location')
+          .eq('user_id', userId)
+          .order('id', { ascending: true })
+          .range(from, to)
+      ),
+      fetchAll<{ key: string }>((from, to) =>
+        supabase
+          .from('internship_seen_keys')
+          .select('key')
+          .eq('user_id', userId)
+          .order('key', { ascending: true })
+          .range(from, to)
+      ),
+    ])
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
   }
 
-  const seen = new Set<string>(
-    existingRows.flatMap(r =>
-      dedupeKeys({
-        job_url: r.job_url,
-        company: r.company,
-        role_title: r.role_title,
-        location: r.location,
-      })
-    )
-  )
+  const seen = new Set<string>(seenRows.map(r => r.key))
+  for (const r of existingRows) for (const k of dedupeKeys(r)) seen.add(k)
 
   let skippedDuplicates = 0
   const fresh: IngestCandidate[] = []
@@ -170,6 +225,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: insertErr.message }, { status: 500 })
     }
     inserted = rows.length
+    const keyRows = Array.from(new Set(toInsert.flatMap(c => dedupeKeys(c)))).map(key => ({ user_id: userId, key }))
+    const { error: keyErr } = await supabase
+      .from('internship_seen_keys')
+      .upsert(keyRows, { onConflict: 'user_id,key', ignoreDuplicates: true })
+    if (keyErr) {
+      return NextResponse.json({ error: keyErr.message }, { status: 500 })
+    }
+  }
+
+  let pruned = 0
+  try {
+    pruned = await pruneExpired(supabase, userId, now)
+  } catch {
+    // Pruning is housekeeping; the next scan retries it.
   }
 
   // 6) Deadline alerts — Lane 1 programs with a deadline within 7 days.
@@ -190,6 +259,7 @@ export async function POST(req: Request) {
     skipped_season: skippedSeason,
     skipped_stale: skippedStale,
     capped,
+    pruned_expired: pruned,
     deadline_alerts: deadlineAlerts,
   }
 
@@ -203,7 +273,7 @@ export async function POST(req: Request) {
 }
 
 async function sendProofOfLife(
-  supabase: ReturnType<typeof createAdminClient>,
+  supabase: Admin,
   userId: string,
   summary: IngestResponse,
   runAt?: string
