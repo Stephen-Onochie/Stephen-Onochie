@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { ExternalLink, RotateCcw, Trash2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { updateApplication, clearExpiredApplications } from '@/lib/internship/supabase'
@@ -8,6 +8,8 @@ import { formatShortDate } from '@/lib/internship/dates'
 import { daysSinceScraped, MAX_POSTING_AGE_DAYS } from '@/lib/internship/expiry'
 import type { Application } from '@/types/internship'
 import { LaneBadge, CityBadge, Button } from './ui'
+
+const LIST_PAGE = 200
 
 export default function ExpiredView({
   applications,
@@ -22,7 +24,11 @@ export default function ExpiredView({
   onCleared: (ids: string[], at: string) => void
   onOpen: (a: Application) => void
 }) {
-  const sorted = [...applications].sort((a, b) => (b.scraped_at ?? '').localeCompare(a.scraped_at ?? ''))
+  const sorted = useMemo(
+    () => [...applications].sort((a, b) => (b.scraped_at ?? '').localeCompare(a.scraped_at ?? '')),
+    [applications]
+  )
+  const [limit, setLimit] = useState(LIST_PAGE)
 
   const [clearing, setClearing] = useState(false)
 
@@ -74,7 +80,7 @@ export default function ExpiredView({
         </div>
       ) : (
         <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--iven-grid)' }}>
-          {sorted.map(a => (
+          {sorted.slice(0, limit).map(a => (
             <div
               key={a.id}
               onClick={() => onOpen(a)}
@@ -128,6 +134,15 @@ export default function ExpiredView({
               </div>
             </div>
           ))}
+          {sorted.length > limit && (
+            <button
+              onClick={() => setLimit(l => l + LIST_PAGE)}
+              className="font-mono text-[10px] font-semibold tracking-[1px] uppercase px-4 py-3 w-full"
+              style={{ background: 'var(--iven-surface)', color: 'var(--iven-muted)' }}
+            >
+              Show {Math.min(LIST_PAGE, sorted.length - limit)} more · {sorted.length - limit} hidden
+            </button>
+          )}
         </div>
       )}
     </div>

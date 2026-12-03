@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, useDeferredValue, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import IvenModule from '@/components/iven/IvenModule'
@@ -161,8 +161,9 @@ function InternshipTracker() {
     return [live, gone]
   }, [applications, expiryDays])
 
+  const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const q = deferredSearch.trim().toLowerCase()
     const matches = active.filter(a => {
       if (filters.lane !== 'all' && a.lane !== filters.lane) return false
       if (filters.city !== 'all' && a.city_tag !== filters.city) return false
@@ -175,12 +176,21 @@ function InternshipTracker() {
       return true
     })
     return sortByPosted(matches, filters.sort)
-  }, [active, filters, search])
+  }, [active, filters, deferredSearch])
 
-  function openApp(a: Application) {
+  const openApp = useCallback((a: Application) => {
     setDetailApp(a)
     setDetailOpen(true)
-  }
+  }, [])
+
+  // Board hands back the full (filtered) set with one card moved; merge those
+  // changes into the master list by id.
+  const mergeBoardChange = useCallback((next: Application[]) => {
+    const byId = new Map(next.map(n => [n.id, n]))
+    setApplications(prev => prev.map(a => byId.get(a.id) ?? a))
+  }, [])
+
+  const areaOptions = useMemo(() => Object.fromEntries(focusAreas.map(f => [f.id, f.name])), [focusAreas])
 
   function openContact(c: Contact) {
     setContactDialog(c)
@@ -253,18 +263,12 @@ function InternshipTracker() {
                 onSearch={setSearch}
                 view={view}
                 onView={setView}
-                areaOptions={Object.fromEntries(focusAreas.map(f => [f.id, f.name]))}
+                areaOptions={areaOptions}
               />
               <Board
                 applications={filtered}
                 expiryDays={expiryDays}
-                onChange={next => {
-                  // Board hands back the full (filtered) set with one card moved;
-                  // merge those changes into the master list by id.
-                  setApplications(prev =>
-                    prev.map(a => next.find(n => n.id === a.id) ?? a)
-                  )
-                }}
+                onChange={mergeBoardChange}
                 onOpen={openApp}
                 view={view}
                 postedSort={filters.sort}

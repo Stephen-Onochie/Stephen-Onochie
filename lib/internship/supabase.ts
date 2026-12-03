@@ -31,20 +31,22 @@ async function requireUserId(supabase: SupabaseClient): Promise<string> {
 const APP_PAGE = 1000
 
 export async function fetchApplications(supabase: SupabaseClient, userId?: string): Promise<Application[]> {
-  const all: Application[] = []
-  for (let from = 0; ; from += APP_PAGE) {
-    let q = supabase.from('internship_applications').select('*')
+  const page = async (from: number, withCount: boolean) => {
+    let q = supabase.from('internship_applications').select('*', withCount ? { count: 'exact' } : undefined)
     if (userId) q = q.eq('user_id', userId)
-    const { data, error } = await q
+    const { data, error, count } = await q
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false })
       .order('id', { ascending: true })
       .range(from, from + APP_PAGE - 1)
     if (error) throw error
-    const page = (data as Application[]) ?? []
-    all.push(...page)
-    if (page.length < APP_PAGE) return all
+    return { rows: (data as Application[]) ?? [], count: count ?? 0 }
   }
+  const first = await page(0, true)
+  const starts: number[] = []
+  for (let from = APP_PAGE; from < first.count; from += APP_PAGE) starts.push(from)
+  const rest = await Promise.all(starts.map(from => page(from, false)))
+  return first.rows.concat(...rest.map(r => r.rows))
 }
 
 export async function createApplication(

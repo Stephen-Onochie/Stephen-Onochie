@@ -17,6 +17,10 @@ import type {
 export const dynamic = 'force-dynamic'
 
 const INSERT_CAP = 50
+// The routine may split one scan across several POSTs; the cap is per scan,
+// so inserts from the last few minutes count against it.
+const RUN_WINDOW_MS = 15 * 60_000
+const PAGE = 1000
 
 // Ingestion endpoint for the scheduled Claude routine. Authenticates with a
 // shared bearer secret and writes via the service-role client (bypassing RLS),
@@ -64,16 +68,25 @@ export async function POST(req: Request) {
   })
 
   // 3) Dedupe — against existing rows AND within the batch.
-  const { data: existingRows, error: fetchErr } = await supabase
-    .from('internship_applications')
-    .select('job_url, company, role_title, location')
-    .eq('user_id', userId)
-  if (fetchErr) {
-    return NextResponse.json({ error: fetchErr.message }, { status: 500 })
+  // PostgREST returns at most 1000 rows per request, so page through them all:
+  // reading only the first page let every older posting be inserted again.
+  const existingRows: { job_url: string | null; company: string; role_title: string; location: string | null }[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('internship_applications')
+      .select('job_url, company, role_title, location')
+      .eq('user_id', userId)
+      .order('id', { ascending: true })
+      .range(from, from + PAGE - 1)
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+    existingRows.push(...(data ?? []))
+    if ((data ?? []).length < PAGE) break
   }
 
   const seen = new Set<string>(
-    (existingRows ?? []).flatMap(r =>
+    existingRows.flatMap(r =>
       dedupeKeys({
         job_url: r.job_url,
         company: r.company,
@@ -99,10 +112,17 @@ export async function POST(req: Request) {
     fresh.push(c)
   }
 
-  // 4) Cap at 50, freshest posting first.
+  // 4) Cap at 50 per scan, freshest posting first.
+  const { count: alreadyThisRun } = await supabase
+    .from('internship_applications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('created_via', 'ingestion')
+    .gte('created_at', new Date(now.getTime() - RUN_WINDOW_MS).toISOString())
+  const room = Math.max(0, INSERT_CAP - (alreadyThisRun ?? 0))
   fresh.sort((a, b) => (b.posted_at ?? '').localeCompare(a.posted_at ?? ''))
-  const capped = fresh.length > INSERT_CAP
-  const toInsert = fresh.slice(0, INSERT_CAP)
+  const capped = fresh.length > room
+  const toInsert = fresh.slice(0, room)
 
   // 5) Build rows — compute priority server-side, ignore any sent.
   const { data: areaRows } = await supabase
