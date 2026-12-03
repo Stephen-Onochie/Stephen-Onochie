@@ -21,7 +21,7 @@ export default function ExpiredView({
   applications: Application[]
   expiryDays: number
   onChange: (app: Application) => void
-  onCleared: (ids: string[], at: string) => void
+  onCleared: (ids: string[]) => void
   onOpen: (a: Application) => void
 }) {
   const sorted = useMemo(
@@ -34,12 +34,12 @@ export default function ExpiredView({
 
   async function clearAll() {
     const n = sorted.length
-    if (!confirm(`Clear all ${n} expired posting${n === 1 ? '' : 's'}? They can't be restored, and the scan won't re-add them.`)) return
+    if (!confirm(`Clear all ${n} expired posting${n === 1 ? '' : 's'}? They're deleted for good, and the scan won't re-add them.`)) return
     setClearing(true)
     try {
       const ids = sorted.map(a => a.id)
-      const at = await clearExpiredApplications(createClient(), ids)
-      onCleared(ids, at)
+      await clearExpiredApplications(createClient(), ids)
+      onCleared(ids)
     } catch (e) {
       alert(`Couldn't clear expired postings: ${e instanceof Error ? e.message : String(e)}`)
     } finally {
@@ -58,8 +58,8 @@ export default function ExpiredView({
         <p className="text-[13px] max-w-[620px]" style={{ color: 'var(--iven-muted)' }}>
           Postings the scan found that were posted over {MAX_POSTING_AGE_DAYS} days ago, or sat in Wishlist for {expiryDays}+
           days without an application. They&apos;re
-          hidden from the board and reminders, and staying here keeps the scan from re-adding them. Restore one to put it
-          back on the board for good. Change the window in Settings.
+          hidden from the board and reminders. Only the newest 50 are kept: older ones are deleted after each scan, which
+          won&apos;t re-add them. Restore one to put it back on the board for good. Change the window in Settings.
         </p>
         {sorted.length > 0 && (
           <Button variant="danger" onClick={clearAll} disabled={clearing} title="Remove every expired posting from this list">

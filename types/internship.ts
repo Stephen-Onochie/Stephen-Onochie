@@ -315,5 +315,7 @@ export interface IngestResponse {
   skipped_season: number
   skipped_stale: number
   capped: boolean
+  /** Expired scan cards deleted to keep only the newest 50. */
+  pruned_expired: number
   deadline_alerts: number
 }

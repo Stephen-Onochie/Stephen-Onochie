@@ -107,19 +107,16 @@ export async function moveApplicationStage(
   })
 }
 
-/** Hides expired cards for good without deleting them: the rows stay so the
- *  ingestion dedupe keeps skipping those postings. */
+/** Deletes expired scan cards for good. The scan won't re-add them: their
+ *  dedupe keys live on in internship_seen_keys. */
 export async function clearExpiredApplications(
   supabase: SupabaseClient,
   ids: string[]
-): Promise<string> {
-  const now = new Date().toISOString()
-  const { error } = await supabase
-    .from('internship_applications')
-    .update({ expiry_cleared_at: now, updated_at: now })
-    .in('id', ids)
-  if (error) throw error
-  return now
+): Promise<void> {
+  for (let i = 0; i < ids.length; i += 200) {
+    const { error } = await supabase.from('internship_applications').delete().in('id', ids.slice(i, i + 200))
+    if (error) throw error
+  }
 }
 
 export async function deleteApplication(
