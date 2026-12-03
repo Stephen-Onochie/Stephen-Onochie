@@ -7,13 +7,21 @@
 export const SITE_TIMEZONE = 'America/New_York'
 
 /** YYYY-MM-DD for `d` in Eastern time. `en-CA` formats as ISO-style date. */
+// Built once: constructing a formatter costs ~50µs, and list views call these
+// helpers thousands of times per render.
+const EASTERN_DATE_FMT = new Intl.DateTimeFormat('en-CA', {
+  timeZone: SITE_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+const EASTERN_WEEKDAY_FMT = new Intl.DateTimeFormat('en-US', {
+  timeZone: SITE_TIMEZONE,
+  weekday: 'short',
+})
+
 export function easternDateStr(d: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: SITE_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(d)
+  return EASTERN_DATE_FMT.format(d)
 }
 
 /** Today's date (Eastern) as YYYY-MM-DD. */
@@ -23,10 +31,7 @@ export function todayEastern(): string {
 
 /** The Eastern wall-clock weekday for `d` (0=Sun..6=Sat). */
 export function easternWeekday(d: Date = new Date()): number {
-  const name = new Intl.DateTimeFormat('en-US', {
-    timeZone: SITE_TIMEZONE,
-    weekday: 'short',
-  }).format(d)
+  const name = EASTERN_WEEKDAY_FMT.format(d)
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name)
 }
 
