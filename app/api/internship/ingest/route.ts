@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { authorizeIngest } from '@/lib/internship/automation'
 import { dedupeKeys, computePriority } from '@/lib/internship/ingest'
 import { buildIngestEmail } from '@/lib/internship/ingest-email'
 import { daysUntil } from '@/lib/internship/dates'
@@ -80,17 +81,10 @@ async function pruneExpired(supabase: Admin, userId: string, now: Date): Promise
 // stamping every row with INTERNSHIP_USER_ID. Dedupe state lives entirely here
 // so the stateless routine never needs memory.
 export async function POST(req: Request) {
-  const secret = process.env.INGEST_SECRET
-  const userId = process.env.INTERNSHIP_USER_ID
+  const auth = await authorizeIngest(req)
+  if (!auth.ok) return auth.response
+  const { userId, supabase } = auth
   const activeSeason = process.env.INGEST_ACTIVE_SEASON ?? 'summer_2027'
-
-  if (!secret || !userId) {
-    return NextResponse.json({ error: 'Ingest not configured' }, { status: 500 })
-  }
-
-  if (req.headers.get('authorization') !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
 
   let body: IngestRequest
   try {
@@ -100,7 +94,6 @@ export async function POST(req: Request) {
   }
 
   const candidates = Array.isArray(body.candidates) ? body.candidates : []
-  const supabase = createAdminClient()
 
   // 1) Season guard — drop anything not for the active cycle.
   let skippedSeason = 0
@@ -262,6 +255,23 @@ export async function POST(req: Request) {
     pruned_expired: pruned,
     deadline_alerts: deadlineAlerts,
   }
+
+  // Run log for the Automation tab; never fail ingestion over it.
+  const failedSources = Array.isArray(body.failed_sources)
+    ? body.failed_sources.map(f => (typeof f === 'string' ? f : JSON.stringify(f)).slice(0, 300)).slice(0, 50)
+    : []
+  await supabase.from('internship_ingest_runs').insert({
+    user_id: userId,
+    run_at: scrapedAt,
+    candidates: candidates.length,
+    inserted,
+    skipped_duplicates: skippedDuplicates,
+    skipped_season: skippedSeason,
+    skipped_stale: skippedStale,
+    capped,
+    pruned_expired: pruned,
+    failed_sources: failedSources,
+  })
 
   // Proof-of-life email — sent only on the day's first scan (routine sets
   // first_run=true on its 08:00 run). Best-effort: never fail ingestion on it.

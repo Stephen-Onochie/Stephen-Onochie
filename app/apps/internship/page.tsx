@@ -39,19 +39,21 @@ import ReminderBanners from '@/components/internship/ReminderBanners'
 import SettingsPanel from '@/components/internship/SettingsPanel'
 import SourcesView from '@/components/internship/SourcesView'
 import ExpiredView from '@/components/internship/ExpiredView'
+import AutomationView from '@/components/internship/AutomationView'
 import { Button } from '@/components/internship/ui'
 import ApplyTracker from '@/components/internship/ApplyTracker'
 import ApplyCelebration, { type CelebrationEvent } from '@/components/internship/ApplyCelebration'
 import { applyPace } from '@/lib/internship/reminders'
 import { isExpired, sortByPosted, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
 
-type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'dashboard' | 'settings'
+type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
 const TABS: { key: Tab; label: string }[] = [
   { key: 'board', label: 'Board' },
   { key: 'expired', label: 'Expired' },
   { key: 'contacts', label: 'Contacts' },
   { key: 'interviews', label: 'Interviews' },
   { key: 'sources', label: 'Sources' },
+  { key: 'automation', label: 'Automation' },
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'settings', label: 'Settings' },
 ]
@@ -318,6 +320,8 @@ function InternshipTracker() {
               }}
             />
           )}
+
+          {tab === 'automation' && <AutomationView />}
 
           {tab === 'dashboard' && (
             <Dashboard
