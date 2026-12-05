@@ -1,13 +1,17 @@
 import type { CSSProperties } from 'react'
 import type { Metadata, Viewport } from 'next'
 import Image from 'next/image'
+import { Big_Shoulders_Display, Hanken_Grotesk } from 'next/font/google'
 import { ArrowDown, ArrowUpRight, Car, Gift, Plane, TriangleAlert } from 'lucide-react'
 import TripEffects from '@/components/trip/TripEffects'
 import { DESTINATIONS, TRIP, groupTotal, totals, usd, type Destination } from '@/lib/trip/data'
 import './trip.css'
 
+const display = Big_Shoulders_Display({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-trip-display', display: 'swap' })
+const body = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-trip-body', display: 'swap' })
+
 const TITLE = 'Christmas 2026: pick the trip'
-const DESCRIPTION = 'Four warm places, one week, every cost added up. Scroll through and vote.'
+const DESCRIPTION = 'Four warm places, one week, every cost added up for all five of us.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -63,8 +67,8 @@ function Intro() {
         <p className="trip-label text-[color:var(--gold)]">
           {TRIP.dates} · {TRIP.travelers} of us · from Indy
         </p>
-        <h1 className="trip-display mt-5 text-[clamp(3rem,13vw,7rem)]">
-          Where are we waking up on <em className="text-[color:var(--gold)]">Christmas?</em>
+        <h1 className="trip-display mt-4 text-[clamp(3.6rem,17vw,9rem)]">
+          Where are we waking up on <span className="text-[color:var(--gold)]">Christmas?</span>
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-[color:var(--dim)] sm:text-lg">
           Four warm places made the final cut. Each one below has the photos, a day-by-day plan and every cost added
@@ -79,8 +83,8 @@ function Intro() {
                 className="block rounded-2xl border border-[color:var(--line)] bg-black/35 p-3.5 backdrop-blur-md transition-colors hover:border-[color:var(--accent)]"
               >
                 <span className="trip-label text-[color:var(--accent)]">{d.number}</span>
-                <span className="mt-1.5 block font-playfair text-lg font-bold leading-tight">{d.name}</span>
-                <span className="trip-num mt-1 block text-sm text-[color:var(--dim)]">{usd(totals(d).total)}</span>
+                <span className="trip-head mt-1 block text-xl">{d.name}</span>
+                <span className="trip-num mt-1 block text-3xl text-[color:var(--accent)]">{usd(totals(d).total)}</span>
               </a>
             </li>
           ))}
@@ -100,7 +104,7 @@ function Glance() {
         At a glance
       </p>
       <h2 data-reveal className="trip-display mt-4 text-4xl sm:text-6xl">
-        All four fit under {usd(TRIP.cap)}.
+        All four fit under <span className="text-[color:var(--gold)]">{usd(TRIP.cap)}.</span>
       </h2>
       <p data-reveal className="mt-5 max-w-2xl leading-relaxed text-[color:var(--dim)]">
         Totals cover flights, a 3-bedroom Airbnb, getting around, food, activities, fees and a 10% cushion for
@@ -111,21 +115,22 @@ function Glance() {
           const t = totals(d)
           return (
             <li key={d.slug} data-reveal style={{ ...accent(d.accent), ...delay(i * 90) }}>
-              <a href={`#${d.slug}`} className="trip-card block p-5 transition-colors hover:border-[color:var(--accent)] sm:p-6">
-                <div className="flex items-baseline justify-between gap-4">
+              <a href={`#${d.slug}`} className="trip-glance block p-5 sm:p-7">
+                <Image src={d.hero} alt="" fill sizes="(min-width: 1024px) 960px, 100vw" />
+                <div className="flex items-end justify-between gap-4">
                   <div>
-                    <h3 className="font-playfair text-2xl font-bold sm:text-3xl">{d.name}</h3>
-                    <p className="mt-1 text-sm text-[color:var(--dim)]">{d.place}</p>
+                    <h3 className="trip-head text-3xl sm:text-4xl">{d.name}</h3>
+                    <p className="mt-1 text-sm text-[color:var(--cream)]">{d.place}</p>
                   </div>
                   <div className="text-right">
-                    <p className="trip-num text-2xl font-semibold sm:text-3xl">{usd(t.total)}</p>
-                    <p className="trip-num mt-1 text-xs text-[color:var(--dim)]">{usd(t.perPerson)} each</p>
+                    <p className="trip-num text-[3.4rem] leading-none text-[color:var(--accent)] sm:text-7xl">{usd(t.total)}</p>
+                    <p className="mt-1.5 text-sm font-semibold text-[color:var(--cream)]">{usd(t.perPerson)} each</p>
                   </div>
                 </div>
                 <div className="mt-4">
                   <Meter total={t.total} />
                 </div>
-                <p className="trip-label mt-3 flex justify-between text-[color:var(--faint)]">
+                <p className="trip-label mt-3 flex justify-between text-[color:var(--cream)]">
                   <span className="text-[color:var(--accent)]">{usd(t.underCap)} under budget</span>
                   <span>{usd(TRIP.cap)} cap</span>
                 </p>
@@ -147,15 +152,21 @@ function Chapter({ d }: { d: Destination }) {
           <Image src={d.hero} alt={d.heroAlt} fill sizes="100vw" />
         </div>
         <div className={`${WRAP} pb-10 pt-28 sm:pb-16`}>
-          <p aria-hidden className="trip-ghost text-[clamp(6rem,30vw,15rem)]">
-            {d.number}
+          <p className="trip-label text-[color:var(--accent)]">
+            <span aria-hidden className="trip-ghost mr-3 align-middle text-5xl">
+              {d.number}
+            </span>
+            {d.place}
           </p>
-          <p className="trip-label mt-7 text-[color:var(--accent)]">{d.place}</p>
-          <h2 className="trip-display mt-3 text-[clamp(3.2rem,15vw,8.5rem)]">{d.name}</h2>
+          <h2 className="trip-display mt-3 text-[clamp(4rem,20vw,11rem)]">{d.name}</h2>
           <p className="mt-5 max-w-xl text-lg leading-snug text-[color:var(--cream)] sm:text-2xl">{d.tagline}</p>
-          <p className="trip-num mt-6 text-sm text-[color:var(--dim)]">
-            <span className="text-2xl font-semibold text-[color:var(--cream)]">{usd(t.total)}</span> all in ·{' '}
-            {usd(t.perPerson)} each
+          <p className="trip-price mt-6">
+            <span className="trip-num text-5xl leading-none sm:text-6xl">{usd(t.total)}</span>
+            <span className="text-sm font-semibold leading-tight">
+              for all 5
+              <br />
+              {usd(t.perPerson)} each
+            </span>
           </p>
         </div>
       </header>
@@ -165,7 +176,7 @@ function Chapter({ d }: { d: Destination }) {
           {d.facts.map(f => (
             <div key={f.label} className="bg-[color:var(--ink)] p-4">
               <dt className="trip-label text-[color:var(--faint)]">{f.label}</dt>
-              <dd className="mt-2 text-[15px] font-medium">{f.value}</dd>
+              <dd className="trip-head mt-1.5 text-2xl">{f.value}</dd>
             </div>
           ))}
         </dl>
@@ -180,7 +191,7 @@ function Chapter({ d }: { d: Destination }) {
                 key={line}
                 data-reveal
                 style={delay(i * 80)}
-                className="border-l-2 border-[color:var(--accent)] pl-4 font-playfair text-xl leading-snug sm:text-2xl"
+                className="border-l-4 border-[color:var(--accent)] pl-4 text-lg font-medium leading-snug sm:text-xl"
               >
                 {line}
               </li>
@@ -221,7 +232,7 @@ function Chapter({ d }: { d: Destination }) {
               >
                 <span className="trip-label pt-1 text-[color:var(--faint)]">{day.day}</span>
                 <div>
-                  <p className="font-playfair text-xl font-bold">{day.title}</p>
+                  <p className="trip-head text-2xl">{day.title}</p>
                   <p className="mt-1 text-[15px] leading-relaxed text-[color:var(--dim)]">{day.text}</p>
                 </div>
               </li>
@@ -276,13 +287,14 @@ function Chapter({ d }: { d: Destination }) {
                   {s.role}
                   <ArrowUpRight size={15} className="text-[color:var(--dim)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                 </p>
-                <p className="mt-2.5 font-playfair text-xl font-bold leading-tight">{s.name}</p>
+                <p className="trip-head mt-2 text-2xl">{s.name}</p>
                 <p className="mt-1.5 text-sm text-[color:var(--dim)]">{s.where}</p>
                 <p className="mt-1 text-sm text-[color:var(--dim)]">
                   {s.specs} · ★ {s.rating}
                 </p>
-                <p className="trip-num mt-3 text-sm">
-                  {s.price} <span className="text-[color:var(--faint)]">· see it on Airbnb</span>
+                <p className="mt-3 text-sm">
+                  <span className="trip-num text-2xl text-[color:var(--accent)]">{s.price.split(' ')[0]}</span>{' '}
+                  {s.price.split(' ').slice(1).join(' ')} <span className="text-[color:var(--faint)]">· see it on Airbnb</span>
                 </p>
               </a>
             ))}
@@ -293,12 +305,12 @@ function Chapter({ d }: { d: Destination }) {
           <h3 data-reveal className="trip-label text-[color:var(--accent)]">
             Every dollar
           </h3>
-          <div data-reveal className="trip-card mt-5 p-5 sm:p-7">
+          <div data-reveal className="trip-sheet mt-5 p-5 sm:p-7">
             {d.costs.map(g => (
               <div key={g.title} className="mb-7 last:mb-0">
                 <div className="flex items-baseline justify-between pb-2">
-                  <h4 className="font-playfair text-xl font-bold">{g.title}</h4>
-                  <span className="trip-num text-[color:var(--dim)]">{usd(groupTotal(g))}</span>
+                  <h4 className="trip-head text-2xl">{g.title}</h4>
+                  <span className="trip-num text-3xl text-[color:var(--accent)]">{usd(groupTotal(g))}</span>
                 </div>
                 {g.items.map(item => (
                   <div key={item.label} className="trip-row">
@@ -311,35 +323,31 @@ function Chapter({ d }: { d: Destination }) {
                       </p>
                       {item.detail && <p className="mt-0.5 text-[13px] leading-snug text-[color:var(--faint)]">{item.detail}</p>}
                     </div>
-                    <p className="trip-num text-[15px]">{item.amount === 0 ? 'Free' : usd(item.amount)}</p>
+                    <p className="trip-num text-[22px]">{item.amount === 0 ? 'Free' : usd(item.amount)}</p>
                   </div>
                 ))}
               </div>
             ))}
             <div className="trip-row">
               <p className="text-[15px]">Subtotal</p>
-              <p className="trip-num text-[15px]">{usd(t.subtotal)}</p>
+              <p className="trip-num text-[22px]">{usd(t.subtotal)}</p>
             </div>
             <div className="trip-row">
               <div>
                 <p className="text-[15px]">10% cushion</p>
                 <p className="mt-0.5 text-[13px] text-[color:var(--faint)]">Tips, snacks, price changes before we book</p>
               </div>
-              <p className="trip-num text-[15px]">{usd(t.buffer)}</p>
+              <p className="trip-num text-[22px]">{usd(t.buffer)}</p>
             </div>
-            <div className="mt-2 border-t-2 border-[color:var(--accent)] pt-5">
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <p className="trip-label text-[color:var(--accent)]">Total for all 5</p>
-                  <p className="trip-num mt-1 text-xs text-[color:var(--dim)]">{usd(t.perPerson)} per person</p>
-                </div>
-                <p className="trip-num text-4xl font-semibold sm:text-5xl">{usd(t.total)}</p>
-              </div>
+            <div className="trip-total mt-5">
+              <p className="trip-label">Total for all 5</p>
+              <p className="trip-num mt-3 text-[5.2rem] leading-[0.85] sm:text-[8rem]">{usd(t.total)}</p>
+              <p className="mt-3 text-base font-semibold">{usd(t.perPerson)} per person</p>
               <div className="mt-5">
                 <Meter total={t.total} />
               </div>
-              <p className="trip-label mt-3 flex justify-between text-[color:var(--faint)]">
-                <span className="text-[color:var(--accent)]">{usd(t.underCap)} under budget</span>
+              <p className="trip-label mt-3 flex justify-between">
+                <span>{usd(t.underCap)} under budget</span>
                 <span>{usd(TRIP.cap)} cap</span>
               </p>
             </div>
@@ -352,7 +360,7 @@ function Chapter({ d }: { d: Destination }) {
 
         <section className="mt-12">
           <h3 data-reveal className="trip-label flex items-center gap-2 text-[color:var(--dim)]">
-            <TriangleAlert size={13} aria-hidden /> Know before you vote
+            <TriangleAlert size={13} aria-hidden /> Know before you pick
           </h3>
           <ul data-reveal className="mt-4 space-y-2.5 text-[15px] leading-relaxed text-[color:var(--dim)]">
             {d.heads.map(h => (
@@ -369,10 +377,10 @@ function Chapter({ d }: { d: Destination }) {
 }
 
 function Decide() {
-  const rows: { label: string; value: (d: Destination) => string }[] = [
-    { label: 'Total for 5', value: d => usd(totals(d).total) },
-    { label: 'Per person', value: d => usd(totals(d).perPerson) },
-    { label: 'Flights', value: d => usd(d.costs[0].items[0].amount) },
+  const rows: { label: string; big?: boolean; value: (d: Destination) => string }[] = [
+    { label: 'Total for 5', big: true, value: d => usd(totals(d).total) },
+    { label: 'Per person', big: true, value: d => usd(totals(d).perPerson) },
+    { label: 'Flights', big: true, value: d => usd(d.costs[0].items[0].amount) },
     { label: 'Weather', value: d => d.facts[0].value },
     { label: 'Ocean', value: d => d.facts[1].value },
     { label: 'Travel day', value: d => d.facts[2].value },
@@ -384,8 +392,8 @@ function Decide() {
         <p data-reveal className="trip-label text-[color:var(--gold)]">
           Side by side
         </p>
-        <h2 data-reveal className="trip-display mt-4 text-4xl sm:text-6xl">
-          Now pick <em className="text-[color:var(--gold)]">one.</em>
+        <h2 data-reveal className="trip-display mt-4 text-5xl sm:text-7xl">
+          All four, <span className="text-[color:var(--gold)]">one table.</span>
         </h2>
 
         <div data-reveal className="-mx-5 mt-10 overflow-x-auto px-5 sm:mx-0 sm:px-0">
@@ -396,7 +404,7 @@ function Decide() {
                 {DESTINATIONS.map(d => (
                   <th key={d.slug} scope="col" className="pb-3 pr-3 align-bottom" style={accent(d.accent)}>
                     <span className="trip-label block text-[color:var(--accent)]">{d.number}</span>
-                    <a href={`#${d.slug}`} className="mt-1 block font-playfair text-xl font-bold">
+                    <a href={`#${d.slug}`} className="trip-head mt-1 block text-2xl">
                       {d.name}
                     </a>
                   </th>
@@ -410,7 +418,7 @@ function Decide() {
                     {r.label}
                   </th>
                   {DESTINATIONS.map(d => (
-                    <td key={d.slug} className="py-3.5 pr-3 text-[color:var(--cream)]">
+                    <td key={d.slug} className={`py-3.5 pr-3 text-[color:var(--cream)] ${r.big ? 'trip-num text-3xl' : ''}`}>
                       {r.value(d)}
                     </td>
                   ))}
@@ -420,17 +428,6 @@ function Decide() {
           </table>
         </div>
         <p className="trip-label mt-3 text-[color:var(--faint)] sm:hidden">Swipe the table sideways →</p>
-
-        <div data-reveal className="trip-card mt-12 p-6 sm:p-8">
-          <h3 className="font-playfair text-2xl font-bold sm:text-3xl">How to vote</h3>
-          <p className="mt-3 max-w-2xl leading-relaxed text-[color:var(--dim)]">
-            Reply in the groupchat with your number: <strong className="text-[color:var(--cream)]">01</strong> Cancún,{' '}
-            <strong className="text-[color:var(--cream)]">02</strong> Puerto Rico,{' '}
-            <strong className="text-[color:var(--cream)]">03</strong> San Diego + LA or{' '}
-            <strong className="text-[color:var(--cream)]">04</strong> Miami. Flights get booked {TRIP.bookBy}, and
-            fares climb every day we wait.
-          </p>
-        </div>
 
         <div data-reveal className="mt-12 grid gap-8 text-sm leading-relaxed text-[color:var(--dim)] sm:grid-cols-2">
           <div>
@@ -451,23 +448,17 @@ function Decide() {
               Airbnb and Turo totals are before tax, so tax is added as its own line. Prices move daily and the
               Airbnbs can be booked by someone else, so each trip has a backup. Nothing is booked yet.
             </p>
-            <p className="mt-3">Weather is the typical late-December high and low.</p>
+            <p className="mt-3">Weather is the typical late-December high and low. Photos are from Unsplash.</p>
           </div>
         </div>
       </div>
-      <footer className="border-t border-[color:var(--line)] py-8">
-        <p className={`${WRAP} trip-label flex flex-wrap justify-between gap-3 text-[color:var(--faint)]`}>
-          <span>Made for the family · prices as of {TRIP.pricedOn}</span>
-          <span>Photos from Unsplash</span>
-        </p>
-      </footer>
     </section>
   )
 }
 
 export default function TripPage() {
   return (
-    <main className="trip font-inter">
+    <main className={`trip ${display.variable} ${body.variable}`}>
       <TripEffects />
       <nav className="trip-nav" aria-label="Trip options">
         {DESTINATIONS.map(d => (
@@ -475,7 +466,7 @@ export default function TripPage() {
             {NAV_LABELS[d.slug]}
           </a>
         ))}
-        <a href="#decide">Vote</a>
+        <a href="#decide">Compare</a>
       </nav>
       <Intro />
       <Glance />

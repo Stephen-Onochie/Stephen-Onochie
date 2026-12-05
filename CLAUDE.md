@@ -48,7 +48,7 @@ Planned apps: business dashboard (agency/startup stats).
 
 ## Family Trip Page
 
-`/trip` (`app/trip/page.tsx`, styles in `app/trip/trip.css`) is an unlisted, public pitch page for the family's Christmas 2026 trip: not linked from the portfolio, `noindex`, and disallowed in `app/robots.ts`. All copy, picks and prices live in `lib/trip/data.ts`; totals are computed by `totals()`, so a price change is one edit there. Each cost item is tagged `live` (a price checked on the date in `TRIP.pricedOn`) or `est`. Photos are Unsplash files in `public/trip/` with metadata stripped. No family names or photos belong on this page.
+`/trip` (`app/trip/page.tsx`, styles in `app/trip/trip.css`) is an unlisted, public pitch page for the family's Christmas 2026 trip: not linked from the portfolio, `noindex`, and disallowed in `app/robots.ts`. All copy, picks and prices live in `lib/trip/data.ts`; totals are computed by `totals()`, so a price change is one edit there. Each cost item is tagged `live` (a price checked on the date in `TRIP.pricedOn`) or `est`. Photos are Unsplash files in `public/trip/` with metadata stripped. Type is deliberately not the site's Inter/Playfair/JetBrains Mono: the page loads Big Shoulders Display (titles and prices) and Hanken Grotesk (body) itself, and prices are meant to be the loudest thing on screen. No family names or photos belong on this page.
 
 ## Site Analytics
 
