@@ -46,6 +46,10 @@ Planned apps: business dashboard (agency/startup stats).
 - **SEO:** page metadata + Person JSON-LD on `/`, `app/opengraph-image.tsx`, `app/sitemap.ts`, `app/robots.ts` (disallows `/apps`, `/api`, `/login`, `/auth`). `metadataBase` is `https://www.stephenonochie.com`.
 - **Headshot:** `public/headshot.jpg` (metadata stripped; the old iPhone PNG carried GPS coordinates). Strip EXIF from any photo before committing it to `public/`.
 
+## Family Trip Page
+
+`/trip` (`app/trip/page.tsx`, styles in `app/trip/trip.css`) is an unlisted, public pitch page for the family's Christmas 2026 trip: not linked from the portfolio, `noindex`, and disallowed in `app/robots.ts`. All copy, picks and prices live in `lib/trip/data.ts`; totals are computed by `totals()`, so a price change is one edit there. Each cost item is tagged `live` (a price checked on the date in `TRIP.pricedOn`) or `est`. Photos are Unsplash files in `public/trip/` with metadata stripped. No family names or photos belong on this page.
+
 ## Site Analytics
 
 - **Page views:** Vercel Web Analytics, read server-side from the Observability metrics API (`POST api.vercel.com/metrics/v1`, the endpoint behind `vercel metrics`) in `lib/site-analytics/vercel.ts`. **`VERCEL_ANALYTICS_TOKEN` must be TEAM-scoped** (Scope: stephen-onochies-projects → All Projects); a project-scoped token 403s. Always query with hourly buckets: daily buckets make the API widen the range to whole UTC days, breaking Eastern-day windows. Queries filter to the public site (`not requestPath:/apps*`, `/login*`, `/auth*`, production only).

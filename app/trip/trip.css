@@ -1,0 +1,275 @@
+/* /trip is a dark, full-bleed page inside a light site: paint the root too so
+   overscroll and the iOS status area match. */
+html:has(.trip),
+html:has(.trip) body {
+  background-color: #0b0908;
+}
+
+.trip {
+  --ink: #0b0908;
+  --panel: #15110d;
+  --line: rgba(243, 236, 221, 0.14);
+  --cream: #f3ecdd;
+  --dim: rgba(243, 236, 221, 0.62);
+  --faint: rgba(243, 236, 221, 0.4);
+  --gold: #e2c97e;
+  background: var(--ink);
+  color: var(--cream);
+  overflow-x: clip;
+}
+
+.trip ::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.trip a:focus-visible,
+.trip summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.trip-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.trip-display {
+  font-family: var(--font-playfair), serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.trip-num {
+  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero photography */
+.trip-hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.trip-hero-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.trip-hero-img img {
+  object-fit: cover;
+  animation: trip-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.trip-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, rgba(11, 9, 8, 0.5) 0%, rgba(11, 9, 8, 0) 26%),
+    linear-gradient(to top, #0b0908 2%, rgba(11, 9, 8, 0.78) 30%, rgba(11, 9, 8, 0) 68%);
+}
+
+@keyframes trip-drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12) translateY(-1.5%);
+  }
+}
+
+.trip-ghost {
+  font-family: var(--font-playfair), serif;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 0.92;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent, var(--gold));
+  opacity: 0.9;
+}
+
+.trip-bob {
+  animation: trip-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes trip-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* Sticky chapter nav */
+.trip-nav {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(11, 9, 8, 0.62);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  max-width: calc(100vw - 20px);
+}
+
+.trip-nav a {
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+  transition: color 0.25s, background-color 0.25s;
+}
+
+.trip-nav a[aria-current='true'] {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* Scroll reveals only arm once JS is running, so the page reads fine without it. */
+.trip.trip-js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+.trip.trip-js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Photo tiles */
+.trip-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.trip-tile img {
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.trip-tile:hover img {
+  transform: scale(1.05);
+}
+
+.trip-tile figcaption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(11, 9, 8, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+/* Cost sheet */
+.trip-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.trip-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-mono), monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+  border: 1px solid var(--line);
+  color: var(--faint);
+}
+
+.trip-tag[data-source='live'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+
+.trip-meter {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(243, 236, 221, 0.1);
+  overflow: hidden;
+}
+
+.trip-meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--accent, var(--gold));
+  transform-origin: left;
+}
+
+.trip.trip-js [data-reveal] .trip-meter > span {
+  transform: scaleX(0);
+  transition: transform 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+}
+
+.trip.trip-js [data-reveal].is-in .trip-meter > span {
+  transform: scaleX(1);
+}
+
+.trip-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.trip-link {
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-color: var(--accent, var(--gold));
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-hero-img img,
+  .trip-bob {
+    animation: none;
+  }
+  .trip.trip-js [data-reveal],
+  .trip.trip-js [data-reveal] .trip-meter > span {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
