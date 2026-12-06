@@ -1,15 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { isDueToday } from '@/lib/todo/parse'
-import {
-  createTodo,
-  fetchLists,
-  fetchTodos,
-  setTodoCompleted,
-} from '@/lib/todo/supabase'
-import type { Todo, TodoList } from '@/types/todo'
+import { isDueToday } from '@/lib/todo/dates'
+import { endOfToday } from '@/lib/todo/parse'
+import { matchesView } from '@/lib/todo/selectors'
+import { useTodos } from '@/lib/todo/store'
+import type { Todo } from '@/types/todo'
 
 interface TodaysTasksProps {
   /** Max items shown before the strip starts scrolling. */
@@ -22,11 +18,8 @@ interface TodaysTasksProps {
 // inline under the clock face. Reads from the same `todos` table as the full
 // Tasks page — completing here mirrors there and vice-versa on next load.
 export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
-  const supabase = useMemo(() => createClient(), [])
-  const [todos, setTodos] = useState<Todo[]>([])
-  const [lists, setLists] = useState<TodoList[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const { todos, lists, loading, error: loadError, actions } = useTodos()
+  const error = loadError ? 'Sign in to sync today’s tasks.' : null
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -34,109 +27,40 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
   useEffect(() => {
     onTodosChangeRef.current = onTodosChange
   }, [onTodosChange])
-
-  const load = useCallback(async () => {
-    try {
-      const [l, t] = await Promise.all([fetchLists(supabase), fetchTodos(supabase)])
-      setLists(l)
-      setTodos(t)
-      onTodosChangeRef.current?.(t)
-      setError(null)
-    } catch {
-      setError('Sign in to sync today’s tasks.')
-    } finally {
-      setLoading(false)
-    }
-  }, [supabase])
-
   useEffect(() => {
-    load()
-  }, [load])
+    onTodosChangeRef.current?.(todos)
+  }, [todos])
 
   const listColor = useCallback(
     (id: string | null) => lists.find((l) => l.id === id)?.color ?? null,
     [lists]
   )
 
-  // Anything due today and not done — sorted active-first by due time.
+  // Due today or overdue and still open, plus what was finished today:
+  // open first by due time.
   const visible = useMemo(() => {
-    const dueToday = todos.filter((t) => t.due_at && isDueToday(t.due_at))
-    return dueToday.sort((a, b) => {
-      if (a.completed !== b.completed) return a.completed ? 1 : -1
-      return (a.due_at ?? '').localeCompare(b.due_at ?? '')
-    })
+    return todos
+      .filter((t) => !t.parent_task_id && matchesView(t, 'today'))
+      .filter((t) => !t.completed || (!!t.completed_at && isDueToday(t.completed_at)))
+      .sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1
+        return (a.due_at ?? '').localeCompare(b.due_at ?? '')
+      })
   }, [todos])
 
   const activeCount = visible.filter((t) => !t.completed).length
 
-  async function handleToggle(id: string, completed: boolean) {
-    setTodos((prev) => {
-      const next = prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              completed,
-              completed_at: completed ? new Date().toISOString() : null,
-            }
-          : t
-      )
-      onTodosChangeRef.current?.(next)
-      return next
-    })
-    try {
-      await setTodoCompleted(supabase, id, completed)
-    } catch {
-      load()
-    }
+  function handleToggle(id: string, _completed: boolean) {
+    void actions.toggle(id)
   }
 
-  // Inline quick add. No NL parsing — anything you type gets a due_at of
-  // today at the current time so it shows up here immediately. For richer
-  // capture (lists, dates, notes), use the Tasks tab.
+  // Inline quick add. No NL parsing: whatever you type is due today so it
+  // shows up here immediately. For richer capture use the Tasks tab.
   async function handleAdd() {
     const title = draft.trim()
     if (!title) return
     setDraft('')
-    const dueAt = new Date().toISOString()
-    const optimistic: Todo = {
-      id: `tmp-${Date.now()}`,
-      user_id: '',
-      list_id: null,
-      title,
-      notes: null,
-      due_at: dueAt,
-      completed: false,
-      completed_at: null,
-      priority: 0,
-      pinned: false,
-      position: null,
-      parent_task_id: null,
-      recurrence_id: null,
-      source: 'manual',
-      triage_suggestion: null,
-      sort_order: 0,
-      created_at: new Date().toISOString(),
-    }
-    setTodos((prev) => {
-      const next = [optimistic, ...prev]
-      onTodosChangeRef.current?.(next)
-      return next
-    })
-    try {
-      const saved = await createTodo(supabase, { title, due_at: dueAt })
-      setTodos((prev) => {
-        const next = prev.map((t) => (t.id === optimistic.id ? saved : t))
-        onTodosChangeRef.current?.(next)
-        return next
-      })
-    } catch {
-      setTodos((prev) => {
-        const next = prev.filter((t) => t.id !== optimistic.id)
-        onTodosChangeRef.current?.(next)
-        return next
-      })
-      setError('Could not save that task.')
-    }
+    await actions.addTask({ title, due_at: endOfToday().toISOString() })
   }
 
   // Cap height around `max` rows; anything beyond scrolls.

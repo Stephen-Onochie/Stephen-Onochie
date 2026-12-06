@@ -36,6 +36,8 @@ html {
   --iven-muted: #8C7355;
   --iven-accent: #C9A84C;
   --iven-grid: #B8A48E;
+  --iven-warn: #8A4B1F;
+  --iven-on-accent: #2C1F0E;
 }
 
 [data-iven-theme="dark"] {
@@ -46,6 +48,8 @@ html {
   --iven-muted: #A89478;
   --iven-accent: #E2C97E;
   --iven-grid: #2E261C;
+  --iven-warn: #E8A46B;
+  --iven-on-accent: #2C1F0E;
 }
 
 /* Public portfolio theme. Tokens sit on html:has(.pf) as well as .pf so the
