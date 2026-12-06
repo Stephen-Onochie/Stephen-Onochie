@@ -22,10 +22,10 @@ Stephen's personal website at `stephenonochie.com` — deployed on Vercel. Two d
 | App | Purpose |
 |-----|---------|
 | **StyleMate** | AI wardrobe + stylist (`/apps/stylemate`): Closet / Outfits / Stylist tabs. Bulk photo scan tagged by Claude, clean 2D product renders and outfit flat lays from Gemini, daily + weekly outfit planning around the forecast, Gmail purchase import, Claude stylist chat with web search. See "StyleMate" below. Tables: `wardrobe_items`, `stylemate_outfits`, `stylemate_threads`. |
-| **Native Clock** | Desk display: weather, stocks, NPR news tickers. Tasks tab shows all incomplete todos (no today filter). |
+| **Native Clock** | Desk display: weather, stocks, NPR news tickers. Tasks tab and the Today strip are views onto the Todo store (see "Todo" below). |
 | **Standing Timer** | Stand/sit/break health cycles + stats |
 | **Bubbles** | Ephemeral auto-expiring notes |
-| **Todo** | Quick-capture tasks, natural-language due dates (`lib/todo/parse.ts`), Inbox shows all incomplete tasks (not list-scoped), browser reminders. Tables: `todo_lists`, `todos` |
+| **Todo** | Task manager (`/apps/todo`): Today / Inbox / project views, natural-language quick add, tags, subtasks, repeating tasks, Focus pins, drag reorder, weekly review, nightly AI inbox triage, due reminders. See "Todo" below. Tables: `todo_lists`, `todos`, `tags`, `task_tags`, `recurrences`, `push_subscriptions` |
 | **Project Waves** | Daily 360 waves brushing routine: 3 timed sessions (morning/afternoon/evening) + weekly Wash Day, streak tracking, hair calendar, upcoming haircut schedule with Google Calendar links. Tables: `waves_settings`, `waves_sessions`, `waves_stroke_log` |
 | **FastTrack** | Intermittent fasting tracker: start/end fasts, configurable cooldown and target duration, fasting calendar, guidelines. Tables: `fast_settings`, `fast_sessions` |
 | **LG Remote** | Web UI for controlling an LG TV remotely. Requires the `lg-tv-proxy` sidecar server (see below). |
@@ -74,6 +74,22 @@ Planned apps: business dashboard (agency/startup stats).
 - **Stylist chat:** `POST /api/stylemate/chat` streams plain text; closet, planned outfits and 7-day forecast go in a cached system block. Claude cites closet pieces as `[[item:<first 8 of uuid>]]`, which `StylistView` renders as thumbnail chips. Threads persist in `stylemate_threads`.
 - **Weather:** `lib/stylemate/weather.ts` (Open-Meteo daily, no-store, one retry because it intermittently answers "service is overloaded", then Indiana seasonal normals).
 - The legacy `archetype` column and `apparel_category` enum remain (additive migrations); `jewelry`, `bag` and `eyewear` were added to the enum.
+
+## Todo
+
+One domain layer, one client store, four surfaces (module page, dashboard `TodoWidget`, Native Clock `TasksView` + `TodaysTasks`) plus the MCP tools. **Never write task logic in a component**: add it to the layer below so every surface gets it.
+
+- **Database functions** (`supabase/migrations/20261206120000_todo_domain_rpcs.sql`): `complete_task`, `uncomplete_task`, `set_task_tags` are the only way a task is completed, reopened or re-tagged. `complete_task` marks it done, creates the next occurrence of a repeating task (same tags, same position, `spawned_from` = the completed task) and completes a parent whose last subtask just closed, in one transaction. `uncomplete_task` deletes that follow-up if it is untouched (`updated_at = created_at`). They take `p_user_id` for service-role callers; a signed-in caller can only act as itself. Postgres has no RRULE support, so the caller computes the next due time (`nextDueAfterCompletion`) and passes it in.
+- **Data access:** `lib/todo/supabase.ts` is used by the browser and, with a `userId`, by `lib/todo/admin.ts` (MCP + crons). `completeTask` / `uncompleteTask` there are the single JS entry points; `updateTodo` deliberately cannot set `completed`. Reads that can grow page past PostgREST's 1000-row cap (`readAll`).
+- **Store:** `lib/todo/store.ts` is a tab-wide singleton read with `useTodos()` (`useSyncExternalStore`). Writes are optimistic with client-generated UUIDs; a failed write shows a notice and reloads. Delete is held 5s for Undo before it is sent. Realtime (`todos` merged row by row, the other tables refetched) keeps tabs and MCP adds in sync. It loads open tasks plus 30 days of completed ones (`COMPLETED_WINDOW_DAYS`); older ones on demand.
+- **Views:** `lib/todo/selectors.ts`. Today = due today or overdue and open, plus finished today. Inbox = every task. A project = its tasks. Subtasks never appear as rows. Order is `todos.position` (a trigger puts new rows at the top; drag sets the midpoint of the new neighbours).
+- **Time:** everything is Eastern, including typed times on a device set to another zone (`lib/todo/dates.ts`: `toFloating`/`fromFloating`, `formatDue`, `easternDayBounds`). A date-only "today" is stored as 23:59 and shown without a time; other date-only input defaults to 9:00.
+- **Parser:** `lib/todo/parse.ts` (local, no AI). `lib/todo/quick-add.ts` falls back to `app/api/todo/parse` (OpenRouter) only for phrasing in its `DATE_HINT`.
+- **Recurrence:** `lib/todo/recurrence.ts`. The next occurrence keeps the task's time of day and is never in the past. Saving a task only creates a new `recurrences` row when the rule changed.
+- **Projects:** `todo_lists`. Deleting one moves its tasks to the Inbox (`list_id` is `ON DELETE SET NULL`).
+- **Triage cron:** `app/api/cron/todo-triage` stages suggestions in `todos.triage_suggestion`; nothing is applied until accepted in the UI.
+- **Reminders:** in-tab timers (`lib/todo/notifications.ts`) by default. Web Push (`public/sw.js`, `lib/todo/push.ts`, sender `app/api/cron/todo-reminders`, table `push_subscriptions`, stamp `todos.reminded_at`) is inert until the VAPID env vars and a scheduler exist: `scripts/todo-reminders-setup.md`.
+- `module_events` (table) and `todos.sort_order` are legacy and unused.
 
 ## LG TV Proxy
 
@@ -147,7 +163,7 @@ IVEN is the live private app shell — a JARVIS-style personal OS replacing the 
 ## Key Conventions
 
 - **Package manager is pnpm.** Vercel deploys with `pnpm install --frozen-lockfile`, which fails the build if `pnpm-lock.yaml` is out of sync with `package.json`. **Always add/remove deps with `pnpm add` / `pnpm remove`** (or run `pnpm install --lockfile-only` after editing `package.json`) and commit the updated `pnpm-lock.yaml`. Do NOT use `npm install` — it only updates `package-lock.json`, leaving the pnpm lockfile stale and breaking the deploy. (Both lockfiles are currently tracked; the pnpm one is the source of truth for CI.)
-- Run dev server with `npm run dev`; build with `npm run build`; lint with `npm run lint`. No test suite exists.
+- Run dev server with `npm run dev`; build with `npm run build`; lint with `npm run lint`; tests with `pnpm test` (Vitest, `lib/**/*.test.ts`, pinned to `TZ=America/New_York` in `vitest.config.mts`; so far only the Todo module has tests).
 - UI components come from shadcn/ui — add via `npx shadcn@latest add <component>`
 - **OpenRouter chat calls go through `openRouterChat` in `lib/openrouter.ts`**, never a raw `fetch`. It tries the caller's models (per-feature env override, then `OPENROUTER_MODEL`), then `FALLBACK_MODELS`, moving on only when a model 404s (retired); other errors are returned untouched. A retired `OPENROUTER_MODEL` once broke every AI feature at once (Dec 2026).
 - Supabase client helpers live in `lib/supabase/`; browser client in `client.ts`, server client in `server.ts`

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import IvenModule from '@/components/iven/IvenModule'
+import { createClient } from '@/lib/supabase/client'
 import CommandPalette from '@/components/todo/CommandPalette'
 import ProjectDialog from '@/components/todo/ProjectDialog'
 import QuickAdd from '@/components/todo/QuickAdd'
@@ -15,6 +16,7 @@ import {
   requestNotificationPermission,
   scheduleDueReminders,
 } from '@/lib/todo/notifications'
+import { pushConfigured, pushSubscribed, subscribePush } from '@/lib/todo/push'
 import { resolveQuickAdd } from '@/lib/todo/quick-add'
 import { childrenByParent, selectView, viewCounts } from '@/lib/todo/selectors'
 import { MAX_PINS, useTodos } from '@/lib/todo/store'
@@ -32,8 +34,26 @@ export default function TodoPage() {
   const [notifyState, setNotifyState] = useState('default')
   const quickAddRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => setNotifyState(getNotificationSupport()), [])
-  useEffect(() => scheduleDueReminders(todos), [todos])
+  // With Web Push on, the server sends due reminders (tab open or not), so the
+  // in-tab timers stay off to avoid notifying twice.
+  const [pushOn, setPushOn] = useState<boolean | null>(null)
+  useEffect(() => {
+    setNotifyState(getNotificationSupport())
+    pushSubscribed().then(setPushOn, () => setPushOn(false))
+  }, [])
+  useEffect(() => {
+    if (pushOn === false) return scheduleDueReminders(todos)
+  }, [todos, pushOn])
+
+  async function enableReminders() {
+    try {
+      if (pushConfigured()) setPushOn(await subscribePush(createClient()))
+      else await requestNotificationPermission()
+    } catch (e) {
+      console.error('enabling reminders failed', e)
+    }
+    setNotifyState(getNotificationSupport())
+  }
 
   // A project deleted (here or in another tab) while it is open falls back to Today.
   useEffect(() => {
@@ -179,13 +199,13 @@ export default function TodoPage() {
           </div>
         )}
 
-        {notifyState === 'default' && (
+        {(notifyState === 'default' || (notifyState === 'granted' && pushOn === false && pushConfigured())) && (
           <button
-            onClick={() => requestNotificationPermission().then(() => setNotifyState(getNotificationSupport()))}
+            onClick={enableReminders}
             className="mt-3 font-mono text-[10px] tracking-[1.5px]"
             style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--iven-muted)' }}
           >
-            ENABLE DUE REMINDERS →
+            {notifyState === 'default' ? 'ENABLE DUE REMINDERS →' : 'GET REMINDERS WITH THE TAB CLOSED →'}
           </button>
         )}
 

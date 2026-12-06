@@ -47,7 +47,7 @@ export function easternDayBounds(now: Date = new Date()): { start: Date; end: Da
 
 // A due time of 23:59 is how a date-only "today" is stored: due that day, not
 // overdue until the day is over. It reads as the day alone.
-function isEndOfDay(d: Date): boolean {
+export function isEndOfDay(d: Date): boolean {
   return HM_FMT.format(d) === '23:59'
 }
 
