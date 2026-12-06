@@ -51,7 +51,7 @@ function TaskRowInner(props: TaskRowProps & { dragHandle?: React.ReactNode }) {
 
   return (
     <div style={{ borderBottom: '1px solid var(--iven-grid)' }}>
-      <div className="group flex items-center gap-3 px-4 py-4 sm:px-6">
+      <div className="group flex items-center gap-2 px-4 py-4 sm:gap-3 sm:px-6">
         {dragHandle}
         {pColor && !done && (
           <span
@@ -83,7 +83,7 @@ function TaskRowInner(props: TaskRowProps & { dragHandle?: React.ReactNode }) {
           style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
           aria-label={`Edit ${task.title}`}
         >
-          <span className="flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <span
               className="truncate text-[15px]"
               style={{
@@ -105,6 +105,14 @@ function TaskRowInner(props: TaskRowProps & { dragHandle?: React.ReactNode }) {
               </span>
             )}
           </span>
+          {meta && (
+            <span
+              className="mt-0.5 block font-mono text-[11px] sm:hidden"
+              style={{ color: overdue ? 'var(--iven-warn)' : 'var(--iven-muted)' }}
+            >
+              {meta}
+            </span>
+          )}
           {rowTags.length > 0 && (
             <span className="mt-1 flex flex-wrap gap-1">
               {rowTags.map(t => (
@@ -122,7 +130,7 @@ function TaskRowInner(props: TaskRowProps & { dragHandle?: React.ReactNode }) {
 
         {meta && (
           <span
-            className="flex-shrink-0 font-mono text-[12px]"
+            className="hidden flex-shrink-0 font-mono text-[12px] sm:inline"
             style={{ color: overdue ? 'var(--iven-warn)' : 'var(--iven-muted)' }}
           >
             {meta}

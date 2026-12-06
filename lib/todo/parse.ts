@@ -1,6 +1,9 @@
 // Natural-language parser for the quick-add bar. Pulls a due date/time,
 // priority, project and tags out of free text and returns the cleaned title.
-// No AI dependency. Runs client-side on the device's wall clock.
+// No AI dependency. Dates are read on the Eastern clock: "5pm" means 5pm
+// Eastern wherever the device is.
+
+import { fromFloating, toFloating } from '@/lib/todo/dates'
 
 export interface ParsedTodo {
   title: string
@@ -38,8 +41,23 @@ function startOfDay(d: Date): Date {
   return atTime(d, 0, 0)
 }
 
+// The parsing below does plain local-time arithmetic. It runs on a clock whose
+// local fields hold Eastern wall time, and results are converted back.
+function easternClock(now: Date): Date {
+  const f = toFloating(now)
+  return new Date(
+    f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate(),
+    f.getUTCHours(), f.getUTCMinutes(), f.getUTCSeconds()
+  )
+}
+function fromEasternClock(d: Date): Date {
+  return fromFloating(
+    new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()))
+  )
+}
+
 export function endOfToday(now: Date = new Date()): Date {
-  return atTime(now, END_OF_DAY.hours, END_OF_DAY.minutes)
+  return fromEasternClock(atTime(easternClock(now), END_OF_DAY.hours, END_OF_DAY.minutes))
 }
 
 // A month/day with no year means its next occurrence.
@@ -145,7 +163,8 @@ function extractDay(text: string, now: Date): DayMatch | null {
   return null
 }
 
-export function parseTodoInput(input: string, now: Date = new Date()): ParsedTodo {
+export function parseTodoInput(input: string, realNow: Date = new Date()): ParsedTodo {
+  const now = easternClock(realNow)
   let remaining = ` ${input.trim()} `
 
   let priority = 0
@@ -187,7 +206,7 @@ export function parseTodoInput(input: string, now: Date = new Date()): ParsedTod
 
   return {
     title: title || input.trim(),
-    dueAt: date ? date.toISOString() : null,
+    dueAt: date ? fromEasternClock(date).toISOString() : null,
     priority,
     project,
     tags,

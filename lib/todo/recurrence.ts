@@ -1,5 +1,5 @@
 import { RRule } from 'rrule'
-import { easternOffsetMs } from '@/lib/todo/dates'
+import { fromFloating, toFloating } from '@/lib/todo/dates'
 
 // Pure, isomorphic recurrence math shared by every complete path. No I/O.
 
@@ -16,17 +16,9 @@ function bare(rule: string): string {
   return rule.trim().replace(/^rrule:/i, '')
 }
 
-// rrule works on "floating" times it reads through the UTC getters. Feeding it
-// real instants makes BYDAY use the UTC weekday, which is already tomorrow on an
-// Eastern evening, so instants are shifted to Eastern wall-clock time on the
-// way in and back on the way out.
-function toFloating(d: Date): Date {
-  return new Date(d.getTime() + easternOffsetMs(d))
-}
-function fromFloating(f: Date): Date {
-  const guess = new Date(f.getTime() - easternOffsetMs(f))
-  return new Date(f.getTime() - easternOffsetMs(guess))
-}
+// rrule reads times through the UTC getters. Feeding it real instants makes
+// BYDAY use the UTC weekday, which is already tomorrow on an Eastern evening, so
+// instants go in as Eastern floating times and come back out as instants.
 
 // Next occurrence strictly after `after`. A rule without its own DTSTART is
 // anchored at `anchor`, which fixes the time of day (and weekday / day of month

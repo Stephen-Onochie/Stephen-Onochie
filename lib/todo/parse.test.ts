@@ -70,3 +70,17 @@ describe('formatDue', () => {
     expect(formatDue(at(2027, 4, 15), NOW)).toBe('Apr 15 9:00 AM')
   })
 })
+
+describe('device time zone', () => {
+  it('reads times as Eastern on a device set elsewhere', () => {
+    const eastern = parse('call mom tomorrow 5pm').dueAt
+    const tz = process.env.TZ
+    process.env.TZ = 'Asia/Tokyo'
+    try {
+      expect(parseTodoInput('call mom tomorrow 5pm', NOW).dueAt).toBe(eastern)
+      expect(parseTodoInput('pay rent today', NOW).dueAt).toBe(parse('pay rent today').dueAt)
+    } finally {
+      process.env.TZ = tz
+    }
+  })
+})

@@ -8,7 +8,7 @@ import NativeClockNav from '@/components/native-clock/NativeClockNav'
 import NativeClockShell from '@/components/native-clock/NativeClockShell'
 import { useNativeClockSettings } from '@/hooks/useNativeClockSettings'
 import { nativeClockThemeClass } from '@/lib/native-clock/theme'
-import { formatDue, isOverdue } from '@/lib/todo/dates'
+import { easternInputToIso, formatDue, isOverdue, isoToEasternInput } from '@/lib/todo/dates'
 import { parseTodoInput } from '@/lib/todo/parse'
 import {
   getNotificationSupport,
@@ -587,7 +587,7 @@ function TaskDetailForm({
   const [notes, setNotes] = useState(todo.notes ?? '')
   const [listId, setListId] = useState<string>(todo.list_id ?? '')
   // datetime-local needs a "YYYY-MM-DDTHH:mm" string in local time.
-  const [dueLocal, setDueLocal] = useState(() => isoToLocalInput(todo.due_at))
+  const [dueLocal, setDueLocal] = useState(() => isoToEasternInput(todo.due_at))
 
   function submit() {
     const trimmed = title.trim()
@@ -595,7 +595,7 @@ function TaskDetailForm({
     onSave({
       title: trimmed,
       notes: notes.trim() ? notes.trim() : null,
-      due_at: dueLocal ? localInputToIso(dueLocal) : null,
+      due_at: easternInputToIso(dueLocal),
       list_id: listId || null,
     })
   }
@@ -809,23 +809,4 @@ function Field({
       {children}
     </div>
   )
-}
-
-// ISO ↔ datetime-local helpers: datetime-local has no timezone, so we present
-// and accept values in the user's local time and reconstruct the ISO string.
-function isoToLocalInput(iso: string | null): string {
-  if (!iso) return ''
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return ''
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`
-}
-
-function localInputToIso(local: string): string | null {
-  if (!local) return null
-  const d = new Date(local)
-  if (Number.isNaN(d.getTime())) return null
-  return d.toISOString()
 }

@@ -6,20 +6,10 @@ import { Check, Plus, Trash2 } from 'lucide-react'
 import type { Todo, TodoList, Tag, Recurrence } from '@/types/todo'
 import RecurrenceEditor, { type RecurrenceValue } from '@/components/todo/RecurrenceEditor'
 import { useIvenDarkMode } from '@/components/iven/IvenDarkModeContext'
+import { easternInputToIso, isoToEasternInput } from '@/lib/todo/dates'
 import type { TaskDetailInput } from '@/lib/todo/store'
 
 export type TaskDetailSave = TaskDetailInput
-
-function isoToLocalInput(iso: string | null): string {
-  if (!iso) return ''
-  const d = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-function localInputToIso(local: string): string | null {
-  if (!local) return null
-  return new Date(local).toISOString()
-}
 
 const PRIORITIES = [
   { v: 0, label: 'None' },
@@ -58,7 +48,7 @@ export default function TaskDetailDialog({
   const [title, setTitle] = useState(task.title)
   const [notes, setNotes] = useState(task.notes ?? '')
   const [listId, setListId] = useState<string | null>(task.list_id)
-  const [due, setDue] = useState(isoToLocalInput(task.due_at))
+  const [due, setDue] = useState(isoToEasternInput(task.due_at))
   const [priority, setPriority] = useState(task.priority)
   const [tagIds, setTagIds] = useState<string[]>(taskTagIds)
   const [newTag, setNewTag] = useState('')
@@ -93,7 +83,7 @@ export default function TaskDetailDialog({
       title: title.trim() || task.title,
       notes: notes.trim() || null,
       list_id: listId,
-      due_at: localInputToIso(due),
+      due_at: easternInputToIso(due),
       priority,
       tagIds,
       recurrence: rec,
@@ -160,7 +150,7 @@ export default function TaskDetailDialog({
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="font-mono text-[10px] tracking-[1.5px]" style={{ color: 'var(--iven-muted)' }}>DUE</label>
+              <label className="font-mono text-[10px] tracking-[1.5px]" style={{ color: 'var(--iven-muted)' }}>DUE (EASTERN)</label>
               <input
                 type="datetime-local"
                 value={due}

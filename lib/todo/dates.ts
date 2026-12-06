@@ -81,3 +81,27 @@ export function easternIsoNow(now: Date = new Date()): string {
   const pad = (n: number) => String(Math.floor(n)).padStart(2, '0')
   return `${wall}${sign}${pad(abs / 60)}:${pad(abs % 60)}`
 }
+
+// "Floating" dates carry Eastern wall-clock time in their UTC fields. They let
+// date arithmetic (the quick-add parser, RRULE expansion, the due-date input)
+// run on Eastern time whatever zone the device or server is in.
+export function toFloating(d: Date): Date {
+  return new Date(d.getTime() + easternOffsetMs(d))
+}
+
+export function fromFloating(f: Date): Date {
+  const guess = new Date(f.getTime() - easternOffsetMs(f))
+  return new Date(f.getTime() - easternOffsetMs(guess))
+}
+
+/** Value for <input type="datetime-local"> showing `iso` in Eastern time. */
+export function isoToEasternInput(iso: string | null): string {
+  return iso ? toFloating(new Date(iso)).toISOString().slice(0, 16) : ''
+}
+
+/** The instant an Eastern datetime-local value names. */
+export function easternInputToIso(value: string): string | null {
+  if (!value) return null
+  const f = new Date(`${value.length === 16 ? `${value}:00` : value}Z`)
+  return Number.isNaN(f.getTime()) ? null : fromFloating(f).toISOString()
+}
