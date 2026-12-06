@@ -134,6 +134,7 @@ export default function TodoPage() {
         </span>
       }
     >
+      <div className="mx-auto w-full max-w-3xl">
       <ViewTabs
         view={view}
         lists={lists}
@@ -143,8 +144,9 @@ export default function TodoPage() {
         onEditProject={project => setProjectDialog({ project })}
       />
       <TagFilter tags={tags} selected={filterTagId} onSelect={setFilterTagId} />
+      </div>
 
-      <div className="max-w-3xl">
+      <div className="mx-auto w-full max-w-3xl">
         <div
           className="rounded-[18px] pb-2"
           style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
