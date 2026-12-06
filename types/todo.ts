@@ -28,9 +28,9 @@ export interface Todo {
   position: number | null
   parent_task_id: string | null
   recurrence_id: string | null
+  spawned_from?: string | null
   source: TodoSource
   triage_suggestion: TriageSuggestion | null
-  sort_order: number
   created_at: string
   updated_at?: string
 }
@@ -42,6 +42,7 @@ export interface TriageSuggestion {
 }
 
 export interface TodoInsert {
+  id?: string
   list_id?: string | null
   title: string
   notes?: string | null
@@ -87,6 +88,6 @@ export interface RecurrenceInsert {
   next_occurrence?: string | null
 }
 
-// The Inbox is a virtual list (todos with list_id = null) plus the
-// "Today" smart view. Custom lists are real rows keyed by their id.
+// 'today' and 'inbox' are smart views (see lib/todo/selectors.ts); any other
+// value is a project id.
 export type ViewId = 'today' | 'inbox' | string

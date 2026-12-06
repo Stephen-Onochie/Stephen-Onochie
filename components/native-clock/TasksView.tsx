@@ -8,24 +8,17 @@ import NativeClockNav from '@/components/native-clock/NativeClockNav'
 import NativeClockShell from '@/components/native-clock/NativeClockShell'
 import { useNativeClockSettings } from '@/hooks/useNativeClockSettings'
 import { nativeClockThemeClass } from '@/lib/native-clock/theme'
-import { createClient } from '@/lib/supabase/client'
-import { formatDue, isDueToday, isOverdue, parseTodoInput } from '@/lib/todo/parse'
-import {
-  createList,
-  createTodo,
-  deleteList,
-  deleteTodo,
-  fetchLists,
-  fetchTodos,
-  nextListColor,
-  setTodoCompleted,
-  updateTodo,
-} from '@/lib/todo/supabase'
+import { formatDue, isOverdue } from '@/lib/todo/dates'
+import { parseTodoInput } from '@/lib/todo/parse'
 import {
   getNotificationSupport,
   requestNotificationPermission,
   scheduleDueReminders,
 } from '@/lib/todo/notifications'
+import { resolveQuickAdd } from '@/lib/todo/quick-add'
+import { selectView, viewCounts } from '@/lib/todo/selectors'
+import { useTodos } from '@/lib/todo/store'
+import TodoToast from '@/components/todo/TodoToast'
 import type { Todo, TodoList, ViewId } from '@/types/todo'
 
 const EMOJI_CHOICES = ['🗂️', '💼', '🏠', '🛒', '💡', '🏋️', '✈️', '📚', '🎯', '🔧']
@@ -36,35 +29,14 @@ const EMOJI_CHOICES = ['🗂️', '💼', '🏠', '🛒', '💡', '🏋️', '�
 // live.
 export default function TasksView() {
   const { settings, hydrated } = useNativeClockSettings()
-  const supabase = useMemo(() => createClient(), [])
-
-  const [lists, setLists] = useState<TodoList[]>([])
-  const [todos, setTodos] = useState<Todo[]>([])
+  const { lists, todos, loading, error: loadError, notice, actions } = useTodos()
+  const error = loadError ? 'Failed to load tasks. Is Supabase configured?' : null
   const [view, setView] = useState<ViewId>('inbox')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [newListOpen, setNewListOpen] = useState(false)
   const [editing, setEditing] = useState<Todo | null>(null)
   const [notifyState, setNotifyState] = useState<string>('default')
   const [draft, setDraft] = useState('')
   const quickAddRef = useRef<HTMLInputElement>(null)
-
-  const load = useCallback(async () => {
-    try {
-      const [l, t] = await Promise.all([fetchLists(supabase), fetchTodos(supabase)])
-      setLists(l)
-      setTodos(t)
-      setError(null)
-    } catch {
-      setError('Failed to load tasks. Is Supabase configured?')
-    } finally {
-      setLoading(false)
-    }
-  }, [supabase])
-
-  useEffect(() => {
-    load()
-  }, [load])
 
   useEffect(() => {
     setNotifyState(getNotificationSupport())
@@ -92,147 +64,60 @@ export default function TasksView() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const visible = useMemo(() => {
-    if (view === 'today') {
-      return todos.filter((t) => !t.completed && t.due_at && isDueToday(t.due_at))
+  // Same view rules as the Todo module (lib/todo/selectors.ts). Inbox lists
+  // open tasks only; a project also shows what is done.
+  const { active, done } = useMemo(() => {
+    const sel = selectView(todos, { view })
+    return {
+      active: [...sel.pinned, ...sel.active],
+      done: view === 'today' || view === 'inbox' ? [] : sel.done,
     }
-    if (view === 'inbox') {
-      return todos.filter((t) => !t.completed)
-    }
-    return todos.filter((t) => t.list_id === view)
   }, [todos, view])
 
-  const active = visible.filter((t) => !t.completed)
-  const done = visible.filter((t) => t.completed)
-
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {}
-    for (const t of todos) {
-      if (t.completed || !t.list_id) continue
-      map[t.list_id] = (map[t.list_id] ?? 0) + 1
-    }
-    return map
-  }, [todos])
-
-  const todayCount = todos.filter(
-    (t) => !t.completed && t.due_at && isDueToday(t.due_at)
-  ).length
-  const inboxCount = todos.filter((t) => !t.completed && !t.list_id).length
+  const viewTotals = useMemo(() => viewCounts(todos), [todos])
+  const counts = viewTotals.byList
+  const todayCount = viewTotals.today
+  const inboxCount = viewTotals.inbox
 
   const preview = draft.trim() ? parseTodoInput(draft) : null
 
   async function handleAdd() {
-    const trimmed = draft.trim()
-    if (!trimmed) return
-    const { title, dueAt } = parseTodoInput(trimmed)
+    const text = draft.trim()
+    if (!text) return
     setDraft('')
-    const listId = view === 'today' || view === 'inbox' ? null : view
-    const optimistic: Todo = {
-      id: `tmp-${Date.now()}`,
-      user_id: '',
-      list_id: listId,
-      title,
-      notes: null,
-      due_at: dueAt,
-      completed: false,
-      completed_at: null,
-      priority: 0,
-      pinned: false,
-      position: null,
-      parent_task_id: null,
-      recurrence_id: null,
-      source: 'manual',
-      triage_suggestion: null,
-      sort_order: 0,
-      created_at: new Date().toISOString(),
-    }
-    setTodos((prev) => [optimistic, ...prev])
-    try {
-      const saved = await createTodo(supabase, {
-        title,
-        due_at: dueAt,
-        list_id: listId,
-      })
-      setTodos((prev) => prev.map((t) => (t.id === optimistic.id ? saved : t)))
-    } catch {
-      setTodos((prev) => prev.filter((t) => t.id !== optimistic.id))
-      setError('Could not save that task.')
-    }
+    const input = await resolveQuickAdd(text, { lists, view: view === 'today' ? 'inbox' : view })
+    if (input) await actions.addTask(input)
   }
 
-  async function handleToggle(id: string, completed: boolean) {
-    setTodos((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              completed,
-              completed_at: completed ? new Date().toISOString() : null,
-            }
-          : t
-      )
-    )
-    try {
-      await setTodoCompleted(supabase, id, completed)
-    } catch {
-      load()
-    }
+  function handleToggle(id: string, _completed: boolean) {
+    void actions.toggle(id)
   }
 
-  async function handleDelete(id: string) {
-    setTodos((prev) => prev.filter((t) => t.id !== id))
+  function handleDelete(id: string) {
     setEditing(null)
-    try {
-      await deleteTodo(supabase, id)
-    } catch {
-      load()
-    }
+    actions.removeTask(id)
   }
 
   async function handleCreateList(name: string, emoji: string) {
-    try {
-      const list = await createList(supabase, {
-        name,
-        emoji,
-        color: nextListColor(lists),
-        sort_order: lists.length,
-      })
-      setLists((prev) => [...prev, list])
-      setView(list.id)
-      setNewListOpen(false)
-    } catch {
-      setError('Could not create that list.')
-    }
+    setNewListOpen(false)
+    const id = await actions.createList(name, emoji)
+    if (id) setView(id)
   }
 
-  async function handleDeleteList(id: string) {
-    setLists((prev) => prev.filter((l) => l.id !== id))
-    setTodos((prev) => prev.filter((t) => t.list_id !== id))
+  function handleDeleteList(id: string) {
     setView('today')
-    try {
-      await deleteList(supabase, id)
-    } catch {
-      load()
-    }
+    void actions.deleteList(id)
   }
 
-  async function handleSaveEdit(patch: {
+  function handleSaveEdit(patch: {
     title: string
     notes: string | null
     due_at: string | null
     list_id: string | null
   }) {
     if (!editing) return
-    const id = editing.id
-    setTodos((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, ...patch } : t))
-    )
+    void actions.updateTask(editing.id, patch)
     setEditing(null)
-    try {
-      await updateTodo(supabase, id, patch)
-    } catch {
-      load()
-    }
   }
 
   async function enableNotifications() {
@@ -334,7 +219,7 @@ export default function TasksView() {
               onDelete={
                 view === l.id
                   ? () => {
-                      if (confirm(`Delete "${l.name}" and all its tasks?`)) {
+                      if (confirm(`Delete "${l.name}"? Its tasks move to the Inbox.`)) {
                         handleDeleteList(l.id)
                       }
                     }
@@ -466,6 +351,8 @@ export default function TasksView() {
       <NativeClockNav />
 
       {/* New list dialog */}
+      <TodoToast notice={notice} onDismiss={actions.dismissNotice} />
+
       <Dialog.Root open={newListOpen} onOpenChange={setNewListOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />

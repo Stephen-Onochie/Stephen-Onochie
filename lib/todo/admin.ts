@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Todo, TodoList, Recurrence } from '@/types/todo'
+import type { Todo, TodoList } from '@/types/todo'
+import { todayEastern } from '@/lib/dates'
+import { easternDayBounds } from '@/lib/todo/dates'
 import { nextOccurrence } from '@/lib/todo/recurrence'
+import { completeTask, setTaskTags, uncompleteTask, DEFAULT_TAG_COLOR } from '@/lib/todo/supabase'
 
 // Service-role Todo CRUD scoped to a single owner uid. Used by the Todo MCP
 // tools and the nightly triage cron — machine-to-machine callers with no browser
@@ -58,11 +61,8 @@ export async function adminListTasks(
     if (pid) q = q.eq('list_id', pid)
   }
   if (filter.bucket === 'today') {
-    const start = new Date()
-    start.setHours(0, 0, 0, 0)
-    const end = new Date()
-    end.setHours(23, 59, 59, 999)
-    q = q.gte('due_at', start.toISOString()).lte('due_at', end.toISOString())
+    const { start, end } = easternDayBounds()
+    q = q.gte('due_at', start.toISOString()).lt('due_at', end.toISOString())
   }
 
   q = q.order('due_at', { ascending: true, nullsFirst: false }).limit(filter.limit ?? 50)
@@ -104,7 +104,7 @@ export async function adminAddTask(db: SupabaseClient, input: TaskAddInput): Pro
       .insert({
         user_id: userId,
         rrule: input.recurrence,
-        anchor_date: new Date().toISOString().slice(0, 10),
+        anchor_date: todayEastern(),
         regenerate_on_complete: true,
         next_occurrence: next ? next.toISOString() : null,
       })
@@ -131,51 +131,52 @@ export async function adminAddTask(db: SupabaseClient, input: TaskAddInput): Pro
   const task = data as Todo
 
   if (input.tags?.length) {
-    await adminSetTags(db, task.id, input.tags)
+    await setTaskTags(db, task.id, await resolveTagIds(db, input.tags), userId)
   }
   return task
 }
 
-// Resolves tag names to ids (creating missing tags) and replaces the task's set.
-async function adminSetTags(db: SupabaseClient, taskId: string, tagNames: string[]): Promise<void> {
+// Resolves tag names to ids, creating the ones that don't exist yet.
+async function resolveTagIds(db: SupabaseClient, tagNames: string[]): Promise<string[]> {
   const userId = todoUserId()
-  const tagIds: string[] = []
-  for (const name of tagNames) {
-    const { data: existing } = await db
-      .from('tags')
-      .select('id')
-      .eq('user_id', userId)
-      .ilike('name', name)
-      .maybeSingle()
-    if (existing) {
-      tagIds.push((existing as { id: string }).id)
-    } else {
-      const { data: created, error } = await db
+  const { data, error } = await db.from('tags').select('id, name').eq('user_id', userId)
+  if (error) throw error
+  const byName = new Map(((data as { id: string; name: string }[]) ?? []).map(t => [t.name.toLowerCase(), t.id]))
+  const ids: string[] = []
+  for (const raw of tagNames) {
+    const name = raw.trim().replace(/^#/, '')
+    if (!name) continue
+    let id = byName.get(name.toLowerCase())
+    if (!id) {
+      const { data: created, error: createErr } = await db
         .from('tags')
-        .insert({ user_id: userId, name, color: '#C9A84C' })
+        .insert({ user_id: userId, name, color: DEFAULT_TAG_COLOR })
         .select('id')
         .single()
-      if (error) throw error
-      tagIds.push((created as { id: string }).id)
+      if (createErr) throw createErr
+      id = (created as { id: string }).id
+      byName.set(name.toLowerCase(), id)
     }
+    ids.push(id)
   }
-  await db.from('task_tags').delete().eq('task_id', taskId)
-  if (tagIds.length) {
-    await db
-      .from('task_tags')
-      .insert(tagIds.map(tag_id => ({ task_id: taskId, tag_id, user_id: userId })))
-  }
+  return ids
 }
 
-// Completes by id, or by fuzzy title match if no id given. Regenerates the next
-// occurrence for regenerate-on-complete recurrences.
+// Completes by id, or by fuzzy title match if no id given. Runs the same
+// completeTask as the UI, so repeating tasks regenerate with their tags.
 export async function adminCompleteTask(
   db: SupabaseClient,
   ref: { task_id?: string; title?: string }
 ): Promise<Todo> {
+  const userId = todoUserId()
   let task: Todo | null = null
   if (ref.task_id) {
-    const { data } = await db.from('todos').select('*').eq('id', ref.task_id).maybeSingle()
+    const { data } = await db
+      .from('todos')
+      .select('*')
+      .eq('id', ref.task_id)
+      .eq('user_id', userId)
+      .maybeSingle()
     task = data as Todo | null
   } else if (ref.title) {
     const matches = await adminSearchTasks(db, ref.title)
@@ -183,41 +184,7 @@ export async function adminCompleteTask(
   }
   if (!task) throw new Error('Task not found')
 
-  await db
-    .from('todos')
-    .update({ completed: true, completed_at: new Date().toISOString() })
-    .eq('id', task.id)
-
-  if (task.recurrence_id) {
-    const { data: rec } = await db
-      .from('recurrences')
-      .select('*')
-      .eq('id', task.recurrence_id)
-      .maybeSingle()
-    const recurrence = rec as Recurrence | null
-    if (recurrence?.active && recurrence.regenerate_on_complete) {
-      const from = task.due_at ? new Date(task.due_at) : new Date()
-      const next = nextOccurrence(recurrence.rrule, from)
-      if (next) {
-        await db.from('todos').insert({
-          user_id: todoUserId(),
-          title: task.title,
-          notes: task.notes,
-          due_at: next.toISOString(),
-          list_id: task.list_id,
-          priority: task.priority,
-          recurrence_id: task.recurrence_id,
-          source: 'auto',
-        })
-        await db
-          .from('recurrences')
-          .update({ next_occurrence: next.toISOString() })
-          .eq('id', recurrence.id)
-      }
-    }
-  }
-
-  return { ...task, completed: true }
+  return (await completeTask(db, task, { userId })).task
 }
 
 export interface TaskUpdateInput {
@@ -232,27 +199,25 @@ export interface TaskUpdateInput {
 }
 
 export async function adminUpdateTask(db: SupabaseClient, input: TaskUpdateInput): Promise<Todo> {
+  const userId = todoUserId()
   const patch: Record<string, unknown> = {}
   if (input.title !== undefined) patch.title = input.title
   if (input.notes !== undefined) patch.notes = input.notes
   if (input.due !== undefined) patch.due_at = input.due
   if (input.priority !== undefined) patch.priority = input.priority
   if (input.pinned !== undefined) patch.pinned = input.pinned
-  if (input.completed !== undefined) {
-    patch.completed = input.completed
-    patch.completed_at = input.completed ? new Date().toISOString() : null
-  }
   if (input.project !== undefined) {
     patch.list_id = input.project ? await resolveProjectId(db, input.project) : null
   }
 
-  const { data, error } = await db
-    .from('todos')
-    .update(patch)
-    .eq('id', input.task_id)
-    .eq('user_id', todoUserId())
-    .select('*')
-    .single()
+  const { data, error } = Object.keys(patch).length
+    ? await db.from('todos').update(patch).eq('id', input.task_id).eq('user_id', userId).select('*').single()
+    : await db.from('todos').select('*').eq('id', input.task_id).eq('user_id', userId).single()
   if (error) throw error
-  return data as Todo
+  const task = data as Todo
+
+  if (input.completed === undefined || input.completed === task.completed) return task
+  return input.completed
+    ? (await completeTask(db, task, { userId })).task
+    : (await uncompleteTask(db, task.id, userId)).task
 }

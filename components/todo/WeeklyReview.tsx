@@ -51,7 +51,7 @@ export default function WeeklyReview({ todos, recurrences }: { todos: Todo[]; re
         <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--iven-grid)' }}>
           <div className="font-mono text-[10px] tracking-[1.5px] mb-2" style={{ color: 'var(--iven-muted)' }}>SLIPPED</div>
           {review.slipped.slice(0, 4).map(t => (
-            <div key={t.id} className="text-[13px] font-inter" style={{ color: '#6B4F2A' }}>{t.title}</div>
+            <div key={t.id} className="text-[13px] font-inter" style={{ color: 'var(--iven-warn)' }}>{t.title}</div>
           ))}
         </div>
       )}
