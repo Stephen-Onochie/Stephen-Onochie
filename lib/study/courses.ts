@@ -22,8 +22,8 @@ export const COURSES: CourseMeta[] = [
     name: 'Electric & Magnetic Interactions',
     color: '#B5532A',
     examAt: '2026-12-16T13:00:00-05:00',
-    examLabel: 'Final · Wed Dec 16 · 1:00 PM',
-    rules: 'Closed book. Equation sheet only.',
+    examLabel: 'Final · Wed Dec 16 · 1:00 PM · seat on Brightspace',
+    rules: 'Closed book. 16 multiple choice in 2 hours. Equation sheet provided; calculator without connectivity.',
     filesUrl: `${ONEDRIVE}/PHYS%2027200/Final%20Exam%20Study%20Prep`,
   },
   {
