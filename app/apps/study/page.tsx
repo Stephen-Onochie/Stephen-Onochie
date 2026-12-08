@@ -58,7 +58,8 @@ export default function StudyPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('today')
   const [today, setToday] = useState(todayEastern())
-  const [scoreDraft, setScoreDraft] = useState('')
+  // Keyed by objective id: two exam cards can be asking for a score at once.
+  const [scoreDrafts, setScoreDrafts] = useState<Record<string, string>>({})
   const [errCourse, setErrCourse] = useState<CourseId>('phys272')
   const [errTopic, setErrTopic] = useState('')
   const [errNote, setErrNote] = useState('')
@@ -161,7 +162,11 @@ export default function StudyPage() {
 
   const complete = useCallback(
     async (o: StudyObjective, opts: { clean?: boolean; score?: number | null }) => {
-      setScoreDraft('')
+      setScoreDrafts(prev => {
+        const rest = { ...prev }
+        delete rest[o.id]
+        return rest
+      })
       await patchObjective(o.id, {
         done_at: new Date().toISOString(),
         done_date: today,
@@ -236,7 +241,7 @@ export default function StudyPage() {
 
   return (
     <IvenModule index={16} title="Study">
-      <div className="w-full max-w-3xl">
+      <div className="mx-auto w-full max-w-3xl">
         {loadError && (
           <div className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: READINESS_COLOR.red }}>
             Couldn&apos;t load the plan: {loadError}
@@ -368,6 +373,15 @@ export default function StudyPage() {
                                   Ahead of schedule
                                 </span>
                               )}
+                              {ahead && !done && (
+                                <button
+                                  onClick={() => patchObjective(o.id, { plan_date: o.original_date })}
+                                  className="font-semibold underline"
+                                  style={{ color: 'var(--iven-muted)' }}
+                                >
+                                  Put back
+                                </button>
+                              )}
                               <span className="tabular-nums">{minutesLabel(o.minutes)}</span>
                             </div>
                           </div>
@@ -434,8 +448,9 @@ export default function StudyPage() {
                               style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}
                               onSubmit={ev => {
                                 ev.preventDefault()
-                                const n = Number(scoreDraft)
-                                const score = scoreDraft.trim() !== '' && Number.isFinite(n)
+                                const draft = scoreDrafts[o.id] ?? ''
+                                const n = Number(draft)
+                                const score = draft.trim() !== '' && Number.isFinite(n)
                                   ? Math.min(100, Math.max(0, Math.round(n)))
                                   : null
                                 complete(o, { score })
@@ -447,8 +462,8 @@ export default function StudyPage() {
                               <input
                                 id={`score-${o.id}`}
                                 inputMode="numeric"
-                                value={scoreDraft}
-                                onChange={ev => setScoreDraft(ev.target.value)}
+                                value={scoreDrafts[o.id] ?? ''}
+                                onChange={ev => setScoreDrafts(prev => ({ ...prev, [o.id]: ev.target.value }))}
                                 className="w-20 px-2 py-1.5 rounded-lg font-mono text-sm"
                                 style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                               />
