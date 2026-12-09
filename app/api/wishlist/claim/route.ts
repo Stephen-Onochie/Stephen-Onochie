@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'crypto'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { isWishlistItemId } from '@/lib/wishlist/items'
+import { UUID_RE } from '@/lib/wishlist/items'
 
 const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 
@@ -11,7 +11,7 @@ const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 export async function POST(request: Request) {
   const payload = await request.json().catch(() => null)
   const itemId = payload?.itemId
-  if (!isWishlistItemId(itemId)) {
+  if (typeof itemId !== 'string' || !UUID_RE.test(itemId)) {
     return NextResponse.json({ error: 'Unknown item' }, { status: 400 })
   }
 
@@ -35,6 +35,10 @@ export async function POST(request: Request) {
   const { error } = await db.from('wishlist_claims').insert({ item_id: itemId, undo_hash: hash(token) })
   if (error?.code === '23505') {
     return NextResponse.json({ error: 'Someone already got this one' }, { status: 409 })
+  }
+  // The item was removed from the list after this page loaded.
+  if (error?.code === '23503') {
+    return NextResponse.json({ error: 'That gift is no longer on the list. Refresh to see the latest.' }, { status: 410 })
   }
   if (error) return NextResponse.json({ error: 'Could not save' }, { status: 500 })
   return NextResponse.json({ claimed: true, token })

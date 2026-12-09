@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Check, Gift, Undo2 } from 'lucide-react'
-import type { WishlistCategory, WishlistItem } from '@/lib/wishlist/items'
+import type { WishlistCategory, WishlistItem } from '@/types/wishlist'
 
 const TOKENS_KEY = 'wishlist-undo-tokens'
 
@@ -127,7 +127,9 @@ export default function WishlistBoard({ categories, items, initialClaimed }: Pro
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-pf-faint">{item.brand}</p>
+                          {item.brand && (
+                            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-pf-faint">{item.brand}</p>
+                          )}
                           <h3
                             className={`mt-0.5 text-[18px] font-semibold leading-snug ${
                               isClaimed ? 'text-pf-muted line-through' : 'text-pf-text'
@@ -135,20 +137,26 @@ export default function WishlistBoard({ categories, items, initialClaimed }: Pro
                           >
                             {item.name}
                           </h3>
-                          <p className="mt-1 text-[14.5px] leading-snug text-pf-muted">{item.detail}</p>
+                          {item.detail && <p className="mt-1 text-[14.5px] leading-snug text-pf-muted">{item.detail}</p>}
                         </div>
-                        <span className="shrink-0 font-mono text-[15px] text-pf-text">{item.price}</span>
+                        {item.price && <span className="shrink-0 font-mono text-[15px] text-pf-text">{item.price}</span>}
                       </div>
 
                       <div className="mt-4 grid grid-cols-2 gap-2">
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 h-12 rounded-md border border-pf-text text-pf-text text-[15px] font-medium active:bg-pf-text active:text-pf-bg"
-                        >
-                          View <ArrowUpRight size={16} aria-hidden="true" />
-                        </a>
+                        {item.url ? (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 h-12 rounded-md border border-pf-text text-pf-text text-[15px] font-medium active:bg-pf-text active:text-pf-bg"
+                          >
+                            View <ArrowUpRight size={16} aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <span className="inline-flex items-center justify-center h-12 rounded-md border border-dashed border-pf-card-line text-pf-muted text-[14px]">
+                            Any store
+                          </span>
+                        )}
 
                         {!isClaimed && (
                           <button

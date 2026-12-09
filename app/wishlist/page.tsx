@@ -1,13 +1,8 @@
 import type { Metadata } from 'next'
 import PortfolioShell from '@/components/portfolio/PortfolioShell'
 import WishlistBoard from '@/components/wishlist/WishlistBoard'
-import { createAdminClient } from '@/lib/supabase/admin'
-import {
-  WISHLIST_CATEGORIES,
-  WISHLIST_ITEMS,
-  WISHLIST_SIZES,
-  WISHLIST_YEAR,
-} from '@/lib/wishlist/items'
+import { WISHLIST_CATEGORIES, WISHLIST_YEAR } from '@/lib/wishlist/items'
+import { getPublicWishlist } from '@/lib/wishlist/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,14 +12,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 }
 
-async function getClaimedIds(): Promise<string[]> {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return []
-  const { data } = await createAdminClient().from('wishlist_claims').select('item_id')
-  return (data ?? []).map(row => row.item_id as string)
-}
-
 export default async function WishlistPage() {
-  const claimed = await getClaimedIds()
+  const { items, sizes, claimed } = await getPublicWishlist()
 
   return (
     <PortfolioShell>
@@ -41,9 +30,9 @@ export default async function WishlistPage() {
             so nobody doubles up. It only marks the item as taken. Stephen can&rsquo;t see who bought it.
           </p>
 
-          {WISHLIST_SIZES.length > 0 && (
+          {sizes.length > 0 && (
             <dl className="mt-5 grid grid-cols-2 gap-2">
-              {WISHLIST_SIZES.map(s => (
+              {sizes.map(s => (
                 <div key={s.label} className="rounded-md border border-pf-line px-3 py-2">
                   <dt className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-pf-faint">{s.label}</dt>
                   <dd className="text-[15px] text-pf-text">{s.value}</dd>
@@ -53,7 +42,7 @@ export default async function WishlistPage() {
           )}
         </header>
 
-        <WishlistBoard categories={WISHLIST_CATEGORIES} items={WISHLIST_ITEMS} initialClaimed={claimed} />
+        <WishlistBoard categories={WISHLIST_CATEGORIES} items={items} initialClaimed={claimed} />
       </main>
     </PortfolioShell>
   )

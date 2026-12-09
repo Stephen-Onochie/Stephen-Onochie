@@ -1,23 +1,9 @@
-export type WishlistCategoryId = 'gymwear' | 'fragrances' | 'shoes'
-
-export interface WishlistCategory {
-  id: WishlistCategoryId
-  label: string
-  blurb: string
-}
-
-export interface WishlistItem {
-  // Stable: claims are keyed on it. Never rename an id once the list is shared.
-  id: string
-  category: WishlistCategoryId
-  name: string
-  brand: string
-  detail: string
-  price: string
-  url: string
-}
+import type { WishlistCategory, WishlistCategoryId, WishlistItemDraft, WishlistSize } from '@/types/wishlist'
 
 export const WISHLIST_YEAR = 2026
+export const WISHLIST_PATH = '/wishlist'
+export const WISHLIST_GOAL = 10
+export const MAX_SIZES = 8
 
 export const WISHLIST_CATEGORIES: WishlistCategory[] = [
   {
@@ -37,39 +23,39 @@ export const WISHLIST_CATEGORIES: WishlistCategory[] = [
   },
 ]
 
-// Sizes only render once filled in.
-export const WISHLIST_SIZES: { label: string; value: string }[] = []
+export function isWishlistCategory(id: unknown): id is WishlistCategoryId {
+  return WISHLIST_CATEGORIES.some(c => c.id === id)
+}
 
-export const WISHLIST_ITEMS: WishlistItem[] = [
-  {
-    id: 'gymshark-crest-tee',
-    category: 'gymwear',
-    name: 'Crest T-Shirt',
-    brand: 'Gymshark',
-    detail: 'Regular fit, soft cotton. Any color.',
-    price: '$22',
-    url: 'https://www.gymshark.com/products/gymshark-crest-t-shirt-ss-tops-blue-ss26',
-  },
-  {
-    id: 'gymshark-evolve-tee',
-    category: 'gymwear',
-    name: 'Evolve T-Shirt',
-    brand: 'Gymshark',
-    detail: 'Regular fit. Grey, White or Denim Grey.',
-    price: '$38',
-    url: 'https://www.gymshark.com/products/gymshark-evolve-t-shirt-ss-tops-grey-ss26',
-  },
-  {
-    id: 'gymshark-off-duty-tee',
-    category: 'gymwear',
-    name: 'Off Duty T-Shirt',
-    brand: 'Gymshark',
-    detail: 'Regular fit, organic cotton. Smokey Grey or Black.',
-    price: '$36',
-    url: 'https://www.gymshark.com/products/gymshark-off-duty-t-shirt-ss-tops-grey-ss26',
-  },
-]
+export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export function isWishlistItemId(id: unknown): id is string {
-  return typeof id === 'string' && WISHLIST_ITEMS.some(item => item.id === id)
+// Family taps these links, so only real web addresses get through. A bare
+// "gymshark.com/..." is treated as https.
+export function normalizeUrl(input: string): string | null {
+  const raw = input.trim()
+  if (!raw) return null
+  const candidate = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`
+  try {
+    const url = new URL(candidate)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    if (!url.hostname.includes('.')) return null
+    return url.toString()
+  } catch {
+    return null
+  }
+}
+
+export function validateDraft(draft: WishlistItemDraft): string | null {
+  if (!draft.name.trim()) return 'Give the gift a name.'
+  if (draft.name.trim().length > 120) return 'Keep the name under 120 characters.'
+  if (draft.detail.trim().length > 300) return 'Keep the note under 300 characters.'
+  if (draft.url.trim() && !normalizeUrl(draft.url)) return 'That link doesn’t look like a web address.'
+  return null
+}
+
+export function cleanSizes(sizes: WishlistSize[]): WishlistSize[] {
+  return sizes
+    .map(s => ({ label: s.label.trim().slice(0, 40), value: s.value.trim().slice(0, 40) }))
+    .filter(s => s.label && s.value)
+    .slice(0, MAX_SIZES)
 }
