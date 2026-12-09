@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import IvenModule from '@/components/iven/IvenModule'
-import { Check, ChevronRight, ExternalLink, Loader2, Plus, Trash2 } from 'lucide-react'
-import { addDaysToDateStr, todayEastern } from '@/lib/dates'
+import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { addDaysToDateStr, easternDateStr, todayEastern } from '@/lib/dates'
 import {
   COURSES, COURSE_BY_ID, READINESS_COLOR, READINESS_LABEL, READY_DAYS,
   daysUntil, readinessOf,
@@ -14,6 +14,7 @@ import type {
 } from '@/types/study'
 
 type Tab = 'today' | 'topics' | 'errors'
+type ErrorDraft = { id: string; course: CourseId; topic_id: string; note: string }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -63,6 +64,8 @@ export default function StudyPage() {
   const [errCourse, setErrCourse] = useState<CourseId>('phys272')
   const [errTopic, setErrTopic] = useState('')
   const [errNote, setErrNote] = useState('')
+  const [errFailure, setErrFailure] = useState<string | null>(null)
+  const [errDraft, setErrDraft] = useState<ErrorDraft | null>(null)
 
   const load = useCallback(async () => {
     const { data: auth } = await supabase.auth.getUser()
@@ -95,16 +98,24 @@ export default function StudyPage() {
     load()
   }, [load])
 
-  // A tab left open overnight must roll to the new day's list.
+  // A tab left open overnight must roll to the new day's list, and one left
+  // open while entries were logged on another device must pick them up.
   useEffect(() => {
     const tick = () => setToday(todayEastern())
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      tick()
+      load()
+    }
     const id = setInterval(tick, 60_000)
-    window.addEventListener('focus', tick)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
     return () => {
       clearInterval(id)
-      window.removeEventListener('focus', tick)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
     }
-  }, [])
+  }, [load])
 
   const topicById = useMemo(() => new Map(topics.map(t => [t.id, t])), [topics])
 
@@ -195,21 +206,45 @@ export default function StudyPage() {
     const note = errNote.trim()
     if (!note || !userId) return
     setErrNote('')
+    setErrFailure(null)
     const { data, error } = await supabase
       .from('study_errors')
       .insert({ user_id: userId, course: errCourse, topic_id: errTopic || null, note })
       .select('*')
       .single()
-    if (error || !data) load()
-    else setErrors(prev => [data as StudyError, ...prev])
+    if (error || !data) {
+      setErrNote(prev => prev || note)
+      setErrFailure(`That entry didn't save${error ? `: ${error.message}` : ''}. It's back in the box, try again.`)
+      load()
+    } else {
+      setErrors(prev => [data as StudyError, ...prev.filter(x => x.id !== data.id)])
+    }
   }, [supabase, userId, errCourse, errTopic, errNote, load])
+
+  const saveErrorEdit = useCallback(async () => {
+    if (!errDraft) return
+    const note = errDraft.note.trim()
+    if (!note) return
+    const patch = { course: errDraft.course, topic_id: errDraft.topic_id || null, note }
+    setErrors(prev => prev.map(x => (x.id === errDraft.id ? { ...x, ...patch } : x)))
+    setErrDraft(null)
+    setErrFailure(null)
+    const { error } = await supabase.from('study_errors').update(patch).eq('id', errDraft.id)
+    if (error) {
+      setErrFailure(`That edit didn't save: ${error.message}`)
+      load()
+    }
+  }, [supabase, errDraft, load])
 
   const resolveError = useCallback(
     async (e: StudyError) => {
       const resolved_at = e.resolved_at ? null : new Date().toISOString()
       setErrors(prev => prev.map(x => (x.id === e.id ? { ...x, resolved_at } : x)))
       const { error } = await supabase.from('study_errors').update({ resolved_at }).eq('id', e.id)
-      if (error) load()
+      if (error) {
+        setErrFailure(`That change didn't save: ${error.message}`)
+        load()
+      }
     },
     [supabase, load]
   )
@@ -218,7 +253,10 @@ export default function StudyPage() {
     async (id: string) => {
       setErrors(prev => prev.filter(x => x.id !== id))
       const { error } = await supabase.from('study_errors').delete().eq('id', id)
-      if (error) load()
+      if (error) {
+        setErrFailure(`That entry wasn't deleted: ${error.message}`)
+        load()
+      }
     },
     [supabase, load]
   )
@@ -654,55 +692,151 @@ export default function StudyPage() {
               </div>
             </form>
 
+            {errFailure && (
+              <div role="alert" className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: READINESS_COLOR.red }}>
+                {errFailure}
+              </div>
+            )}
+
             {errors.length === 0 ? (
               <div className="p-5 font-inter text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
                 No errors logged yet. Add one line for every problem you miss; the day before each exam you re-solve this list.
               </div>
             ) : (
               <div style={card}>
-                {errors.map((e, i) => (
-                  <div
-                    key={e.id}
-                    className="flex items-start gap-3 px-4 py-3"
-                    style={{ borderTop: i ? '1px solid var(--iven-grid)' : 'none' }}
-                  >
-                    <button
-                      onClick={() => resolveError(e)}
-                      aria-pressed={!!e.resolved_at}
-                      aria-label={e.resolved_at ? 'Mark as open' : 'Mark as fixed'}
-                      className="mt-0.5 flex-none w-5 h-5 rounded-md flex items-center justify-center"
-                      style={{
-                        border: `1.5px solid ${e.resolved_at ? READINESS_COLOR.green : 'var(--iven-muted)'}`,
-                        background: e.resolved_at ? READINESS_COLOR.green : 'transparent',
-                      }}
-                    >
-                      {e.resolved_at && <Check size={14} color="#fff" strokeWidth={3} />}
-                    </button>
-                    <div className="flex-1 min-w-0">
-                      <div
-                        className="font-inter text-sm"
-                        style={{
-                          color: e.resolved_at ? 'var(--iven-muted)' : 'var(--iven-text)',
-                          textDecoration: e.resolved_at ? 'line-through' : 'none',
+                {errors.map((e, i) => {
+                  const draft = errDraft?.id === e.id ? errDraft : null
+                  const field: React.CSSProperties = {
+                    background: 'var(--iven-bg)',
+                    border: '1px solid var(--iven-muted)',
+                    color: 'var(--iven-text)',
+                  }
+                  if (draft) {
+                    return (
+                      <form
+                        key={e.id}
+                        className="flex flex-col gap-2.5 px-4 py-3"
+                        style={{ borderTop: i ? '1px solid var(--iven-grid)' : 'none' }}
+                        onSubmit={ev => {
+                          ev.preventDefault()
+                          saveErrorEdit()
+                        }}
+                        onKeyDown={ev => {
+                          if (ev.key === 'Escape') setErrDraft(null)
                         }}
                       >
-                        {e.note}
-                      </div>
-                      <div className="font-inter text-xs mt-0.5" style={{ color: 'var(--iven-muted)' }}>
-                        {COURSE_BY_ID[e.course]?.code ?? e.course}
-                        {e.topic_id && topicById.get(e.topic_id) ? ` · ${topicById.get(e.topic_id)!.title}` : ''}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => deleteError(e.id)}
-                      aria-label="Delete entry"
-                      className="flex-none p-1"
-                      style={{ color: 'var(--iven-muted)' }}
+                        <div className="flex flex-wrap gap-2">
+                          <select
+                            aria-label="Course"
+                            value={draft.course}
+                            onChange={ev => setErrDraft({ ...draft, course: ev.target.value as CourseId, topic_id: '' })}
+                            className="px-2 py-2 rounded-lg font-inter text-sm"
+                            style={field}
+                          >
+                            {COURSES.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}
+                          </select>
+                          <select
+                            aria-label="Topic"
+                            value={draft.topic_id}
+                            onChange={ev => setErrDraft({ ...draft, topic_id: ev.target.value })}
+                            className="flex-1 min-w-[160px] px-2 py-2 rounded-lg font-inter text-sm"
+                            style={field}
+                          >
+                            <option value="">No topic</option>
+                            {topics.filter(t => t.course === draft.course).map(t => (
+                              <option key={t.id} value={t.id}>{t.title}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <textarea
+                          aria-label="What went wrong"
+                          autoFocus
+                          rows={2}
+                          value={draft.note}
+                          onChange={ev => setErrDraft({ ...draft, note: ev.target.value })}
+                          onKeyDown={ev => {
+                            if (ev.key === 'Enter' && !ev.shiftKey) {
+                              ev.preventDefault()
+                              saveErrorEdit()
+                            }
+                          }}
+                          className="w-full px-3 py-2 rounded-lg font-inter text-sm"
+                          style={field}
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setErrDraft(null)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-inter text-sm"
+                            style={{ border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
+                          >
+                            <X size={14} /> Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={!draft.note.trim()}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-inter text-sm font-semibold disabled:opacity-50"
+                            style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
+                          >
+                            <Check size={14} /> Save
+                          </button>
+                        </div>
+                      </form>
+                    )
+                  }
+                  return (
+                    <div
+                      key={e.id}
+                      className="flex items-start gap-3 px-4 py-3"
+                      style={{ borderTop: i ? '1px solid var(--iven-grid)' : 'none' }}
                     >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                ))}
+                      <button
+                        onClick={() => resolveError(e)}
+                        aria-pressed={!!e.resolved_at}
+                        aria-label={e.resolved_at ? 'Mark as open' : 'Mark as fixed'}
+                        className="mt-0.5 flex-none w-5 h-5 rounded-md flex items-center justify-center"
+                        style={{
+                          border: `1.5px solid ${e.resolved_at ? READINESS_COLOR.green : 'var(--iven-muted)'}`,
+                          background: e.resolved_at ? READINESS_COLOR.green : 'transparent',
+                        }}
+                      >
+                        {e.resolved_at && <Check size={14} color="#fff" strokeWidth={3} />}
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <div
+                          className="font-inter text-sm whitespace-pre-wrap break-words"
+                          style={{
+                            color: e.resolved_at ? 'var(--iven-muted)' : 'var(--iven-text)',
+                            textDecoration: e.resolved_at ? 'line-through' : 'none',
+                          }}
+                        >
+                          {e.note}
+                        </div>
+                        <div className="font-inter text-xs mt-0.5" style={{ color: 'var(--iven-muted)' }}>
+                          {COURSE_BY_ID[e.course]?.code ?? e.course}
+                          {e.topic_id && topicById.get(e.topic_id) ? ` · ${topicById.get(e.topic_id)!.title}` : ''}
+                          {` · ${shortDate(easternDateStr(new Date(e.created_at)))}`}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setErrDraft({ id: e.id, course: e.course, topic_id: e.topic_id ?? '', note: e.note })}
+                        aria-label="Edit entry"
+                        className="flex-none p-1"
+                        style={{ color: 'var(--iven-muted)' }}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        onClick={() => deleteError(e.id)}
+                        aria-label="Delete entry"
+                        className="flex-none p-1"
+                        style={{ color: 'var(--iven-muted)' }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </div>
