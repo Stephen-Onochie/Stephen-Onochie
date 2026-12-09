@@ -306,7 +306,39 @@ export interface IngestCandidate {
 export interface IngestRequest {
   run_at?: string
   first_run?: boolean
+  /** Sources the fetch script couldn't read; shown in the Automation run log. */
+  failed_sources?: unknown[]
   candidates: IngestCandidate[]
+}
+
+export interface IngestRun {
+  id: string
+  created_at: string
+  run_at: string | null
+  candidates: number
+  inserted: number
+  skipped_duplicates: number
+  skipped_season: number
+  skipped_stale: number
+  capped: boolean
+  pruned_expired: number
+  failed_sources: string[]
+}
+
+/** What app/api/internship/automation returns to the Automation tab. */
+export interface AutomationState {
+  prompt: string
+  is_default: boolean
+  prompt_previous: string | null
+  prompt_updated_at: string | null
+  default_prompt: string
+  key_hint: string | null
+  key_created_at: string | null
+  legacy_secret_active: boolean
+  runs: IngestRun[]
+  /** Present only in the response to generating a key. */
+  key?: string
+  bootstrap_prompt?: string
 }
 
 export interface IngestResponse {
@@ -315,5 +347,7 @@ export interface IngestResponse {
   skipped_season: number
   skipped_stale: number
   capped: boolean
+  /** Expired scan cards deleted to keep only the newest 50. */
+  pruned_expired: number
   deadline_alerts: number
 }

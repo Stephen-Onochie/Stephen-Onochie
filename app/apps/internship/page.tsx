@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef, useDeferredValue, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Plus } from 'lucide-react'
 import IvenModule from '@/components/iven/IvenModule'
@@ -39,19 +39,21 @@ import ReminderBanners from '@/components/internship/ReminderBanners'
 import SettingsPanel from '@/components/internship/SettingsPanel'
 import SourcesView from '@/components/internship/SourcesView'
 import ExpiredView from '@/components/internship/ExpiredView'
+import AutomationView from '@/components/internship/AutomationView'
 import { Button } from '@/components/internship/ui'
 import ApplyTracker from '@/components/internship/ApplyTracker'
 import ApplyCelebration, { type CelebrationEvent } from '@/components/internship/ApplyCelebration'
 import { applyPace } from '@/lib/internship/reminders'
-import { isExpired, inPostedWindow, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
+import { isExpired, sortByPosted, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
 
-type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'dashboard' | 'settings'
+type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
 const TABS: { key: Tab; label: string }[] = [
   { key: 'board', label: 'Board' },
   { key: 'expired', label: 'Expired' },
   { key: 'contacts', label: 'Contacts' },
   { key: 'interviews', label: 'Interviews' },
   { key: 'sources', label: 'Sources' },
+  { key: 'automation', label: 'Automation' },
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'settings', label: 'Settings' },
 ]
@@ -161,27 +163,36 @@ function InternshipTracker() {
     return [live, gone]
   }, [applications, expiryDays])
 
+  const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    const now = new Date()
-    return active.filter(a => {
+    const q = deferredSearch.trim().toLowerCase()
+    const matches = active.filter(a => {
       if (filters.lane !== 'all' && a.lane !== filters.lane) return false
       if (filters.city !== 'all' && a.city_tag !== filters.city) return false
       if (filters.roleType !== 'all' && a.role_type !== filters.roleType) return false
       if (filters.priority !== 'all' && a.priority !== filters.priority) return false
       if (filters.referral !== 'all' && a.referral_status !== filters.referral) return false
       if (filters.area !== 'all' && a.focus_area_id !== filters.area) return false
-      if (!inPostedWindow(a, filters.posted, now)) return false
       if (filters.paidOnly && a.is_paid_confirmed) return false
       if (q && !a.company.toLowerCase().includes(q) && !a.role_title.toLowerCase().includes(q)) return false
       return true
     })
-  }, [active, filters, search])
+    return sortByPosted(matches, filters.sort)
+  }, [active, filters, deferredSearch])
 
-  function openApp(a: Application) {
+  const openApp = useCallback((a: Application) => {
     setDetailApp(a)
     setDetailOpen(true)
-  }
+  }, [])
+
+  // Board hands back the full (filtered) set with one card moved; merge those
+  // changes into the master list by id.
+  const mergeBoardChange = useCallback((next: Application[]) => {
+    const byId = new Map(next.map(n => [n.id, n]))
+    setApplications(prev => prev.map(a => byId.get(a.id) ?? a))
+  }, [])
+
+  const areaOptions = useMemo(() => Object.fromEntries(focusAreas.map(f => [f.id, f.name])), [focusAreas])
 
   function openContact(c: Contact) {
     setContactDialog(c)
@@ -254,20 +265,15 @@ function InternshipTracker() {
                 onSearch={setSearch}
                 view={view}
                 onView={setView}
-                areaOptions={Object.fromEntries(focusAreas.map(f => [f.id, f.name]))}
+                areaOptions={areaOptions}
               />
               <Board
                 applications={filtered}
                 expiryDays={expiryDays}
-                onChange={next => {
-                  // Board hands back the full (filtered) set with one card moved;
-                  // merge those changes into the master list by id.
-                  setApplications(prev =>
-                    prev.map(a => next.find(n => n.id === a.id) ?? a)
-                  )
-                }}
+                onChange={mergeBoardChange}
                 onOpen={openApp}
                 view={view}
+                postedSort={filters.sort}
               />
             </>
           )}
@@ -277,9 +283,9 @@ function InternshipTracker() {
               applications={expired}
               expiryDays={expiryDays}
               onChange={updated => setApplications(prev => prev.map(a => (a.id === updated.id ? updated : a)))}
-              onCleared={(ids, at) => {
+              onCleared={ids => {
                 const cleared = new Set(ids)
-                setApplications(prev => prev.map(a => (cleared.has(a.id) ? { ...a, expiry_cleared_at: at } : a)))
+                setApplications(prev => prev.filter(a => !cleared.has(a.id)))
               }}
               onOpen={openApp}
             />
@@ -314,6 +320,8 @@ function InternshipTracker() {
               }}
             />
           )}
+
+          {tab === 'automation' && <AutomationView />}
 
           {tab === 'dashboard' && (
             <Dashboard

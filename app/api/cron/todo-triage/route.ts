@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { todoUserId } from '@/lib/todo/admin'
 import type { Todo, TodoList, TriageSuggestion } from '@/types/todo'
+import { openRouterChat } from '@/lib/openrouter'
+import { easternIsoNow } from '@/lib/todo/dates'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 // Nightly inbox auto-triage. Reads untriaged inbox tasks and asks the model to
 // suggest a project + priority + due date. Suggestions are STAGED into
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
     .select('*')
     .eq('user_id', userId)
     .is('list_id', null)
+    .is('parent_task_id', null)
     .eq('completed', false)
     .eq('priority', 0)
     .is('triage_suggestion', null)
@@ -47,30 +49,29 @@ export async function GET(request: Request) {
   const tasks = (taskRows as Todo[]) ?? []
   if (!tasks.length) return NextResponse.json({ triaged: 0, reason: 'no untriaged inbox items' })
 
-  const model = process.env.TODO_TRIAGE_MODEL || process.env.OPENROUTER_MODEL || DEFAULT_MODEL
   const projectList = projects.map(p => `${p.name} (id: ${p.id})`).join(', ')
 
   const system =
     `You triage a personal inbox. For each task suggest the best project, a priority ` +
     `(1=highest … 3, or 0 if unclear), and a due date if the task implies one. ` +
     `Respond with STRICT JSON only, no fences: {"suggestions":[{"task_id":string,"project_id":string|null,"priority":0|1|2|3,"due_at":string|null}]}. ` +
-    `Projects: ${projectList || '(none)'}. Now is ${new Date().toISOString()}.`
+    `Give due_at as ISO 8601 with its UTC offset; the user's times are Eastern (America/New_York). ` +
+    `Projects: ${projectList || '(none)'}. Now is ${easternIsoNow()}.`
   const userMsg = JSON.stringify(tasks.map(t => ({ task_id: t.id, title: t.title, notes: t.notes })))
 
   let suggestions: { task_id: string; project_id: string | null; priority: number; due_at: string | null }[] = []
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
+    const res = await openRouterChat(
+      apiKey,
+      {
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: userMsg },
         ],
         temperature: 0,
-      }),
-    })
+      },
+      [process.env.TODO_TRIAGE_MODEL, process.env.OPENROUTER_MODEL]
+    )
     if (!res.ok) throw new Error(`OpenRouter ${res.status}`)
     const json = await res.json()
     const raw = String(json.choices?.[0]?.message?.content ?? '')
@@ -91,7 +92,7 @@ export async function GET(request: Request) {
     const suggestion: TriageSuggestion = {
       project_id: s.project_id && validProjectIds.has(s.project_id) ? s.project_id : null,
       priority: typeof s.priority === 'number' && s.priority >= 0 && s.priority <= 3 ? s.priority : 0,
-      due_at: s.due_at ?? null,
+      due_at: s.due_at && !Number.isNaN(Date.parse(s.due_at)) ? new Date(s.due_at).toISOString() : null,
     }
     await db.from('todos').update({ triage_suggestion: suggestion }).eq('id', task.id).eq('user_id', userId)
     triaged++

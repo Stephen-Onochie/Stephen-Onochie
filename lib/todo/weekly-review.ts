@@ -1,3 +1,4 @@
+import { addDaysToDateStr, easternDateStr, easternWeekday } from '@/lib/dates'
 import type { Todo, Recurrence } from '@/types/todo'
 
 // Pure weekly-review computation. Streaks are derived from completion history
@@ -16,21 +17,16 @@ function daysAgo(n: number, now: Date): Date {
   return d
 }
 
-// Longest run of consecutive days (ending today or yesterday) on which a task
+// Run of consecutive Eastern days, ending today or yesterday, on which a task
 // with this title was completed. Groups recurring habit instances by title.
 function computeStreak(dates: Date[], now: Date): number {
-  if (!dates.length) return 0
-  const days = new Set(dates.map(d => d.toDateString()))
-  // Allow the streak to be "current" if done today or yesterday.
-  let cursor = new Date(now)
-  if (!days.has(cursor.toDateString())) {
-    cursor = daysAgo(1, now)
-    if (!days.has(cursor.toDateString())) return 0
-  }
+  const days = new Set(dates.map(d => easternDateStr(d)))
+  let cursor = easternDateStr(now)
+  if (!days.has(cursor)) cursor = addDaysToDateStr(cursor, -1)
   let streak = 0
-  while (days.has(cursor.toDateString())) {
+  while (days.has(cursor)) {
     streak++
-    cursor.setDate(cursor.getDate() - 1)
+    cursor = addDaysToDateStr(cursor, -1)
   }
   return streak
 }
@@ -47,7 +43,7 @@ export function computeWeeklyReview(
   ).length
 
   const slipped = todos.filter(
-    t => !t.completed && t.due_at && new Date(t.due_at) < now
+    t => !t.completed && !t.parent_task_id && t.due_at && new Date(t.due_at) < now
   )
 
   const in7 = daysAgo(-7, now)
@@ -73,8 +69,6 @@ export function computeWeeklyReview(
   return { completedCount, slipped, upcomingRecurring, habitStreaks }
 }
 
-// Sunday in the site's Eastern day sense is good enough via local Sunday here;
-// the card is always available but highlighted on Sundays.
 export function isSunday(now: Date = new Date()): boolean {
-  return now.getDay() === 0
+  return easternWeekday(now) === 0
 }

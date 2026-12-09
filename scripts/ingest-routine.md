@@ -17,12 +17,14 @@ created from the repo).
 |---|---|
 | Ingest endpoint | `app/api/internship/ingest/route.ts` (`POST`) |
 | Targets endpoint | `app/api/internship/ingest/targets/route.ts` (`GET`) |
+| Config endpoint (serves the prompt) | `app/api/internship/ingest/config/route.ts` (`GET`) |
+| Automation tab API (owner-only) | `app/api/internship/automation/route.ts` |
 | Fetch/normalize script | `scripts/ingest-sources.ts` |
 | Targets table + columns | `supabase/migrations/20260627000000_internship_ingestion.sql` |
 | Digest fold-in | `lib/internship/digest.ts` (Newly discovered + Lane 1 pounce) |
 
 ### Server env vars (set in Vercel + `.env.local`)
-- `INGEST_SECRET` — bearer for both ingest routes.
+- `INGEST_SECRET` — legacy bearer for the ingest routes; superseded by the key generated in the Automation tab (optional once that key is in use).
 - `INTERNSHIP_USER_ID` — `8c08ce23-f5d6-4f78-9193-ef9191b2975c` (rows are stamped with this).
 - `INGEST_ACTIVE_SEASON` — `summer_2027` (candidates with a different season are rejected).
 
@@ -38,13 +40,8 @@ Created via the `/schedule` skill as a remote cloud routine:
 - **Cron:** `CRON_TZ=America/Indianapolis 0 8,18 * * *` = **08:00 / 18:00 Indiana**
   year-round (DST-proof).
 - **Model:** `claude-sonnet-4-6`.
-- The API URLs and `INGEST_SECRET` are baked into the prompt (cloud routines have no
-  separate secret store — the prompt carries them). Network access is open by default;
+- The routine's prompt carries only its key; see "Routine prompt" below. Network access is open by default;
   no allowlist needed.
-
-> ⚠ **Secret coupling:** if you rotate `INGEST_SECRET` on Vercel, you MUST update the
-> routine prompt to match (via the /schedule skill's update action or the web UI), or
-> every run will 401.
 
 ### Daily proof-of-life email
 The ingest API sends a personal-website-branded email (to `internship_settings.digest_email`)
@@ -61,31 +58,30 @@ main list (not off-season / new-grad), and update the constants if needed.
 
 ---
 
-## Routine prompt (paste verbatim, filling in INGEST_SECRET)
+## Routine prompt
 
-The routine was created from the web UI, so agents can't edit it (`update_trigger` refuses
-routines an agent didn't create): paste changes at
-https://claude.ai/code/routines/trig_0179ApZ9ED79xq4yntWe8hkY.
+The scraper prompt no longer lives in the routine. It is edited in the tracker's
+**Automation** tab (`components/internship/AutomationView.tsx`) and stored in
+`internship_automation.prompt`; when that is empty the built-in `DEFAULT_PROMPT`
+in `lib/internship/automation.ts` is served.
 
-```
-You are the internship ingestion agent for Stephen's tracker. Run autonomously; the session is stateless, so rely only on the steps below and the live APIs. Do not ask questions.
+The routine holds only a short bootstrap prompt (`bootstrapPrompt` in the same
+file) carrying its key. Each run it calls
+`GET https://www.stephenonochie.com/api/internship/ingest/config` with that key
+and follows the `prompt` field of the response.
 
-Constants:
-  INGEST_SECRET   = <INGEST_SECRET from Vercel>
-  INGEST_API_URL  = https://www.stephenonochie.com/api/internship/ingest
-  TARGETS_API_URL = https://www.stephenonochie.com/api/internship/ingest/targets
+To set up or rotate: Automation tab → **Generate New Key** → copy the routine
+prompt it shows (once) → paste it over the routine's prompt at
+https://claude.ai/code/routines/trig_0179ApZ9ED79xq4yntWe8hkY. The routine was
+created from the web UI, so agents can't edit it (`update_trigger` refuses
+routines an agent didn't create).
 
-Steps:
-1. GET ${TARGETS_API_URL} with header 'Authorization: Bearer ${INGEST_SECRET}' and save the response body to /tmp/targets.json (e.g. curl -s -H 'Authorization: Bearer ${INGEST_SECRET}' ${TARGETS_API_URL} > /tmp/targets.json). It is JSON: { targets: [{ company, ats_platform, ats_slug, focus_area }], linkedin_searches: [{ url, focus_area }], focus_areas: [{ name, description }] }. focus_areas are the fields Stephen is exploring (set in the tracker's Sources tab).
-2. Run the fetch/normalize script with that file on stdin (a file, not echo, so quotes in area descriptions can't break the shell):
-     npx tsx scripts/ingest-sources.ts < /tmp/targets.json
-   (If tsx is unavailable, first run: npm i -D tsx --no-save) This prints { postings: [...], failed_sources: [...] } covering the vanshb03 community JSON feed, the sndsh404 README markdown feed, the LinkedIn searches (built-in plus the focus-area ones from step 1), and each ATS target's public board. Postings found through a focus area carry a focus_area field.
-3. From postings, keep only those that are: an internship, for Summer 2027, and classifiable as one of [swe, embedded, backend, robotics, ml, hardware, product]. EXCEPTION: a posting that carries a focus_area, or plainly fits one of the focus_areas from step 1, is kept if it is an engineering, technical or research internship in that field even when none of those role types fits; use role_type 'other' for those. Drop everything else. Do NOT drop by location or pay. LinkedIn postings (source board:linkedin) usually don't name a season: treat them as Summer 2027 unless the title names a different term (Fall, Spring, Winter, 2026, co-op only).
-4. For each kept posting set: company, role_title, job_url, location, city_tag (indy/chicago/austin/remote/other), lane (lane1_program/lane2_portal/lane3_startup), role_type, season='summer_2027', is_paid_confirmed (true only if the posting states paid), work_auth_flag (true if it requires US citizenship/clearance), deadline (only if a hard close is stated), source (carry through the source field from the normalized posting), posted_at (carry through the posting's posted_at exactly as given, or omit when it is null; the API skips anything posted over 30 days ago and the board filters on it), and focus_area (carry it through when the posting has one; otherwise set it to the matching focus_areas name if the posting clearly belongs to one, else omit). Lane rules: lane1_program if it matches an underclassman program (Salesforce Futureforce, Amazon, Microsoft Explore, Google STEP, NVIDIA Ignite, Meta University, Two Sigma, Duolingo, Pinterest Engage, UberSTAR); else ats:* sources -> lane3_startup, community feed:* and job-board board:* sources -> lane2_portal. city_tag: indy includes Indianapolis/Carmel/Fishers/Zionsville/Columbus IN metro; remote = US-remote; any other US -> other.
-5. Determine first_run: run `TZ=America/Indianapolis date +%H` to get the current Indiana hour. If it is 08 (the day's first scan), set first_run=true; otherwise set first_run=false. The API sends a daily proof-of-life email only when first_run=true, so it must be true on exactly one run per day (the 08:00 Indiana run).
-6. POST the batch to ${INGEST_API_URL} with the bearer header and JSON body { run_at: <current ISO timestamp>, first_run: <from step 5>, candidates: [...] }. Do NOT send priority; the API computes it.
-7. Read the API JSON response and report: inserted, skipped_duplicates, skipped_season, skipped_stale, capped, deadline_alerts, and whether first_run was true (so the proof-of-life email fired). Also list any failed_sources from step 2. Do not commit or push anything.
-```
+Keys: the tab stores only the SHA-256 of the key (`internship_automation.key_hash`).
+`authorizeIngest` accepts that key or the legacy `INGEST_SECRET` env var; remove
+the env var in Vercel once a scan has run on the new key.
+
+Every ingest POST is logged to `internship_ingest_runs` (shown as Recent Scans in
+the tab), including the `failed_sources` the routine passes along.
 
 ---
 

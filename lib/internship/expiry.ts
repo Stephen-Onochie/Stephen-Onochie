@@ -59,21 +59,15 @@ export function postedAgoLabel(hours: number): string {
   return days === 1 ? 'Posted 1 day ago' : `Posted ${days} days ago`
 }
 
-export type PostedWindow = 'all' | '24h' | 'week' | 'month'
+export type PostedSort = 'newest' | 'oldest'
 
-export const POSTED_WINDOW_LABELS: Record<Exclude<PostedWindow, 'all'>, string> = {
-  '24h': 'Past 24 hours',
-  week: 'Past week',
-  month: 'Past month',
+export const POSTED_SORT_LABELS: Record<PostedSort, string> = {
+  newest: 'Newest Posted',
+  oldest: 'Oldest Posted',
 }
 
-const WINDOW_HOURS: Record<Exclude<PostedWindow, 'all'>, number> = {
-  '24h': 24,
-  week: 24 * 7,
-  month: 24 * MAX_POSTING_AGE_DAYS,
-}
-
-export function inPostedWindow(app: Application, window: PostedWindow, now: Date = new Date()): boolean {
-  if (window === 'all') return true
-  return hoursSincePosted(app, now) <= WINDOW_HOURS[window]
+export function sortByPosted(apps: Application[], sort: PostedSort | 'all'): Application[] {
+  if (sort === 'all') return apps
+  const dir = sort === 'newest' ? -1 : 1
+  return [...apps].sort((a, b) => dir * (Date.parse(postedAt(a)) - Date.parse(postedAt(b))))
 }

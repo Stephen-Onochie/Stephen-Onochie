@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, memo } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -18,7 +18,7 @@ import { moveApplicationStage, stageChangePatch } from '@/lib/internship/supabas
 import type { Application, Stage } from '@/types/internship'
 import { STAGES, STAGE_LABELS } from '@/types/internship'
 import { daysUntil, formatShortDate } from '@/lib/internship/dates'
-import { daysSinceScraped, scrapedAgoLabel, hoursSincePosted, postedAgoLabel } from '@/lib/internship/expiry'
+import { daysSinceScraped, scrapedAgoLabel, hoursSincePosted, postedAgoLabel, type PostedSort } from '@/lib/internship/expiry'
 import { LaneBadge, CityBadge, PriorityDot, ReferralPill } from './ui'
 
 function Card({
@@ -88,14 +88,42 @@ function Card({
   )
 }
 
-function DraggableCard({ app, expiryDays, onOpen }: { app: Application; expiryDays: number; onOpen: () => void }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: app.id })
+const MemoCard = memo(Card)
+
+// Every mounted card registers with dnd-kit, so a column only mounts a slice
+// and grows on demand; thousands of scanned cards froze search and clicks.
+const COLUMN_PAGE = 50
+const TABLE_PAGE = 200
+
+function ShowMore({ hidden, step, onClick }: { hidden: number; step: number; onClick: () => void }) {
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes} style={{ opacity: isDragging ? 0.4 : 1 }}>
-      <Card app={app} expiryDays={expiryDays} onOpen={onOpen} />
-    </div>
+    <button
+      onClick={onClick}
+      className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-3 py-2 w-full"
+      style={{ border: '1px dashed var(--iven-border)', color: 'var(--iven-muted)' }}
+    >
+      Show {Math.min(step, hidden)} more · {hidden} hidden
+    </button>
   )
 }
+
+const DraggableCard = memo(function DraggableCard({
+  app,
+  expiryDays,
+  onOpen,
+}: {
+  app: Application
+  expiryDays: number
+  onOpen: (a: Application) => void
+}) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: app.id })
+  const open = useMemo(() => () => onOpen(app), [onOpen, app])
+  return (
+    <div ref={setNodeRef} {...listeners} {...attributes} style={{ opacity: isDragging ? 0.4 : 1 }}>
+      <MemoCard app={app} expiryDays={expiryDays} onOpen={open} />
+    </div>
+  )
+})
 
 function Column({
   stage,
@@ -109,6 +137,8 @@ function Column({
   onOpen: (a: Application) => void
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage })
+  const [limit, setLimit] = useState(COLUMN_PAGE)
+  const shown = apps.length > limit ? apps.slice(0, limit) : apps
   return (
     <div className="flex flex-col flex-shrink-0" style={{ width: 268 }}>
       <div className="flex items-center justify-between mb-2 px-1">
@@ -128,26 +158,33 @@ function Column({
           minHeight: 120,
         }}
       >
-        {apps.map(a => (
-          <DraggableCard key={a.id} app={a} expiryDays={expiryDays} onOpen={() => onOpen(a)} />
+        {shown.map(a => (
+          <DraggableCard key={a.id} app={a} expiryDays={expiryDays} onOpen={onOpen} />
         ))}
+        {apps.length > limit && (
+          <ShowMore hidden={apps.length - limit} step={COLUMN_PAGE} onClick={() => setLimit(l => l + COLUMN_PAGE)} />
+        )}
       </div>
     </div>
   )
 }
 
-export default function Board({
+export default memo(Board)
+
+function Board({
   applications,
   expiryDays,
   onChange,
   onOpen,
   view,
+  postedSort,
 }: {
   applications: Application[]
   expiryDays: number
   onChange: (apps: Application[]) => void
   onOpen: (a: Application) => void
   view: 'board' | 'table'
+  postedSort: PostedSort | 'all'
 }) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
@@ -188,7 +225,15 @@ export default function Board({
   }
 
   if (view === 'table') {
-    return <TableView applications={applications} onOpen={onOpen} />
+    // Remount on sort change so a posted sort takes over from any clicked column.
+    return (
+      <TableView
+        key={postedSort}
+        applications={applications}
+        onOpen={onOpen}
+        initialSortKey={postedSort === 'all' ? 'updated_at' : null}
+      />
+    )
   }
 
   return (
@@ -206,14 +251,18 @@ export default function Board({
 function TableView({
   applications,
   onOpen,
+  initialSortKey,
 }: {
   applications: Application[]
   onOpen: (a: Application) => void
+  initialSortKey: keyof Application | null
 }) {
-  const [sortKey, setSortKey] = useState<keyof Application>('updated_at')
+  const [sortKey, setSortKey] = useState<keyof Application | null>(initialSortKey)
   const [asc, setAsc] = useState(false)
+  const [limit, setLimit] = useState(TABLE_PAGE)
 
   const sorted = useMemo(() => {
+    if (!sortKey) return applications
     const copy = [...applications]
     copy.sort((a, b) => {
       const av = a[sortKey] ?? ''
@@ -256,7 +305,7 @@ function TableView({
           </tr>
         </thead>
         <tbody>
-          {sorted.map(a => (
+          {sorted.slice(0, limit).map(a => (
             <tr
               key={a.id}
               onClick={() => onOpen(a)}
@@ -300,6 +349,11 @@ function TableView({
           ))}
         </tbody>
       </table>
+      {sorted.length > limit && (
+        <div className="p-2">
+          <ShowMore hidden={sorted.length - limit} step={TABLE_PAGE} onClick={() => setLimit(l => l + TABLE_PAGE)} />
+        </div>
+      )}
     </div>
   )
 }

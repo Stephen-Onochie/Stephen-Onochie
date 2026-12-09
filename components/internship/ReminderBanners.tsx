@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo, memo } from 'react'
 import { CalendarCheck, Bell, X } from 'lucide-react'
 import type { Application, Contact, Interview, Task, WeeklyGoal } from '@/types/internship'
 import {
@@ -18,7 +18,9 @@ function dismissedKey(): string {
   return `internship-sunday-dismissed-${easternDateStr(new Date())}`
 }
 
-export default function ReminderBanners({
+export default memo(ReminderBanners)
+
+function ReminderBanners({
   applications,
   contacts,
   interviews,
@@ -38,10 +40,10 @@ export default function ReminderBanners({
     return window.localStorage.getItem(dismissedKey()) === '1'
   })
 
-  const data: ReminderData = { applications, contacts, interviews, tasks, weeklyGoals, expiryDays }
-  const wp = weeklyProgress(data)
-  const tw = thisWeek(data)
-  const stale = staleWishlist(data)
+  const { wp, tw, stale } = useMemo(() => {
+    const data: ReminderData = { applications, contacts, interviews, tasks, weeklyGoals, expiryDays }
+    return { wp: weeklyProgress(data), tw: thisWeek(data), stale: staleWishlist(data) }
+  }, [applications, contacts, interviews, tasks, weeklyGoals, expiryDays])
 
   // T-7/T-3/T-1 deadline alerts.
   const imminent = tw.deadlines.filter(a => {

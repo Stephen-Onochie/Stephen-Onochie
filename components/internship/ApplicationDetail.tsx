@@ -20,6 +20,7 @@ import {
   fetchContacts,
   updateContact,
   stageChangePatch,
+  APPLIED_OR_LATER,
   logEvent,
 } from '@/lib/internship/supabase'
 import type {
@@ -288,7 +289,12 @@ function OverviewTab({
             onChange={async v => {
               const toStage = v as Stage
               if (toStage === app.stage) return
-              await patch(stageChangePatch(app, toStage))
+              // Same condition that fires the apply celebration on the page:
+              // close so the board and the animation are what's on screen.
+              const becameApplication = app.stage === 'wishlist' && APPLIED_OR_LATER.includes(toStage)
+              const saved = patch(stageChangePatch(app, toStage))
+              if (becameApplication) onClose()
+              await saved
               await logEvent(supabase, {
                 application_id: app.id,
                 event_type: 'stage_change',

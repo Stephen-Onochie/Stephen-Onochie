@@ -16,6 +16,7 @@ import {
   Briefcase,
   Globe,
   ShieldCheck,
+  GraduationCap,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -47,6 +48,7 @@ export const NAV_APPS: NavItem[] = [
   { id: 'dorm', label: 'DORM OS', icon: Sofa, href: '/apps/dorm' },
   { id: 'site-settings', label: 'SITE SETTINGS', icon: Globe, href: '/apps/site-settings' },
   { id: 'ojis', label: 'OJIS @ 50', icon: ShieldCheck, href: '/apps/ojis' },
+  { id: 'study', label: 'STUDY', icon: GraduationCap, href: '/apps/study' },
 ]
 
 export const DEFAULT_NAV_ORDER = NAV_APPS.map(item => item.id)

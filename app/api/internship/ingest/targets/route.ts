@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { authorizeIngest } from '@/lib/internship/automation'
 import { linkedinSearchUrl, isGithubRepoUrl, MAX_AREA_LINKEDIN_SEARCHES } from '@/lib/internship/sources'
 
 export const dynamic = 'force-dynamic'
@@ -11,18 +11,10 @@ export const dynamic = 'force-dynamic'
 // areas themselves so the routine knows which postings to keep. Same bearer
 // auth as the ingest endpoint.
 export async function GET(req: Request) {
-  const secret = process.env.INGEST_SECRET
-  const userId = process.env.INTERNSHIP_USER_ID
+  const auth = await authorizeIngest(req)
+  if (!auth.ok) return auth.response
+  const { userId, supabase } = auth
 
-  if (!secret || !userId) {
-    return NextResponse.json({ error: 'Ingest not configured' }, { status: 500 })
-  }
-
-  if (req.headers.get('authorization') !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const supabase = createAdminClient()
   const [targetsRes, areasRes] = await Promise.all([
     supabase
       .from('internship_targets')

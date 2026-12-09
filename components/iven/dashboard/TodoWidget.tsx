@@ -1,48 +1,26 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
-import { fetchTodos, setTodoCompleted, createTodo } from '@/lib/todo/supabase'
-import { parseTodoInput } from '@/lib/todo/parse'
-import type { Todo } from '@/types/todo'
+import { useMemo, useState } from 'react'
+import { resolveQuickAdd } from '@/lib/todo/quick-add'
+import { dayProgress, outstanding as selectOutstanding } from '@/lib/todo/selectors'
+import { useTodos } from '@/lib/todo/store'
 import { Check, Plus } from 'lucide-react'
 import Link from 'next/link'
 
 export default function TodoWidget() {
-  const supabase = useMemo(() => createClient(), [])
-  const [todos, setTodos] = useState<Todo[]>([])
-  const [loading, setLoading] = useState(true)
+  const { todos, lists, loading, actions } = useTodos()
   const [draft, setDraft] = useState('')
 
-  async function load() {
-    try {
-      const all = await fetchTodos(supabase)
-      setTodos(all)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { load() }, [])
-
-  const outstanding = todos.filter(t => !t.completed)
-  const remaining = outstanding.length
-  const total = todos.length
-  const pct = total > 0 ? Math.round(((total - remaining) / total) * 100) : 0
+  const outstanding = useMemo(() => selectOutstanding(todos), [todos])
+  const { remaining, pct } = useMemo(() => dayProgress(todos), [todos])
   const circumference = 2 * Math.PI * 15
 
-  async function toggle(todo: Todo) {
-    setTodos(prev => prev.map(t => t.id === todo.id ? { ...t, completed: !t.completed } : t))
-    await setTodoCompleted(supabase, todo.id, !todo.completed)
-  }
-
   async function addTask() {
-    const title = draft.trim()
-    if (!title) return
-    const parsed = parseTodoInput(title)
+    const text = draft.trim()
+    if (!text) return
     setDraft('')
-    const created = await createTodo(supabase, { title: parsed.title, due_at: parsed.dueAt ?? undefined })
-    setTodos(prev => [...prev, created])
+    const input = await resolveQuickAdd(text, { lists, view: 'inbox' })
+    if (input) await actions.addTask(input)
   }
 
   return (
@@ -84,7 +62,8 @@ export default function TodoWidget() {
           outstanding.slice(0, 5).map(task => (
             <button
               key={task.id}
-              onClick={() => toggle(task)}
+              onClick={() => void actions.toggle(task.id)}
+              aria-label={`Complete ${task.title}`}
               className="flex items-center gap-3 px-[6px] py-[13px] text-left transition-colors"
               style={{ borderBottom: '1px solid var(--iven-grid)' }}
             >
@@ -125,7 +104,7 @@ export default function TodoWidget() {
         <button
           onClick={addTask}
           className="font-mono text-[10px] tracking-[1.5px] font-semibold rounded-lg px-3 py-2 transition-colors"
-          style={{ background: 'var(--iven-accent)', color: '#2C1F0E', border: 'none', cursor: 'pointer' }}
+          style={{ background: 'var(--iven-accent)', color: 'var(--iven-on-accent)', border: 'none', cursor: 'pointer' }}
         >
           ADD
         </button>

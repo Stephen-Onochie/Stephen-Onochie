@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { openRouterChat } from '@/lib/openrouter'
 
 export const dynamic = 'force-dynamic'
 
-const DEFAULT_MODEL = 'openai/gpt-4o-mini'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -58,7 +58,6 @@ export async function POST(request: Request) {
     })
     .join('\n\n')
 
-  const model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL
   const messages = [
     {
       role: 'system',
@@ -76,11 +75,7 @@ export async function POST(request: Request) {
   ]
 
   try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature: 0.6 }),
-    })
+    const res = await openRouterChat(apiKey, { messages, temperature: 0.6 }, [process.env.OPENROUTER_MODEL])
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     const completion = await res.json()
     const reflection = completion.choices?.[0]?.message?.content ?? ''
