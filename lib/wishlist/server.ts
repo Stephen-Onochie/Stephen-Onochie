@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin'
+import { createClient } from '@supabase/supabase-js'
 import type { WishlistItem, WishlistSize } from '@/types/wishlist'
 import { cleanSizes } from './items'
 
@@ -15,7 +15,14 @@ export async function getPublicWishlist(): Promise<PublicWishlist> {
   const ownerId = process.env.HEALTH_USER_ID
   if (!ownerId || !process.env.SUPABASE_SERVICE_ROLE_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL) return EMPTY
 
-  const db = createAdminClient()
+  // Every read must hit the database. Next caches a server component's GET
+  // fetches even on a force-dynamic page, which froze this list at whatever it
+  // held on the first visit after a deploy: new gifts and "I bought this"
+  // never showed up.
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
+  })
   const [items, settings, claims] = await Promise.all([
     db
       .from('wishlist_items')
