@@ -58,6 +58,7 @@ Planned apps: business dashboard (agency/startup stats).
 
 - **Claims are anonymous by design.** "I bought this" posts to `app/api/wishlist/claim`, which stores only the item id and a hash of an undo token kept in the buyer's `localStorage`. `wishlist_claims` has RLS with no policies, so not even the owner's session can read it: **never show claimed state in `/apps/wishlist`** or the gifts stop being a surprise. Removing a gift cascades its claim.
 - **Links:** `normalizeUrl` only lets http(s) addresses through (the column has the same check); a gift with no link shows "Any store".
+- **Photos:** each gift has an optional `image_url`, hot-linked from the store with a plain `<img>` (https only; the CSP already allows `img-src https:`). When a gift is first added with a link, the manager calls owner-only `app/api/wishlist/image`, which fetches the product page server-side and reads its Open Graph / Twitter / schema.org Product image (`lib/wishlist/product-image.ts`). That route only fetches public hosts (`isPublicAddress`, redirects re-checked, 8s and 1.5 MB caps); keep those guards. Some stores block server lookups, so the form also takes a pasted photo address and has a "Find from link" retry. A photo that fails to load is hidden on the family page.
 
 ## Site Analytics
 

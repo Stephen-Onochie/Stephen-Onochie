@@ -19,7 +19,7 @@ export async function getPublicWishlist(): Promise<PublicWishlist> {
   const [items, settings, claims] = await Promise.all([
     db
       .from('wishlist_items')
-      .select('id, category, name, brand, detail, price, url')
+      .select('id, category, name, brand, detail, price, url, image_url')
       .eq('user_id', ownerId)
       .order('sort', { ascending: true })
       .order('created_at', { ascending: true }),

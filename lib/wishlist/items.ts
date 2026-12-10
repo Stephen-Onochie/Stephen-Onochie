@@ -45,11 +45,19 @@ export function normalizeUrl(input: string): string | null {
   }
 }
 
+// Photos are hot-linked from the store, so they must be https to load on the
+// family page.
+export function normalizeImageUrl(input: string): string | null {
+  const url = normalizeUrl(input.trim().replace(/^http:\/\//i, 'https://'))
+  return url && url.startsWith('https://') && url.length <= 2000 ? url : null
+}
+
 export function validateDraft(draft: WishlistItemDraft): string | null {
   if (!draft.name.trim()) return 'Give the gift a name.'
   if (draft.name.trim().length > 120) return 'Keep the name under 120 characters.'
   if (draft.detail.trim().length > 300) return 'Keep the note under 300 characters.'
   if (draft.url.trim() && !normalizeUrl(draft.url)) return 'That link doesn’t look like a web address.'
+  if (draft.imageUrl.trim() && !normalizeImageUrl(draft.imageUrl)) return 'That photo link doesn’t look like a web address.'
   return null
 }
 
