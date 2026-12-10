@@ -5,6 +5,8 @@ import { WISHLIST_CATEGORIES, WISHLIST_YEAR } from '@/lib/wishlist/items'
 import { getPublicWishlist } from '@/lib/wishlist/server'
 
 export const dynamic = 'force-dynamic'
+// force-dynamic alone still caches Supabase reads; this turns that off too.
+export const fetchCache = 'force-no-store'
 
 export const metadata: Metadata = {
   title: `Stephen's Christmas List ${WISHLIST_YEAR}`,
