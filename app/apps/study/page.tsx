@@ -59,6 +59,7 @@ export default function StudyPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>('today')
   const [today, setToday] = useState(todayEastern())
+  const [courseFilter, setCourseFilter] = useState<CourseId | 'all'>('all')
   // Keyed by objective id: two exam cards can be asking for a score at once.
   const [scoreDrafts, setScoreDrafts] = useState<Record<string, string>>({})
   const [errCourse, setErrCourse] = useState<CourseId>('phys272')
@@ -123,14 +124,23 @@ export default function StudyPage() {
     () => objectives.filter(o => (o.done_at ? o.done_date === today : o.plan_date <= today)),
     [objectives, today]
   )
+  const shownToday = useMemo(
+    () => (courseFilter === 'all' ? todayList : todayList.filter(o => o.course === courseFilter)),
+    [todayList, courseFilter]
+  )
   const upcoming = useMemo(() => {
-    const future = objectives.filter(o => !o.done_at && o.plan_date > today)
+    const future = objectives.filter(
+      o => !o.done_at && o.plan_date > today && (courseFilter === 'all' || o.course === courseFilter)
+    )
     const dates = Array.from(new Set(future.map(o => o.plan_date))).slice(0, 2)
     return dates.map(d => ({ date: d, items: future.filter(o => o.plan_date === d) }))
-  }, [objectives, today])
+  }, [objectives, today, courseFilter])
+  const filterCourses = COURSES.filter(
+    c => c.id === courseFilter || todayList.some(o => o.course === c.id)
+  )
 
-  const doneToday = todayList.filter(o => o.done_at).length
-  const minutesLeft = todayList.filter(o => !o.done_at).reduce((sum, o) => sum + o.minutes, 0)
+  const doneToday = shownToday.filter(o => o.done_at).length
+  const minutesLeft = shownToday.filter(o => !o.done_at).reduce((sum, o) => sum + o.minutes, 0)
   const openErrors = errors.filter(e => !e.resolved_at)
 
   const patchObjective = useCallback(
@@ -343,22 +353,51 @@ export default function StudyPage() {
                 {shortDate(today)}
               </div>
               <div className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
-                {todayList.length === 0
+                {shownToday.length === 0
                   ? 'Nothing scheduled'
                   : minutesLeft === 0
-                    ? `All ${todayList.length} done`
-                    : `${doneToday} of ${todayList.length} done · ${minutesLabel(minutesLeft)} left`}
+                    ? `All ${shownToday.length} done`
+                    : `${doneToday} of ${shownToday.length} done · ${minutesLabel(minutesLeft)} left`}
               </div>
             </div>
 
-            {todayList.length === 0 && (
+            {filterCourses.length > 1 && (
+              <div className="flex flex-wrap gap-2 mb-5" role="group" aria-label="Filter by class">
+                {[null, ...filterCourses].map(c => {
+                  const id = c ? c.id : 'all'
+                  const active = courseFilter === id
+                  const open = todayList.filter(o => !o.done_at && (!c || o.course === c.id)).length
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => setCourseFilter(active ? 'all' : id)}
+                      aria-pressed={active}
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-inter text-xs font-semibold"
+                      style={
+                        active
+                          ? { background: 'var(--iven-text)', color: 'var(--iven-bg)', border: '1px solid var(--iven-text)' }
+                          : { background: 'var(--iven-surface)', color: 'var(--iven-text)', border: '1px solid var(--iven-grid)' }
+                      }
+                    >
+                      {c && <span className="inline-block w-2 h-2 rounded-full" style={{ background: c.color }} />}
+                      {c ? c.code : 'All'}
+                      <span className="tabular-nums" style={{ opacity: 0.65 }}>{open}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {shownToday.length === 0 && (
               <div className="p-5 font-inter text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
-                No objectives for today. Pull one forward from Next up to get ahead.
+                {courseFilter === 'all'
+                  ? 'No objectives for today. Pull one forward from Next up to get ahead.'
+                  : `Nothing for ${COURSE_BY_ID[courseFilter].code} today.`}
               </div>
             )}
 
             {COURSES.map(course => {
-              const items = todayList.filter(o => o.course === course.id)
+              const items = shownToday.filter(o => o.course === course.id)
               if (!items.length) return null
               return (
                 <section key={course.id} className="mb-6">
