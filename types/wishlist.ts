@@ -20,6 +20,7 @@ export interface WishlistItemRow {
   detail: string
   price: string
   url: string | null
+  image_url: string | null
   sort: number
   created_at: string
   updated_at: string
@@ -34,6 +35,7 @@ export interface WishlistItem {
   detail: string
   price: string
   url: string | null
+  image_url: string | null
 }
 
 export interface WishlistItemDraft {
@@ -43,4 +45,5 @@ export interface WishlistItemDraft {
   detail: string
   price: string
   url: string
+  imageUrl: string
 }

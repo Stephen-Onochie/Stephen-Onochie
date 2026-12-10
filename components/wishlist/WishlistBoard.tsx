@@ -1,8 +1,37 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Gift, Undo2 } from 'lucide-react'
 import type { WishlistCategory, WishlistItem } from '@/types/wishlist'
+
+// The store's own product photo. Decorative: the name sits right beside it.
+// Renders nothing when a gift has no photo or the store stops serving it.
+function GiftPhoto({ src, dimmed }: { src: string | null; dimmed: boolean }) {
+  const [failed, setFailed] = useState(false)
+  const ref = useRef<HTMLImageElement>(null)
+  // A photo that failed before the page became interactive never fires onError.
+  useEffect(() => {
+    const img = ref.current
+    if (img?.complete && img.naturalWidth === 0) setFailed(true)
+  }, [src])
+  if (!src || failed) return null
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      src={src}
+      alt=""
+      width={88}
+      height={88}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={`h-[88px] w-[88px] shrink-0 rounded-md border border-pf-card-line bg-pf-band object-cover ${
+        dimmed ? 'opacity-50 grayscale' : ''
+      }`}
+    />
+  )
+}
 
 const TOKENS_KEY = 'wishlist-undo-tokens'
 
@@ -125,8 +154,9 @@ export default function WishlistBoard({ categories, items, initialClaimed }: Pro
                         isClaimed ? 'border-pf-line bg-pf-band' : 'border-pf-card-line bg-pf-card'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
+                      <div className="flex items-start gap-3">
+                        <GiftPhoto src={item.image_url} dimmed={isClaimed} />
+                        <div className="min-w-0 flex-1">
                           {item.brand && (
                             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-pf-faint">{item.brand}</p>
                           )}
