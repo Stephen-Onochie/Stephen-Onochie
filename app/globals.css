@@ -246,3 +246,44 @@ html[data-pf-theme='dark'] .pf-when-dark { display: inline-flex; }
     stroke-dashoffset: 0;
   }
 }
+
+/* Compute Node note preview (react-markdown output) */
+.cn-md > :first-child { margin-top: 0; }
+.cn-md h1, .cn-md h2, .cn-md h3, .cn-md h4 {
+  font-family: var(--font-playfair, 'Playfair Display'), serif;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.3em 0 0.5em;
+}
+.cn-md h1 { font-size: 1.45em; }
+.cn-md h2 { font-size: 1.25em; }
+.cn-md h3 { font-size: 1.08em; }
+.cn-md p, .cn-md ul, .cn-md ol, .cn-md blockquote, .cn-md pre, .cn-md table { margin: 0 0 0.85em; }
+.cn-md ul, .cn-md ol { padding-left: 1.3em; }
+.cn-md ul { list-style: disc; }
+.cn-md ol { list-style: decimal; }
+.cn-md li { margin: 0.2em 0; }
+.cn-md li > ul, .cn-md li > ol { margin: 0.2em 0 0; }
+.cn-md a, .cn-md .cn-wikilink {
+  color: var(--iven-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.cn-md .cn-wikilink { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.cn-md code {
+  font-family: var(--font-mono, 'JetBrains Mono'), monospace;
+  font-size: 0.88em;
+  background: var(--iven-surface);
+  border: 1px solid var(--iven-grid);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+}
+.cn-md pre { background: var(--iven-surface); border: 1px solid var(--iven-grid); border-radius: 8px; padding: 0.75em; overflow-x: auto; }
+.cn-md pre code { border: 0; padding: 0; background: none; }
+.cn-md blockquote { border-left: 3px solid var(--iven-accent); padding-left: 0.8em; color: var(--iven-muted); }
+.cn-md table { border-collapse: collapse; width: 100%; font-size: 0.92em; display: block; overflow-x: auto; }
+.cn-md th, .cn-md td { border: 1px solid var(--iven-grid); padding: 0.35em 0.55em; text-align: left; vertical-align: top; }
+.cn-md th { background: var(--iven-surface); font-weight: 600; }
+.cn-md hr { border: 0; border-top: 1px solid var(--iven-grid); margin: 1.2em 0; }
+.cn-md input[type='checkbox'] { margin-right: 0.4em; }

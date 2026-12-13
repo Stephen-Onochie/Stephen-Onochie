@@ -15,3 +15,8 @@ node_modules
 .claude/
 .lavish/
 skills-lock.json
+
+# Compute Node agent: the real config holds the agent key
+compute-node-agent/config.json
+compute-node-agent/sensors.json
+compute-node-agent/*.log

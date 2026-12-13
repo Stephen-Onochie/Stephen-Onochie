@@ -1,0 +1,7 @@
+{
+  "supabase_url": "https://<project-ref>.supabase.co",
+  "anon_key": "<public anon key>",
+  "host_name": "STEPHENPC",
+  "agent_key": "cnk_<issued once in /apps/compute-node -> Settings>",
+  "interval_seconds": 10
+}
