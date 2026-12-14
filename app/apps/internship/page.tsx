@@ -45,6 +45,7 @@ import ApplyTracker from '@/components/internship/ApplyTracker'
 import ApplyCelebration, { type CelebrationEvent } from '@/components/internship/ApplyCelebration'
 import { applyPace } from '@/lib/internship/reminders'
 import { isExpired, sortByPosted, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
+import { findDuplicates, sortByDuplicateGroup } from '@/lib/internship/duplicates'
 
 type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
 const TABS: { key: Tab; label: string }[] = [
@@ -163,6 +164,10 @@ function InternshipTracker() {
     return [live, gone]
   }, [applications, expiryDays])
 
+  // Computed over every live card, not the filtered list, so a badge doesn't
+  // change when a filter hides its twin.
+  const duplicates = useMemo(() => findDuplicates(active), [active])
+
   const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase()
@@ -177,8 +182,8 @@ function InternshipTracker() {
       if (q && !a.company.toLowerCase().includes(q) && !a.role_title.toLowerCase().includes(q)) return false
       return true
     })
-    return sortByPosted(matches, filters.sort)
-  }, [active, filters, deferredSearch])
+    return filters.dupesOnly ? sortByDuplicateGroup(matches, duplicates) : sortByPosted(matches, filters.sort)
+  }, [active, filters, deferredSearch, duplicates])
 
   const openApp = useCallback((a: Application) => {
     setDetailApp(a)
@@ -191,6 +196,16 @@ function InternshipTracker() {
     const byId = new Map(next.map(n => [n.id, n]))
     setApplications(prev => prev.map(a => byId.get(a.id) ?? a))
   }, [])
+
+  const detailRelated = useMemo(() => {
+    const info = detailOpen && detailApp ? duplicates.get(detailApp.id) : undefined
+    if (!info) return []
+    const byId = new Map(applications.map(a => [a.id, a]))
+    return info.relatedIds.flatMap((id, i) => {
+      const app = byId.get(id)
+      return app ? [{ app, samePosting: i < info.sameCount }] : []
+    })
+  }, [detailOpen, detailApp, duplicates, applications])
 
   const areaOptions = useMemo(() => Object.fromEntries(focusAreas.map(f => [f.id, f.name])), [focusAreas])
 
@@ -266,6 +281,7 @@ function InternshipTracker() {
                 view={view}
                 onView={setView}
                 areaOptions={areaOptions}
+                dupeCount={duplicates.size}
               />
               <Board
                 applications={filtered}
@@ -273,7 +289,8 @@ function InternshipTracker() {
                 onChange={mergeBoardChange}
                 onOpen={openApp}
                 view={view}
-                postedSort={filters.sort}
+                postedSort={filters.dupesOnly ? 'duplicates' : filters.sort}
+                duplicates={duplicates}
               />
             </>
           )}
@@ -364,6 +381,8 @@ function InternshipTracker() {
         onOpenChange={setDetailOpen}
         onChange={patchApp}
         onDeleted={id => setApplications(prev => prev.filter(a => a.id !== id))}
+        related={detailRelated}
+        onOpenRelated={openApp}
       />
       <ContactDialog
         contact={contactDialog}

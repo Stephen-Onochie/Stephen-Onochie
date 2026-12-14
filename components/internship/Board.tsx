@@ -19,18 +19,25 @@ import type { Application, Stage } from '@/types/internship'
 import { STAGES, STAGE_LABELS } from '@/types/internship'
 import { daysUntil, formatShortDate } from '@/lib/internship/dates'
 import { daysSinceScraped, scrapedAgoLabel, hoursSincePosted, postedAgoLabel, type PostedSort } from '@/lib/internship/expiry'
-import { LaneBadge, CityBadge, PriorityDot, ReferralPill } from './ui'
+import { duplicateBadge, type DuplicateInfo } from '@/lib/internship/duplicates'
+import { LaneBadge, CityBadge, PriorityDot, ReferralPill, DupePill } from './ui'
 
 function Card({
   app,
   expiryDays,
   onOpen,
   dragging,
+  dupeLabel,
+  dupeTone,
+  dupeTitle,
 }: {
   app: Application
   expiryDays: number
   onOpen: () => void
   dragging?: boolean
+  dupeLabel?: string
+  dupeTone?: string
+  dupeTitle?: string
 }) {
   const dl = app.deadline ? daysUntil(app.deadline) : null
   const scraped = daysSinceScraped(app)
@@ -51,6 +58,7 @@ function Card({
           <LaneBadge lane={app.lane} />
           <CityBadge city={app.city_tag} />
           <ReferralPill status={app.referral_status} />
+          <DupePill label={dupeLabel} tone={dupeTone} title={dupeTitle} />
         </div>
         <div className="flex items-center gap-1.5 flex-shrink-0">
           {!app.is_paid_confirmed && <Flag size={12} style={{ color: '#A8743B' }} />}
@@ -111,16 +119,22 @@ const DraggableCard = memo(function DraggableCard({
   app,
   expiryDays,
   onOpen,
+  dupeLabel,
+  dupeTone,
+  dupeTitle,
 }: {
   app: Application
   expiryDays: number
   onOpen: (a: Application) => void
+  dupeLabel?: string
+  dupeTone?: string
+  dupeTitle?: string
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: app.id })
   const open = useMemo(() => () => onOpen(app), [onOpen, app])
   return (
     <div ref={setNodeRef} {...listeners} {...attributes} style={{ opacity: isDragging ? 0.4 : 1 }}>
-      <MemoCard app={app} expiryDays={expiryDays} onOpen={open} />
+      <MemoCard app={app} expiryDays={expiryDays} onOpen={open} dupeLabel={dupeLabel} dupeTone={dupeTone} dupeTitle={dupeTitle} />
     </div>
   )
 })
@@ -130,11 +144,13 @@ function Column({
   apps,
   expiryDays,
   onOpen,
+  duplicates,
 }: {
   stage: Stage
   apps: Application[]
   expiryDays: number
   onOpen: (a: Application) => void
+  duplicates: Map<string, DuplicateInfo>
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage })
   const [limit, setLimit] = useState(COLUMN_PAGE)
@@ -158,9 +174,20 @@ function Column({
           minHeight: 120,
         }}
       >
-        {shown.map(a => (
-          <DraggableCard key={a.id} app={a} expiryDays={expiryDays} onOpen={onOpen} />
-        ))}
+        {shown.map(a => {
+          const badge = duplicateBadge(a, duplicates.get(a.id))
+          return (
+            <DraggableCard
+              key={a.id}
+              app={a}
+              expiryDays={expiryDays}
+              onOpen={onOpen}
+              dupeLabel={badge?.label}
+              dupeTone={badge?.tone}
+              dupeTitle={badge?.title}
+            />
+          )
+        })}
         {apps.length > limit && (
           <ShowMore hidden={apps.length - limit} step={COLUMN_PAGE} onClick={() => setLimit(l => l + COLUMN_PAGE)} />
         )}
@@ -178,13 +205,15 @@ function Board({
   onOpen,
   view,
   postedSort,
+  duplicates,
 }: {
   applications: Application[]
   expiryDays: number
   onChange: (apps: Application[]) => void
   onOpen: (a: Application) => void
   view: 'board' | 'table'
-  postedSort: PostedSort | 'all'
+  postedSort: PostedSort | 'all' | 'duplicates'
+  duplicates: Map<string, DuplicateInfo>
 }) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
@@ -198,6 +227,7 @@ function Board({
   }, [applications])
 
   const activeApp = applications.find(a => a.id === activeId) ?? null
+  const activeBadge = activeApp ? duplicateBadge(activeApp, duplicates.get(activeApp.id)) : undefined
 
   function handleStart(e: DragStartEvent) {
     setActiveId(String(e.active.id))
@@ -232,6 +262,7 @@ function Board({
         applications={applications}
         onOpen={onOpen}
         initialSortKey={postedSort === 'all' ? 'updated_at' : null}
+        duplicates={duplicates}
       />
     )
   }
@@ -240,10 +271,22 @@ function Board({
     <DndContext sensors={sensors} onDragStart={handleStart} onDragEnd={handleEnd}>
       <div className="flex gap-3 overflow-x-auto pb-4">
         {STAGES.map(stage => (
-          <Column key={stage} stage={stage} apps={byStage[stage]} expiryDays={expiryDays} onOpen={onOpen} />
+          <Column key={stage} stage={stage} apps={byStage[stage]} expiryDays={expiryDays} onOpen={onOpen} duplicates={duplicates} />
         ))}
       </div>
-      <DragOverlay>{activeApp && <Card app={activeApp} expiryDays={expiryDays} onOpen={() => {}} dragging />}</DragOverlay>
+      <DragOverlay>
+        {activeApp && (
+          <Card
+            app={activeApp}
+            expiryDays={expiryDays}
+            onOpen={() => {}}
+            dragging
+            dupeLabel={activeBadge?.label}
+            dupeTone={activeBadge?.tone}
+            dupeTitle={activeBadge?.title}
+          />
+        )}
+      </DragOverlay>
     </DndContext>
   )
 }
@@ -252,10 +295,12 @@ function TableView({
   applications,
   onOpen,
   initialSortKey,
+  duplicates,
 }: {
   applications: Application[]
   onOpen: (a: Application) => void
   initialSortKey: keyof Application | null
+  duplicates: Map<string, DuplicateInfo>
 }) {
   const [sortKey, setSortKey] = useState<keyof Application | null>(initialSortKey)
   const [asc, setAsc] = useState(false)
@@ -305,48 +350,52 @@ function TableView({
           </tr>
         </thead>
         <tbody>
-          {sorted.slice(0, limit).map(a => (
-            <tr
-              key={a.id}
-              onClick={() => onOpen(a)}
-              className="cursor-pointer transition-colors"
-              style={{ borderBottom: '1px solid var(--iven-grid)' }}
-            >
-              <td className="px-3 py-2.5 text-[13px] font-medium" style={{ color: 'var(--iven-text)' }}>
-                <span className="flex items-center gap-1.5">
-                  {!a.is_paid_confirmed && <Flag size={11} style={{ color: '#A8743B' }} />}
-                  {a.company}
-                </span>
-              </td>
-              <td className="px-3 py-2.5 text-[13px]" style={{ color: 'var(--iven-muted)' }}>{a.role_title}</td>
-              <td className="px-3 py-2.5"><span className="text-[12px]" style={{ color: 'var(--iven-text)' }}>{STAGE_LABELS[a.stage]}</span></td>
-              <td className="px-3 py-2.5"><LaneBadge lane={a.lane} /></td>
-              <td className="px-3 py-2.5"><PriorityDot priority={a.priority} /></td>
-              <td className="px-3 py-2.5 text-[12px] font-mono whitespace-nowrap" style={{ color: 'var(--iven-muted)' }}>
-                {a.applied_at ? formatShortDate(a.applied_at) : '—'}
-              </td>
-              <td className="px-3 py-2.5 text-[12px] font-mono" style={{ color: 'var(--iven-muted)' }}>
-                {a.deadline ? `${daysUntil(a.deadline)}d` : '—'}
-              </td>
-              <td className="px-3 py-2.5">
-                {a.job_url ? (
-                  <a
-                    href={a.job_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={e => e.stopPropagation()}
-                    className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-md px-2.5 py-1.5 whitespace-nowrap transition-colors"
-                    style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
-                    title="Open the application link"
-                  >
-                    <ExternalLink size={11} /> Apply
-                  </a>
-                ) : (
-                  <span className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>—</span>
-                )}
-              </td>
-            </tr>
-          ))}
+          {sorted.slice(0, limit).map(a => {
+            const badge = duplicateBadge(a, duplicates.get(a.id))
+            return (
+              <tr
+                key={a.id}
+                onClick={() => onOpen(a)}
+                className="cursor-pointer transition-colors"
+                style={{ borderBottom: '1px solid var(--iven-grid)' }}
+              >
+                <td className="px-3 py-2.5 text-[13px] font-medium" style={{ color: 'var(--iven-text)' }}>
+                  <span className="flex items-center gap-1.5">
+                    {!a.is_paid_confirmed && <Flag size={11} style={{ color: '#A8743B' }} />}
+                    {a.company}
+                    <DupePill label={badge?.label} tone={badge?.tone} title={badge?.title} />
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 text-[13px]" style={{ color: 'var(--iven-muted)' }}>{a.role_title}</td>
+                <td className="px-3 py-2.5"><span className="text-[12px]" style={{ color: 'var(--iven-text)' }}>{STAGE_LABELS[a.stage]}</span></td>
+                <td className="px-3 py-2.5"><LaneBadge lane={a.lane} /></td>
+                <td className="px-3 py-2.5"><PriorityDot priority={a.priority} /></td>
+                <td className="px-3 py-2.5 text-[12px] font-mono whitespace-nowrap" style={{ color: 'var(--iven-muted)' }}>
+                  {a.applied_at ? formatShortDate(a.applied_at) : '—'}
+                </td>
+                <td className="px-3 py-2.5 text-[12px] font-mono" style={{ color: 'var(--iven-muted)' }}>
+                  {a.deadline ? `${daysUntil(a.deadline)}d` : '—'}
+                </td>
+                <td className="px-3 py-2.5">
+                  {a.job_url ? (
+                    <a
+                      href={a.job_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={e => e.stopPropagation()}
+                      className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-md px-2.5 py-1.5 whitespace-nowrap transition-colors"
+                      style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
+                      title="Open the application link"
+                    >
+                      <ExternalLink size={11} /> Apply
+                    </a>
+                  ) : (
+                    <span className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>—</span>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
       {sorted.length > limit && (

@@ -20,6 +20,7 @@ export interface Filters {
   area: string | 'all'
   sort: PostedSort | 'all'
   paidOnly: boolean
+  dupesOnly: boolean
 }
 
 export const EMPTY_FILTERS: Filters = {
@@ -31,6 +32,7 @@ export const EMPTY_FILTERS: Filters = {
   area: 'all',
   sort: 'all',
   paidOnly: false,
+  dupesOnly: false,
 }
 
 function FilterSelect<T extends string>({
@@ -120,6 +122,7 @@ export default function FilterBar({
   view,
   onView,
   areaOptions,
+  dupeCount,
 }: {
   filters: Filters
   onChange: (f: Filters) => void
@@ -128,6 +131,7 @@ export default function FilterBar({
   view: 'board' | 'table'
   onView: (v: 'board' | 'table') => void
   areaOptions: Record<string, string>
+  dupeCount: number
 }) {
   return (
     <div className="flex items-center gap-2 flex-wrap mb-4">
@@ -162,6 +166,19 @@ export default function FilterBar({
         }}
       >
         ⚑ Unconfirmed Pay
+      </button>
+
+      <button
+        onClick={() => onChange({ ...filters, dupesOnly: !filters.dupesOnly })}
+        className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-2.5 py-1.5"
+        style={{
+          background: filters.dupesOnly ? 'color-mix(in srgb, #A8743B 18%, var(--iven-bg))' : 'var(--iven-bg)',
+          border: '1px solid var(--iven-border)',
+          color: filters.dupesOnly ? '#A8743B' : 'var(--iven-muted)',
+        }}
+        title="Show only cards that repeat another card, grouped together"
+      >
+        ⧉ Duplicates{dupeCount > 0 ? ` ${dupeCount}` : ''}
       </button>
 
       <div className="flex-1" />

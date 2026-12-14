@@ -54,6 +54,11 @@ import { easternDateStr, easternMidnight } from '@/lib/dates'
 import { daysSinceScraped, isExpired } from '@/lib/internship/expiry'
 import { Button, Field, TextInput, TextArea, Select, LaneBadge, Pill } from './ui'
 
+export interface RelatedCard {
+  app: Application
+  samePosting: boolean
+}
+
 const overlayStyle = {
   position: 'fixed' as const,
   inset: 0,
@@ -90,6 +95,8 @@ export default function ApplicationDetail({
   onDeleted,
   focusAreas,
   expiryDays,
+  related,
+  onOpenRelated,
 }: {
   application: Application | null
   focusAreas: FocusArea[]
@@ -98,6 +105,8 @@ export default function ApplicationDetail({
   onOpenChange: (o: boolean) => void
   onChange: (app: Application) => void
   onDeleted: (id: string) => void
+  related: RelatedCard[]
+  onOpenRelated: (app: Application) => void
 }) {
   const [tab, setTab] = useState<TabKey>('overview')
   const [local, setLocal] = useState<Application | null>(application)
@@ -203,9 +212,19 @@ export default function ApplicationDetail({
             ))}
           </div>
 
-          {/* Body */}
-          <div className="p-6 overflow-y-auto flex-1">
-            {tab === 'overview' && <OverviewTab app={local} focusAreas={focusAreas} patch={patch} onDeleted={onDeleted} onClose={() => onOpenChange(false)} />}
+          {/* Body. Keyed by card: inputs are uncontrolled, so opening a related card must remount them. */}
+          <div key={local.id} className="p-6 overflow-y-auto flex-1">
+            {tab === 'overview' && (
+              <OverviewTab
+                app={local}
+                focusAreas={focusAreas}
+                patch={patch}
+                onDeleted={onDeleted}
+                onClose={() => onOpenChange(false)}
+                related={related}
+                onOpenRelated={onOpenRelated}
+              />
+            )}
             {tab === 'timeline' && <TimelineTab applicationId={local.id} />}
             {tab === 'contacts' && <ContactsTab application={local} />}
             {tab === 'interviews' && <InterviewsTab application={local} />}
@@ -225,12 +244,16 @@ function OverviewTab({
   patch,
   onDeleted,
   onClose,
+  related,
+  onOpenRelated,
 }: {
   app: Application
   focusAreas: FocusArea[]
   patch: (p: Partial<Application>) => Promise<void>
   onDeleted: (id: string) => void
   onClose: () => void
+  related: RelatedCard[]
+  onOpenRelated: (app: Application) => void
 }) {
   const supabase = createClient()
   const [generatingBio, setGeneratingBio] = useState(false)
@@ -402,6 +425,8 @@ function OverviewTab({
         </span>
       </label>
 
+      {related.length > 0 && <DuplicatesList related={related} onOpen={onOpenRelated} />}
+
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
           <span
@@ -431,6 +456,48 @@ function OverviewTab({
           </span>
         </Button>
       </div>
+    </div>
+  )
+}
+
+const RELATED_SHOWN = 8
+
+function DuplicatesList({ related, onOpen }: { related: RelatedCard[]; onOpen: (app: Application) => void }) {
+  const shown = related.slice(0, RELATED_SHOWN)
+  return (
+    <div>
+      <SectionLabel>Duplicates</SectionLabel>
+      <div className="flex flex-col rounded-lg overflow-hidden" style={{ border: '1px solid var(--iven-grid)' }}>
+        {shown.map(({ app, samePosting }) => (
+          <button
+            key={app.id}
+            type="button"
+            onClick={() => onOpen(app)}
+            className="flex items-center gap-3 px-3 py-2 text-left transition-colors"
+            style={{ borderBottom: '1px solid var(--iven-grid)', background: 'var(--iven-bg)' }}
+            title="Open this card"
+          >
+            <div className="flex-1 min-w-0">
+              <div className="text-[13px] font-medium truncate" style={{ color: 'var(--iven-text)' }}>
+                {app.company}
+                <span style={{ color: 'var(--iven-muted)' }}> · {app.role_title}</span>
+              </div>
+              {app.location && (
+                <div className="text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>
+                  {app.location}
+                </div>
+              )}
+            </div>
+            <Pill color={APPLIED_OR_LATER.includes(app.stage) ? '#7C8C5A' : 'var(--iven-muted)'}>{STAGE_LABELS[app.stage]}</Pill>
+            <Pill color={samePosting ? '#A8743B' : 'var(--iven-muted)'}>{samePosting ? 'Same posting' : 'Other location'}</Pill>
+          </button>
+        ))}
+      </div>
+      {related.length > RELATED_SHOWN && (
+        <div className="font-mono text-[10px] font-semibold tracking-[1px] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
+          +{related.length - RELATED_SHOWN} more
+        </div>
+      )}
     </div>
   )
 }

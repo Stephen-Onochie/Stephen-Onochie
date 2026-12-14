@@ -34,7 +34,7 @@ export function normalizeUrl(url: string | null | undefined): string {
 
 const COMPANY_SUFFIX = /\b(inc|incorporated|llc|l\.l\.c|ltd|limited|corp|corporation|co|company|plc|lp|llp|gmbh)\b\.?/g
 
-function normCompany(s: string): string {
+export function normCompany(s: string): string {
   return s
     .toLowerCase()
     .replace(/\(.*?\)/g, ' ')
@@ -46,7 +46,7 @@ function normCompany(s: string): string {
 
 // Sources disagree on season tags in titles ("Software Engineering Intern" vs
 // "Software Engineering Intern - Summer 2027"), so those are stripped.
-function normTitle(s: string): string {
+export function normTitle(s: string): string {
   return s
     .toLowerCase()
     .replace(/\b(summer|fall|spring|winter)?\s*20\d\d\b/g, ' ')
@@ -57,7 +57,7 @@ function normTitle(s: string): string {
 
 // "Indianapolis, IN" / "Indianapolis, Indiana, United States" / "Indianapolis
 // Metropolitan Area" → "indianapolis". Only the first place is compared.
-function normCity(s: string | null | undefined): string {
+export function normCity(s: string | null | undefined): string {
   const first = (s ?? '').split(/[,;|/]/)[0] ?? ''
   return first
     .toLowerCase()

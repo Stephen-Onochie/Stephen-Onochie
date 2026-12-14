@@ -27,15 +27,18 @@ export function Pill({
   color,
   filled,
   style,
+  title,
 }: {
   children: ReactNode
   color?: string
   filled?: boolean
   style?: CSSProperties
+  title?: string
 }) {
   const c = color ?? 'var(--iven-muted)'
   return (
     <span
+      title={title}
       className="inline-flex items-center font-mono text-[9px] font-semibold tracking-[1px] uppercase rounded px-1.5 py-0.5 whitespace-nowrap"
       style={{
         color: filled ? '#2C1F0E' : c,
@@ -72,6 +75,16 @@ export function ReferralPill({ status }: { status: ReferralStatus }) {
   if (status === 'none') return null
   const color = status === 'secured' ? '#7C8C5A' : '#A8743B'
   return <Pill color={color}>{status === 'secured' ? 'Ref ✓' : 'Ref ?'}</Pill>
+}
+
+export function DupePill({ label, tone, title }: { label?: string; tone?: string; title?: string }) {
+  if (!label) return null
+  const color = tone === 'muted' ? 'var(--iven-muted)' : '#A8743B'
+  return (
+    <Pill color={color} filled={tone === 'alert'} title={title}>
+      {label}
+    </Pill>
+  )
 }
 
 export function Button({
