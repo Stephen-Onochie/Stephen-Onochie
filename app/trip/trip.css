@@ -40,6 +40,7 @@ html:has(.trip) body {
 
 .trip-display {
   font-family: var(--font-trip-display), Impact, sans-serif;
+  font-variation-settings: 'opsz' 72; /* the original Display cut, at every size */
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: -0.005em;
@@ -48,6 +49,7 @@ html:has(.trip) body {
 
 .trip-head {
   font-family: var(--font-trip-display), Impact, sans-serif;
+  font-variation-settings: 'opsz' 72; /* the original Display cut, at every size */
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -56,6 +58,7 @@ html:has(.trip) body {
 
 .trip-num {
   font-family: var(--font-trip-display), Impact, sans-serif;
+  font-variation-settings: 'opsz' 72; /* the original Display cut, at every size */
   font-weight: 900;
   letter-spacing: 0.005em;
   font-variant-numeric: tabular-nums;
@@ -105,6 +108,7 @@ html:has(.trip) body {
 
 .trip-ghost {
   font-family: var(--font-trip-display), Impact, sans-serif;
+  font-variation-settings: 'opsz' 72; /* the original Display cut, at every size */
   font-weight: 900;
   line-height: 1;
   color: var(--accent, var(--gold));

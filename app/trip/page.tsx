@@ -7,7 +7,7 @@ import TripEffects from '@/components/trip/TripEffects'
 import { DESTINATIONS, TRIP, groupTotal, totals, usd, type Destination } from '@/lib/trip/data'
 import './trip.css'
 
-const display = Big_Shoulders({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-trip-display', display: 'swap' })
+const display = Big_Shoulders({ subsets: ['latin'], axes: ['opsz'], variable: '--font-trip-display', display: 'swap' })
 const body = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-trip-body', display: 'swap' })
 
 const TITLE = 'Christmas 2026: pick the trip'

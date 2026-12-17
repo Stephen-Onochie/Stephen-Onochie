@@ -44,7 +44,9 @@ const config: Config = {
       },
       fontFamily: {
         ui: ['var(--font-ui)', 'system-ui', 'sans-serif'],
-        // Public side only (lib/fonts-public.ts).
+        // Public side only (lib/fonts-public.ts, PortfolioShell). `display` is the
+        // portfolio's Bebas Neue headlines; without it they fall back to Inter.
+        display: ['var(--font-display)', 'sans-serif'],
         inter: ['var(--font-inter)', 'sans-serif'],
         playfair: ['var(--font-playfair)', 'serif'],
         // The portfolio sets --font-mono. In the private apps this is the device's

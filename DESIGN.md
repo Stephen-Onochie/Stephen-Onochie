@@ -49,7 +49,7 @@ Brand and design reference for `stephenonochie.com`: the public portfolio, the p
 
 ### Public side (portfolio, login, family pages)
 
-Inter for text and headings, with uppercase headlines; IBM Plex Mono for small labels; Playfair Display on the login page; Big Shoulders on `/trip`. Stephen chose to keep this look (Dec 2026): don't move these pages to Hanken Grotesk.
+Bebas Neue (`font-display`) for uppercase headlines; Inter for text; IBM Plex Mono for small labels; Playfair Display on the login page; Big Shoulders on `/trip`. Stephen chose to keep this look (Dec 2026): don't move these pages to Hanken Grotesk.
 
 ### Private apps and emails
 
@@ -152,4 +152,4 @@ The grid border color (`#B8A48E`) is the workhorse — nearly all spatial separa
 
 ## Aesthetic Summary
 
-Warm editorial minimalism — beige and gold with clean grid-based structure. The palette reads as warm and personal rather than corporate. Borders do the heavy lifting for spatial hierarchy instead of shadows or heavy backgrounds. The private apps use one friendly typeface, Hanken Grotesk, for everything; the public side pairs Inter with mono labels for a more technical feel. Interactions are subtle (color shifts, border upgrades) and fast (200ms). Nothing bounces or slides dramatically — the site feels settled and confident.
+Warm editorial minimalism — beige and gold with clean grid-based structure. The palette reads as warm and personal rather than corporate. Borders do the heavy lifting for spatial hierarchy instead of shadows or heavy backgrounds. The private apps use one friendly typeface, Hanken Grotesk, for everything; the public side pairs Bebas Neue headlines with Inter and mono labels for a more technical feel. Interactions are subtle (color shifts, border upgrades) and fast (200ms). Nothing bounces or slides dramatically — the site feels settled and confident.
