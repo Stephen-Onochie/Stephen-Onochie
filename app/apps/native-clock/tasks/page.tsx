@@ -1,11 +1,6 @@
-import type { Metadata } from 'next'
-import TasksView from '@/components/native-clock/TasksView'
+import { redirect } from 'next/navigation'
 
-export const metadata: Metadata = {
-  title: 'Tasks · Native Clock',
-  description: 'Capture, organize, and complete tasks alongside your desk clock.',
-}
-
+// Was a second task manager with its own UI. There is one now.
 export default function NativeClockTasksPage() {
-  return <TasksView />
+  redirect('/apps/todo')
 }

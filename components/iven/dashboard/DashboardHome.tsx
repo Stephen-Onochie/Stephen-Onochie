@@ -4,13 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Pencil, Check, Plus, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { WIDGETS, WIDGET_MAP } from './registry'
+import { useFlowColumns } from './useFlowColumns'
 import { loadLayout, saveLayout, reconcile } from '@/lib/dashboard/layout'
 import type { DashboardLayoutConfig, DashboardWidgetLayout } from '@/types/health'
 
 // Absolute drag-and-move dashboard. Each widget is positioned by pixel x/y/w/h
 // (same native-pointer-event scheme as the Reading app's draggable book popup).
 // Drag and resize are gated behind Edit Layout; outside edit mode widgets are
-// static and fully interactive.
+// static and fully interactive. A screen narrower than the saved layout shows
+// the same widgets stacked in reading order instead, and leaves it untouched.
 
 type DragSession = {
   i: string
@@ -27,7 +29,10 @@ export default function DashboardHome() {
   const [showPicker, setShowPicker] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const drag = useRef<DragSession | null>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [container, setContainer] = useState<HTMLDivElement | null>(null)
+
+  const layoutWidth = Math.max(0, ...(config?.layout ?? []).map(l => l.x + l.w))
+  const columns = useFlowColumns(container, layoutWidth)
 
   useEffect(() => {
     loadLayout(supabase).then(setConfig)
@@ -103,8 +108,38 @@ export default function DashboardHome() {
     })
   }
 
-  if (!config) {
-    return <div className="p-7 font-mono text-xs" style={{ color: 'var(--iven-muted)' }}>Loading dashboard…</div>
+  if (!config || columns === null) {
+    return (
+      <div className="p-4 sm:p-7">
+        <div ref={setContainer} className="font-mono text-xs" style={{ color: 'var(--iven-muted)' }}>Loading dashboard…</div>
+      </div>
+    )
+  }
+
+  if (columns > 0 && !editing) {
+    const placed = new Map(config.layout.map(l => [l.i, l]))
+    const ordered = config.widgets
+      .filter(id => WIDGET_MAP[id] && placed.has(id))
+      // Rows drawn by hand are rarely level; treat tops within 40px as one row.
+      .sort((a, b) => Math.round(placed.get(a)!.y / 40) - Math.round(placed.get(b)!.y / 40) || placed.get(a)!.x - placed.get(b)!.x)
+    return (
+      <div className="p-4 sm:p-7">
+        <div ref={setContainer} className="gap-4" style={{ columnCount: columns, columnGap: 16 }}>
+          {ordered.map(id => {
+            const Widget = WIDGET_MAP[id].component
+            return (
+              <div
+                key={id}
+                className="mb-4 flex break-inside-avoid flex-col overflow-hidden rounded-xl"
+                style={{ minHeight: WIDGET_MAP[id].minH, columnSpan: id === 'clock' ? 'all' : undefined }}
+              >
+                <Widget />
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )
   }
 
   const available = WIDGETS.filter(w => !config.widgets.includes(w.id))
@@ -159,7 +194,7 @@ export default function DashboardHome() {
       )}
 
       <div
-        ref={containerRef}
+        ref={setContainer}
         className="relative w-full"
         style={{ height: canvasHeight }}
       >

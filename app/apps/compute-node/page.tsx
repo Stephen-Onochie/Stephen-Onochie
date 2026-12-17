@@ -32,7 +32,7 @@ function ComputeNode() {
   const go = useCallback((t: Tab) => router.replace(`/apps/compute-node?tab=${t}`, { scroll: false }), [router])
 
   return (
-    <IvenModule index={17} title="Compute Node">
+    <IvenModule title="Compute Node">
       <StatusStrip row={row} now={now} loading={loading} onSetup={() => go('settings')} />
 
       <div className="flex gap-1 mb-5" style={{ borderBottom: '1px solid var(--iven-grid)' }} role="tablist">

@@ -13,7 +13,6 @@ import {
 } from '@/lib/wishlist/supabase'
 import type { WishlistCategoryId, WishlistItemDraft, WishlistItemRow, WishlistSize } from '@/types/wishlist'
 
-const MODULE_INDEX = 17
 
 const card: React.CSSProperties = {
   background: 'var(--iven-surface)',
@@ -64,7 +63,7 @@ function Thumb({ src, size, busy = false }: { src: string | null; size: number; 
       {busy ? (
         <Loader2 size={18} className="animate-spin" aria-label="Finding a photo" />
       ) : show ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img
           src={src}
           alt=""
@@ -424,7 +423,7 @@ export default function WishlistManagerPage() {
 
   if (loading) {
     return (
-      <IvenModule index={MODULE_INDEX} title="Wishlist">
+      <IvenModule title="Wishlist">
         <div className="flex items-center gap-2 font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
           <Loader2 size={16} className="animate-spin" /> Loading your list…
         </div>
@@ -433,7 +432,7 @@ export default function WishlistManagerPage() {
   }
 
   return (
-    <IvenModule index={MODULE_INDEX} title="Wishlist">
+    <IvenModule title="Wishlist">
       <div className="mx-auto w-full max-w-3xl">
         {loadError && (
           <div className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: '#d9534f' }}>

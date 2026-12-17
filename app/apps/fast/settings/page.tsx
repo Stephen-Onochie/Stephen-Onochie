@@ -47,8 +47,9 @@ export default function FastSettingsPage() {
     setSaving(true)
 
     const { data: { session } } = await supabase.auth.getSession()
+    let ok = false
     if (session) {
-      await supabase
+      const { error } = await supabase
         .from('fast_settings')
         .update({
           cooldown_days: settings.cooldown_days,
@@ -58,16 +59,18 @@ export default function FastSettingsPage() {
           updated_at: new Date().toISOString(),
         })
         .eq('user_id', session.user.id)
+      ok = !error
     }
 
     setSaving(false)
+    if (!ok) return
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
 
   if (!settings) {
     return (
-      <IvenModule index={8} title="FastTrack Settings" right={BackButton}>
+      <IvenModule title="FastTrack Settings" right={BackButton}>
         <div className="max-w-lg px-4 pt-8 space-y-3">
           {[1, 2, 3].map(i => (
             <div key={i} className="rounded-2xl h-16 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
@@ -78,7 +81,7 @@ export default function FastSettingsPage() {
   }
 
   return (
-    <IvenModule index={8} title="FastTrack Settings" right={BackButton}>
+    <IvenModule title="FastTrack Settings" right={BackButton}>
       <div className="max-w-lg px-4 py-6 space-y-6">
 
         {/* Rules */}

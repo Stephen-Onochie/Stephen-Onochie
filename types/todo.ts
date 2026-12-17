@@ -29,6 +29,8 @@ export interface Todo {
   parent_task_id: string | null
   recurrence_id: string | null
   spawned_from?: string | null
+  // In-site path of the record this task was made from, e.g. /apps/bubbles.
+  link?: string | null
   source: TodoSource
   triage_suggestion: TriageSuggestion | null
   created_at: string
@@ -53,6 +55,7 @@ export interface TodoInsert {
   parent_task_id?: string | null
   recurrence_id?: string | null
   source?: TodoSource
+  link?: string | null
 }
 
 export interface Tag {
@@ -88,6 +91,7 @@ export interface RecurrenceInsert {
   next_occurrence?: string | null
 }
 
-// 'today' and 'inbox' are smart views (see lib/todo/selectors.ts); any other
-// value is a project id.
-export type ViewId = 'today' | 'inbox' | string
+// Smart views are defined in lib/todo/selectors.ts; any other value is a
+// project id.
+export type SmartView = 'today' | 'upcoming' | 'inbox' | 'all' | 'done'
+export type ViewId = SmartView | (string & {})

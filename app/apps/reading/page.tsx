@@ -196,7 +196,7 @@ export default function ReadingPage() {
     )
     const endPage = endPageDraft.trim() ? parseInt(endPageDraft, 10) : null
 
-    await supabase
+    const { error } = await supabase
       .from('reading_sessions')
       .update({
         ended_at: endedAt.toISOString(),
@@ -205,6 +205,11 @@ export default function ReadingPage() {
         notes: notesDraft.trim(),
       })
       .eq('id', activeSession.id)
+    // Leave the dialog open with the notes in it; the shell says it didn't save.
+    if (error) {
+      setSavingStop(false)
+      return
+    }
 
     // Advance the book's current page if the user logged one.
     if (endPage != null && Number.isFinite(endPage)) {
@@ -268,7 +273,7 @@ export default function ReadingPage() {
 
   if (loading) {
     return (
-      <IvenModule index={9} title="Reading">
+      <IvenModule title="Reading">
         <div className="max-w-2xl mx-auto px-4 pt-8 space-y-3">
           {[1, 2, 3].map(i => (
             <div key={i} className="rounded-2xl h-24 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
@@ -280,7 +285,6 @@ export default function ReadingPage() {
 
   return (
     <IvenModule
-      index={9}
       title="Reading"
       right={
         <Link href="/apps/reading/settings" style={{ color: 'var(--iven-muted)' }} className="hover:opacity-80 transition-opacity">
@@ -504,7 +508,7 @@ function BookRow({ book, onOpen }: { book: ReadingBook; onOpen: () => void }) {
     >
       <div className="w-10 h-14 flex-shrink-0 rounded-md overflow-hidden bg-grid/30 flex items-center justify-center">
         {book.cover_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
         ) : (
           <BookOpen className="w-4 h-4 text-textMuted" />
@@ -640,7 +644,7 @@ function AddBookDialog({
                 >
                   <div className="w-9 h-12 flex-shrink-0 rounded overflow-hidden bg-grid/30 flex items-center justify-center">
                     {r.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
+                       
                       <img src={r.coverUrl} alt={r.title} className="w-full h-full object-cover" />
                     ) : <BookOpen className="w-4 h-4 text-textMuted" />}
                   </div>
@@ -799,7 +803,7 @@ function BookDetailDrawer({
             <div className="flex gap-3 min-w-0">
               <div className="w-14 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-grid/30 flex items-center justify-center">
                 {book.cover_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
+                   
                   <img src={book.cover_url} alt={book.title} className="w-full h-full object-cover" />
                 ) : <BookOpen className="w-5 h-5 text-textMuted" />}
               </div>

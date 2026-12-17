@@ -17,7 +17,7 @@ export function Poster({ url, title, className = '' }: { url: string | null; tit
       style={{ background: 'var(--iven-surface)', aspectRatio: '2 / 3' }}
     >
       {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={url} alt={title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
       ) : (
         <div className="flex flex-col items-center gap-2 px-3 text-center">

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { NO_STORE, errorJson, requireOwner } from '@/lib/compute-node/owner'
+import { NO_STORE, errorJson, requireOwner } from '@/lib/auth/owner'
 import { clearVaultToken, looksLikeGithubToken, saveVaultToken, vaultTokenStatus } from '@/lib/compute-node/token'
 import { testVaultToken } from '@/lib/compute-node/vault'
 

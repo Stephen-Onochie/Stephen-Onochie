@@ -14,7 +14,7 @@ import { nextDueAfterCompletion, nextOccurrence } from '@/lib/todo/recurrence'
 // service-role callers in lib/todo/admin.ts. Service-role callers pass
 // `userId`; the browser omits it and the database uses auth.uid().
 
-const LIST_COLORS = ['#C9A84C', '#6B4F2A', '#8C7355', '#A8743B', '#7C8C5A', '#5A7C8C']
+export const LIST_COLORS = ['#C9A84C', '#6B4F2A', '#8C7355', '#A8743B', '#7C8C5A', '#5A7C8C', '#9C4A3C', '#7A5C8E']
 export const DEFAULT_TAG_COLOR = '#C9A84C'
 
 // PostgREST caps a response at 1000 rows; anything that can grow reads in pages.
@@ -165,6 +165,7 @@ export async function createTodo(
       parent_task_id: item.parent_task_id ?? null,
       recurrence_id: item.recurrence_id ?? null,
       source: item.source ?? 'manual',
+      ...(item.link ? { link: item.link } : {}),
       user_id: owner,
     })
     .select('*')

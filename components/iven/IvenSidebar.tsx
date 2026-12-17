@@ -22,9 +22,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Check, LogOut, Moon, Pencil, RotateCcw, Settings, Sun } from 'lucide-react'
+import { Check, LogOut, Moon, Pencil, RotateCcw, Search, Settings, Sun } from 'lucide-react'
 import { useIvenDarkMode } from './IvenDarkModeContext'
 import { DEFAULT_NAV_ORDER, HOME_NAV_ITEM, NAV_APPS, type NavItem } from './nav-registry'
+import { openCommand } from './command'
 import { createClient } from '@/lib/supabase/client'
 import { saveSidebarOrder } from '@/lib/iven/preferences'
 
@@ -162,7 +163,7 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
   return (
     <nav
       ref={navRef}
-      className="flex flex-col items-center py-4 flex-shrink-0"
+      className="hidden flex-col items-center py-4 flex-shrink-0 md:flex"
       style={{
         width: 70,
         background: 'var(--iven-surface)',
@@ -188,6 +189,7 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
           width={40}
           height={40}
           className="object-contain opacity-80 hover:opacity-100 transition-opacity"
+          style={dark ? { filter: 'invert(1)' } : undefined}
           priority
         />
       </Link>
@@ -208,6 +210,16 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
           onHover={showTooltip}
           onLeave={() => setTooltip(null)}
         />
+        <button
+          onClick={() => openCommand('search')}
+          onMouseEnter={e => showTooltip('SEARCH  ⌘K', e.currentTarget)}
+          onMouseLeave={() => setTooltip(null)}
+          className="flex h-11 w-11 items-center justify-center rounded-[10px]"
+          style={{ color: 'var(--iven-muted)' }}
+          aria-label="Search apps and tasks"
+        >
+          <Search size={20} strokeWidth={1.7} />
+        </button>
         <div style={{ width: 28, height: 1, background: 'var(--iven-grid)', margin: '4px 0' }} />
       </div>
 

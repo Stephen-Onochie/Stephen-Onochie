@@ -12,6 +12,7 @@ export interface ParsedTodo {
   project: string | null // project/list name from @mention (case-insensitive)
   tags: string[] // tag names from #hashtags
   hadDateToken: boolean // true if a date/time token was recognized
+  rrule: string | null // "every monday", "every 2 weeks"
 }
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
@@ -20,10 +21,9 @@ const MONTH_RE =
   /\b(?:on\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i
 const NUMERIC_DATE_RE = /\b(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?\b/
 
-// A date-only "today" is due at the end of the day so it is not overdue the
-// moment it is added; formatDue shows 23:59 as the day alone.
+// A day without a time is stored as that day's 23:59: not overdue until the day
+// is over, shown as the day alone (formatDue), and never pinged by reminders.
 export const END_OF_DAY = { hours: 23, minutes: 59 }
-const DEFAULT_TIME = { hours: 9, minutes: 0 }
 
 function atTime(base: Date, hours: number, minutes: number): Date {
   const d = new Date(base)
@@ -101,20 +101,18 @@ interface DayMatch {
   matched: string
   // The matched phrase already fixes a clock time ("tonight", "in 3 hours").
   timed?: boolean
-  // Time to use when the text gives none; defaults to 9:00.
-  fallback?: { hours: number; minutes: number }
 }
 
 function extractDay(text: string, now: Date): DayMatch | null {
   let m: RegExpMatchArray | null
 
   if ((m = text.match(/\bday after tomorrow\b/i))) return { date: addDays(now, 2), matched: m[0] }
-  if ((m = text.match(/\btomorrow\b/i))) return { date: addDays(now, 1), matched: m[0] }
+  if ((m = text.match(/\b(?:tomorrow|tmrw|tmr|tmw)\b/i))) return { date: addDays(now, 1), matched: m[0] }
   if ((m = text.match(/\btonight\b/i))) return { date: atTime(now, 20, 0), matched: m[0], timed: true }
   if ((m = text.match(/\b(?:eod|end of (?:the )?day)\b/i))) {
     return { date: atTime(now, 17, 0), matched: m[0], timed: true }
   }
-  if ((m = text.match(/\btoday\b/i))) return { date: new Date(now), matched: m[0], fallback: END_OF_DAY }
+  if ((m = text.match(/\btoday\b/i))) return { date: new Date(now), matched: m[0] }
   if ((m = text.match(/\bnext week\b/i))) return { date: addDays(now, 7), matched: m[0] }
   if ((m = text.match(/\bnext month\b/i))) {
     const d = new Date(now)
@@ -123,7 +121,7 @@ function extractDay(text: string, now: Date): DayMatch | null {
   }
   if ((m = text.match(/\b(?:this\s+)?weekend\b/i))) {
     const diff = (6 - now.getDay() + 7) % 7
-    return { date: addDays(now, diff === 0 && now.getHours() >= 9 ? 1 : diff), matched: m[0] }
+    return { date: addDays(now, diff), matched: m[0] }
   }
 
   if ((m = text.match(/\bin\s+(\d+)\s+(minute|min|hour|hr|day|week|month)s?\b/i))) {
@@ -154,13 +152,72 @@ function extractDay(text: string, now: Date): DayMatch | null {
   // Weekday names. Bare "friday" is the coming one; "next friday" is the one
   // in the week after that.
   for (let i = 0; i < WEEKDAYS.length; i++) {
-    m = text.match(new RegExp(`\\b(?:on\\s+)?(next\\s+)?${WEEKDAYS[i]}\\b`, 'i'))
+    // Short names double as words ("sat", "sun", "wed"), so they only count after
+    // a lead-in, before a time, or as the last word.
+    const short = `${WEEKDAYS[i].slice(0, 3)}(?:s|rs|r|nes)?`
+    m =
+      text.match(new RegExp(`\\b(?:(?:on|by|this)\\s+)?(next\\s+)?${WEEKDAYS[i]}\\b`, 'i')) ??
+      text.match(new RegExp(`\\b(?:on|by|this)\\s+(next\\s+)?${short}\\b`, 'i')) ??
+      text.match(new RegExp(`\\b(next\\s+)${short}\\b`, 'i')) ??
+      text.match(new RegExp(`\\s()${short}(?=\\s*$|\\s+(?:at\\s+)?\\d{1,2}(?::\\d{2})?\\s*(?:am|pm)\\b|\\s+at\\s+\\d)`, 'i'))
     if (!m) continue
     const diff = (i - now.getDay() + 7) % 7 || 7
     return { date: addDays(now, m[1] && diff < 7 ? diff + 7 : diff), matched: m[0] }
   }
 
   return null
+}
+
+interface RepeatMatch {
+  rrule: string
+  matched: string
+  days?: number[]
+}
+
+const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
+const DAY_NAME = '(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*'
+const DAY_LIST_RE = new RegExp(`\\bevery\\s+(${DAY_NAME}(?:\\s*(?:,|and|&|\\s)\\s*${DAY_NAME})*)\\b`, 'i')
+const DAY_WORD_RE = /^(sun|mon|tue|wed|thu|fri|sat)(day|s|sday|nesday|rs|rsday|r|urday|days|sdays|nesdays|rsdays|urdays)?$/i
+
+// "every day", "every weekday", "every mon, wed and fri", "every 2 weeks".
+// Needs the word "every", so "daily standup notes" stays a title.
+function extractRepeat(text: string): RepeatMatch | null {
+  let m: RegExpMatchArray | null
+  if ((m = text.match(/\bevery\s*day\b/i))) return { rrule: 'FREQ=DAILY', matched: m[0] }
+  if ((m = text.match(/\bevery\s+week\s*days?\b/i))) {
+    return { rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', matched: m[0], days: [1, 2, 3, 4, 5] }
+  }
+  if ((m = text.match(/\bevery\s+(?:(other)\s+|(\d{1,2})\s+)?(day|week|month)s?\b/i))) {
+    const n = m[1] ? 2 : m[2] ? Math.max(1, parseInt(m[2], 10)) : 1
+    const freq = { day: 'DAILY', week: 'WEEKLY', month: 'MONTHLY' }[m[3].toLowerCase() as 'day' | 'week' | 'month']
+    return { rrule: `FREQ=${freq}${n > 1 ? `;INTERVAL=${n}` : ''}`, matched: m[0] }
+  }
+  if ((m = text.match(DAY_LIST_RE))) {
+    const words = m[1].split(/\s*(?:,|&|\band\b|\s)\s*/i).filter(Boolean)
+    if (!words.every(w => DAY_WORD_RE.test(w))) return null
+    const days = Array.from(
+      new Set(words.map(w => WEEKDAYS.findIndex(d => d.startsWith(w.slice(0, 3).toLowerCase()))))
+    ).sort()
+    return { rrule: `FREQ=WEEKLY;BYDAY=${days.map(d => BYDAY[d]).join(',')}`, matched: m[0], days }
+  }
+  return null
+}
+
+// A repeating task with no date of its own starts today, or on the first of its
+// weekdays from today on.
+function firstDay(repeat: RepeatMatch, now: Date, time: { hours: number; minutes: number } | null): DayMatch {
+  // "every day 7am" typed in the afternoon starts tomorrow, not already late.
+  let offset = time && atTime(now, time.hours, time.minutes) <= now ? 1 : 0
+  while (repeat.days && !repeat.days.includes((now.getDay() + offset) % 7)) offset++
+  return { date: addDays(now, offset), matched: '' }
+}
+
+// Several pasted lines become several tasks, without their bullets.
+export function splitLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map(l => l.replace(/^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)?(?:\[[ xX]?\]\s*)?/, '').trim())
+    .filter(Boolean)
 }
 
 export function parseTodoInput(input: string, realNow: Date = new Date()): ParsedTodo {
@@ -184,8 +241,11 @@ export function parseTodoInput(input: string, realNow: Date = new Date()): Parse
     return ' '
   })
 
-  const day = extractDay(remaining, now)
-  if (day) remaining = remaining.replace(day.matched, ' ')
+  const repeat = extractRepeat(remaining)
+  if (repeat) remaining = remaining.replace(repeat.matched, ' ')
+
+  const day = extractDay(remaining, now) ?? (repeat ? firstDay(repeat, now, extractTime(remaining)) : null)
+  if (day?.matched) remaining = remaining.replace(day.matched, ' ')
 
   const time = extractTime(remaining)
   if (time) remaining = remaining.replace(time.matched, ' ')
@@ -194,8 +254,7 @@ export function parseTodoInput(input: string, realNow: Date = new Date()): Parse
   if (day && time) {
     date = atTime(day.date, time.hours, time.minutes)
   } else if (day) {
-    const fallback = day.fallback ?? DEFAULT_TIME
-    date = day.timed ? day.date : atTime(day.date, fallback.hours, fallback.minutes)
+    date = day.timed ? day.date : atTime(day.date, END_OF_DAY.hours, END_OF_DAY.minutes)
   } else if (time) {
     // A bare time means its next occurrence: "3pm" said at 4pm is tomorrow.
     date = atTime(now, time.hours, time.minutes)
@@ -211,5 +270,6 @@ export function parseTodoInput(input: string, realNow: Date = new Date()): Parse
     project,
     tags,
     hadDateToken: date !== null,
+    rrule: repeat?.rrule ?? null,
   }
 }

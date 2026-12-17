@@ -14,7 +14,7 @@ const tabs = [
 
 export default function StandingTimerNav({ activeTab, onTabChange }: StandingTimerNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-beige border-t border-goldLight z-50">
+    <nav className="fixed bottom-[var(--iven-dock)] left-0 right-0 md:left-[70px] bg-beige border-t border-goldLight z-50">
       <div className="flex relative">
         {tabs.map((tab, index) => (
           <button

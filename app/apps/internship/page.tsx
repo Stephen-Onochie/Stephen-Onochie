@@ -62,7 +62,10 @@ const TABS: { key: Tab; label: string }[] = [
 function InternshipTracker() {
   const searchParams = useSearchParams()
 
-  const [tab, setTab] = useState<Tab>('board')
+  const [tab, setTab] = useState<Tab>(() => {
+    const param = searchParams.get('tab')
+    return TABS.some(t => t.key === param) ? (param as Tab) : 'board'
+  })
   const [loading, setLoading] = useState(true)
 
   const [applications, setApplications] = useState<Application[]>([])
@@ -221,7 +224,6 @@ function InternshipTracker() {
 
   return (
     <IvenModule
-      index={11}
       title="Internship Tracker"
       right={
         <div className="flex items-center gap-3">
@@ -240,12 +242,12 @@ function InternshipTracker() {
       }
     >
       {/* Internal tab bar */}
-      <div className="flex gap-1 mb-5" style={{ borderBottom: '1px solid var(--iven-grid)' }}>
+      <div className="iven-no-scrollbar flex gap-1 overflow-x-auto mb-5" style={{ borderBottom: '1px solid var(--iven-grid)' }}>
         {TABS.map(t => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className="font-mono text-[11px] font-semibold tracking-[1.5px] uppercase px-4 py-2.5 transition-colors"
+            className="font-mono text-[11px] font-semibold tracking-[1.5px] uppercase whitespace-nowrap flex-shrink-0 px-4 py-2.5 transition-colors"
             style={{
               color: tab === t.key ? 'var(--iven-text)' : 'var(--iven-muted)',
               borderBottom: `2px solid ${tab === t.key ? 'var(--iven-accent)' : 'transparent'}`,

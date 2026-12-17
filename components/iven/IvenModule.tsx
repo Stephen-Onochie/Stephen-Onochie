@@ -1,30 +1,40 @@
+'use client'
+
+import { usePathname } from 'next/navigation'
+import { NAV_APPS, navItemFor } from './nav-registry'
+
 interface IvenModuleProps {
-  index: number
   title: string
   right?: React.ReactNode
   children: React.ReactNode
   dark?: boolean
 }
 
-export default function IvenModule({ index, title, right, children, dark }: IvenModuleProps) {
+// The module number is the app's place in the registry (Home is 01), so two
+// apps can never share one.
+export default function IvenModule({ title, right, children, dark }: IvenModuleProps) {
+  const item = navItemFor(usePathname())
+  const number = item ? NAV_APPS.indexOf(item) + 2 : null
   return (
     <div
       data-iven-theme={dark ? 'dark' : undefined}
-      className="flex flex-col min-h-full p-8"
+      className="flex min-h-full flex-col px-4 py-5 sm:p-8"
       style={dark ? { background: 'var(--iven-bg)', color: 'var(--iven-text)', minHeight: '100%' } : { minHeight: '100%' }}
     >
-      <div className="mb-6">
-        <div
-          className="font-mono text-[10px] font-semibold tracking-[3px] uppercase mb-2"
-          style={{ color: 'var(--iven-accent)' }}
-        >
-          MODULE {String(index).padStart(2, '0')}
-        </div>
-        <div className="flex items-center gap-5">
-          <h1 className="font-playfair font-bold text-[32px] m-0" style={{ color: 'var(--iven-text)' }}>
+      <div className="mb-5 sm:mb-6">
+        {number && (
+          <div
+            className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[3px]"
+            style={{ color: 'var(--iven-accent)' }}
+          >
+            MODULE {String(number).padStart(2, '0')}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <h1 className="m-0 font-playfair text-[26px] font-bold sm:text-[32px]" style={{ color: 'var(--iven-text)' }}>
             {title}
           </h1>
-          <div className="flex-1 h-px" style={{ background: 'var(--iven-grid)' }} />
+          <div className="h-px min-w-6 flex-1" style={{ background: 'var(--iven-grid)' }} />
           {right && <div>{right}</div>}
         </div>
       </div>

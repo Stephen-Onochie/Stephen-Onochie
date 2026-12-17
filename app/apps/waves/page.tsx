@@ -266,13 +266,14 @@ export default function WavesPage() {
     }
 
     const hasStrokes = Object.keys(strokeLog).length > 0
-    await supabase.from('waves_sessions').insert({
+    const { error } = await supabase.from('waves_sessions').insert({
       user_id: session.user.id,
       session_type: activeSession,
       brushing_seconds: brushingSeconds,
       session_date: todayStr(),
       stroke_log: hasStrokes ? strokeLog : null,
     })
+    if (error) return
 
     setActiveSession(null)
     await loadData()
@@ -280,7 +281,7 @@ export default function WavesPage() {
 
   if (loading) {
     return (
-      <IvenModule index={5} title="Project Waves">
+      <IvenModule title="Project Waves">
         <div className="max-w-lg mx-auto pt-4 space-y-3">
           {[1, 2, 3].map(i => (
             <div key={i} className="rounded-2xl h-20 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
@@ -320,7 +321,6 @@ export default function WavesPage() {
 
   return (
     <IvenModule
-      index={5}
       title="Project Waves"
       right={
         <Link href="/apps/waves/settings" className="transition-colors" style={{ color: 'var(--iven-muted)' }}>

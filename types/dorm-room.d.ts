@@ -108,7 +108,7 @@ interface DormRoomElement extends HTMLElement {
   _autoRotate?: boolean
 }
 
-declare namespace JSX {
+declare namespace React.JSX {
   interface IntrinsicElements {
     'dorm-room': import('react').DetailedHTMLProps<
       import('react').HTMLAttributes<DormRoomElement>,

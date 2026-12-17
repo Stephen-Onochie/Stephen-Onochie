@@ -16,7 +16,7 @@ function GiftPhoto({ src, dimmed }: { src: string | null; dimmed: boolean }) {
   }, [src])
   if (!src || failed) return null
   return (
-    // eslint-disable-next-line @next/next/no-img-element
+     
     <img
       ref={ref}
       src={src}

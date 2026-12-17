@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
-// Middleware only guards /apps pages, so every compute-node API route checks
+// Middleware only guards /apps pages, so every owner-only API route checks
 // the owner itself.
 export async function requireOwner(): Promise<string | NextResponse> {
   const supabase = await createClient()

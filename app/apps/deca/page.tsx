@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import IvenModule from '@/components/iven/IvenModule'
 import { createClient } from '@/lib/supabase/client'
 import { todayEastern } from '@/lib/dates'
 import {
@@ -19,7 +20,6 @@ import type { DecaAnswer, DecaAttempt, DecaHeadline, DecaMode, DeckCard } from '
 type Tab = 'practice' | 'review' | 'events' | 'news'
 type Phase = 'lobby' | 'question' | 'feedback' | 'done'
 
-const MODULE_INDEX = 18
 const TILES = [
   { bg: '#e21b3c', Icon: Triangle },
   { bg: '#1368ce', Icon: Diamond },
@@ -94,19 +94,7 @@ export default function DecaPage() {
   ]
 
   return (
-    <div className="flex flex-col min-h-full px-4 py-5 sm:p-8">
-      <div className="mb-5 sm:mb-6">
-        <div className="font-mono text-[10px] font-semibold tracking-[3px] uppercase mb-2" style={{ color: 'var(--iven-accent)' }}>
-          MODULE {String(MODULE_INDEX).padStart(2, '0')}
-        </div>
-        <div className="flex items-center gap-4">
-          <h1 className="font-playfair font-bold text-[26px] sm:text-[32px] m-0" style={{ color: 'var(--iven-text)' }}>
-            DECA
-          </h1>
-          <div className="flex-1 h-px" style={{ background: 'var(--iven-grid)' }} />
-          <Countdown />
-        </div>
-      </div>
+    <IvenModule title="DECA" right={<Countdown />}>
 
       <div className="flex gap-1 mb-5 overflow-x-auto -mx-1 px-1" role="tablist">
         {tabs.map(t => (
@@ -148,7 +136,7 @@ export default function DecaPage() {
       {tab === 'review' && <Review attempts={attempts} misses={misses} loading={loading} />}
       {tab === 'events' && <Events />}
       {tab === 'news' && <News />}
-    </div>
+    </IvenModule>
   )
 }
 

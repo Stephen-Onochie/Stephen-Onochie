@@ -22,7 +22,6 @@ export default function StandingTimerPage() {
 
   return (
     <IvenModule
-      index={4}
       title="Standing Timer"
       right={
         <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>

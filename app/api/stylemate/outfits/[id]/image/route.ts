@@ -14,7 +14,8 @@ const COLUMNS: Record<OutfitImageKind, { path: 'image_path' | 'model_image_path'
 }
 
 // Generates one outfit image: the screenshot-ready flat lay, or the look on a faceless model.
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const auth = await requireOwner()
   if (!auth.ok) return auth.response
   const { supabase, user } = auth
@@ -23,7 +24,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
   const kind: OutfitImageKind = body.kind === 'model' ? 'model' : 'flatlay'
   const columns = COLUMNS[kind]
 
-  const { data: outfitRow, error } = await supabase.from('stylemate_outfits').select('*').eq('id', params.id).single()
+  const { data: outfitRow, error } = await supabase.from('stylemate_outfits').select('*').eq('id', id).single()
   if (error || !outfitRow) return NextResponse.json({ error: 'Outfit not found' }, { status: 404 })
   const outfit = outfitRow as Outfit
 

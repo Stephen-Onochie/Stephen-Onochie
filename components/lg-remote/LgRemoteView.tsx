@@ -39,7 +39,6 @@ export default function LgRemoteView() {
 
   return (
     <IvenModule
-      index={8}
       title="LG Remote"
       right={
         <div className="flex items-center gap-2">

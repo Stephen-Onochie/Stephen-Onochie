@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getVaultNote } from '@/lib/compute-node/vault'
-import { NO_STORE, errorJson, requireOwner } from '@/lib/compute-node/owner'
+import { NO_STORE, errorJson, requireOwner } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 

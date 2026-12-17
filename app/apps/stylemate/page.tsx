@@ -144,7 +144,6 @@ export default function StyleMatePage() {
 
   return (
     <IvenModule
-      index={6}
       title="StyleMate"
       right={
         <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>

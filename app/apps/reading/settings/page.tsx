@@ -42,23 +42,26 @@ export default function ReadingSettingsPage() {
     if (!settings) return
     setSaving(true)
     const { data: { session } } = await supabase.auth.getSession()
+    let ok = false
     if (session) {
-      await supabase
+      const { error } = await supabase
         .from('reading_settings')
         .update({
           daily_goal_minutes: settings.daily_goal_minutes,
           updated_at: new Date().toISOString(),
         })
         .eq('user_id', session.user.id)
+      ok = !error
     }
     setSaving(false)
+    if (!ok) return
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
 
   if (!settings) {
     return (
-      <IvenModule index={9} title="Reading Settings" right={BackButton}>
+      <IvenModule title="Reading Settings" right={BackButton}>
         <div className="max-w-lg px-4 pt-8 space-y-3">
           {[1, 2].map(i => (
             <div key={i} className="rounded-2xl h-16 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
@@ -69,7 +72,7 @@ export default function ReadingSettingsPage() {
   }
 
   return (
-    <IvenModule index={9} title="Reading Settings" right={BackButton}>
+    <IvenModule title="Reading Settings" right={BackButton}>
       <div className="max-w-lg px-4 py-6 space-y-6">
         <section>
           <h2 className="font-playfair text-lg font-bold text-textPrimary mb-3">Daily Goal</h2>

@@ -18,7 +18,6 @@ const FOLDER_COLORS: Record<string, string> = {
   root: '#A0634A',
 }
 const EXTRA_COLORS = ['#8A6FA8', '#4F8C88', '#B07A3A', '#7A8450']
-const DAILY = 'Daily Summaries'
 
 export default function VaultView({ onOpenSettings }: { onOpenSettings: () => void }) {
   const colors = useIvenColors()

@@ -57,6 +57,27 @@ export const NAV_APPS: NavItem[] = [
   { id: 'compute-node', label: 'COMPUTE NODE', icon: Cpu, href: '/apps/compute-node' },
 ]
 
+// Longest match wins so /apps/native-clock/settings belongs to Native Clock.
+export function navItemFor(pathname: string): NavItem | undefined {
+  return NAV_APPS.filter(i => pathname === i.href || pathname.startsWith(`${i.href}/`)).sort(
+    (a, b) => b.href.length - a.href.length
+  )[0]
+}
+
+// Labels are stored in capitals for the sidebar; this is the sentence-case name.
+const NAME_OVERRIDES: Record<string, string> = {
+  stylemate: 'StyleMate',
+  fast: 'FastTrack',
+  'lg-remote': 'LG Remote',
+  dorm: 'Dorm OS',
+  ojis: 'Ojis @ 50',
+  deca: 'DECA',
+  todo: 'To-do',
+}
+export function navName(item: NavItem): string {
+  return NAME_OVERRIDES[item.id] ?? item.label.charAt(0) + item.label.slice(1).toLowerCase()
+}
+
 export const DEFAULT_NAV_ORDER = NAV_APPS.map(item => item.id)
 
 // Retired ids whose app was merged into another: a saved order keeps the merged

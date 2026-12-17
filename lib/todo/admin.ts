@@ -53,7 +53,8 @@ export async function adminListTasks(
   if (filter.status === 'done') q = q.eq('completed', true)
   else if (filter.status === 'todo') q = q.eq('completed', false)
 
-  if (filter.bucket === 'inbox') q = q.is('list_id', null)
+  // Same meaning as the site's views (lib/todo/selectors.ts).
+  if (filter.bucket === 'inbox') q = q.is('list_id', null).is('due_at', null)
   if (filter.due_before) q = q.lte('due_at', filter.due_before)
 
   if (filter.project) {
@@ -62,7 +63,9 @@ export async function adminListTasks(
   }
   if (filter.bucket === 'today') {
     const { start, end } = easternDayBounds()
-    q = q.gte('due_at', start.toISOString()).lt('due_at', end.toISOString())
+    q = q.lt('due_at', end.toISOString())
+    // Overdue work is still today's, but only while it is open.
+    q = q.or(`completed.eq.false,due_at.gte.${start.toISOString()}`)
   }
 
   q = q.order('due_at', { ascending: true, nullsFirst: false }).limit(filter.limit ?? 50)

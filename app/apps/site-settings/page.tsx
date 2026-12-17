@@ -28,7 +28,6 @@ function SiteSettings() {
 
   return (
     <IvenModule
-      index={13}
       title="Site Settings"
       right={
         <a
@@ -42,14 +41,14 @@ function SiteSettings() {
         </a>
       }
     >
-      <div className="flex gap-1 mb-6" style={{ borderBottom: '1px solid var(--iven-grid)' }} role="tablist">
+      <div className="iven-no-scrollbar flex gap-1 overflow-x-auto mb-6" style={{ borderBottom: '1px solid var(--iven-grid)' }} role="tablist">
         {TABS.map(t => (
           <button
             key={t.key}
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => router.replace(`/apps/site-settings?tab=${t.key}`, { scroll: false })}
-            className="font-mono text-[11px] font-semibold tracking-[1.5px] uppercase px-4 py-2.5 transition-colors"
+            className="font-mono text-[11px] font-semibold tracking-[1.5px] uppercase whitespace-nowrap flex-shrink-0 px-4 py-2.5 transition-colors"
             style={{
               color: tab === t.key ? 'var(--iven-text)' : 'var(--iven-muted)',
               borderBottom: `2px solid ${tab === t.key ? 'var(--iven-accent)' : 'transparent'}`,

@@ -2,7 +2,7 @@
 
 import { Server } from 'lucide-react'
 import type { NodeStatusRow } from '@/types/compute-node'
-import { formatAgo, formatUptime, isOnline } from '@/lib/compute-node/metrics'
+import { DEFAULT_HOST, formatAgo, formatUptime, isOnline } from '@/lib/compute-node/metrics'
 
 export default function StatusStrip({
   row,
@@ -26,7 +26,7 @@ export default function StatusStrip({
       <div className="flex items-center gap-2">
         <Server size={15} style={{ color: 'var(--iven-accent)' }} />
         <span className="font-mono text-[12px] font-semibold tracking-[1.5px]" style={{ color: 'var(--iven-text)' }}>
-          {row?.host_name ?? 'STEPHENPC'}
+          {row?.host_name ?? DEFAULT_HOST}
         </span>
       </div>
 

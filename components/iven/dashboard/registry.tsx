@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
 import ClockHeroWidget from './ClockHeroWidget'
+import ComputeNodeWidget from './ComputeNodeWidget'
+import FromAppsWidget from './FromAppsWidget'
 import TodoWidget from './TodoWidget'
 import StandingTimerWidget from './StandingTimerWidget'
 import WeatherWidget from './WeatherWidget'
@@ -26,6 +28,8 @@ export interface WidgetDef {
 export const WIDGETS: WidgetDef[] = [
   { id: 'clock', label: 'Clock', component: ClockHeroWidget, defaultLayout: { x: 0, y: 0, w: 1288, h: 220 }, minW: 280, minH: 140 },
   { id: 'todo', label: 'Todo', component: TodoWidget, defaultLayout: { x: 0, y: 236, w: 636, h: 372 }, minW: 240, minH: 200 },
+  { id: 'from-apps', label: 'From your apps', component: FromAppsWidget, defaultLayout: { x: 652, y: 1636, w: 636, h: 320 }, minW: 260, minH: 160 },
+  { id: 'compute-node', label: 'Compute Node', component: ComputeNodeWidget, defaultLayout: { x: 0, y: 1636, w: 636, h: 180 }, minW: 260, minH: 140 },
   { id: 'stocks', label: 'Markets', component: StocksWidget, defaultLayout: { x: 0, y: 624, w: 636, h: 300 }, minW: 240, minH: 200 },
   { id: 'standing-timer', label: 'Standing Timer', component: StandingTimerWidget, defaultLayout: { x: 652, y: 236, w: 636, h: 300 }, minW: 240, minH: 200 },
   { id: 'weather', label: 'Weather', component: WeatherWidget, defaultLayout: { x: 652, y: 552, w: 636, h: 220 }, minW: 240, minH: 140 },
@@ -42,7 +46,7 @@ export const WIDGET_MAP: Record<string, WidgetDef> = Object.fromEntries(
 
 // Default enabled set reproduces the original hardcoded dashboard (no health
 // widgets shown until the user adds them), so nothing visually regresses.
-export const DEFAULT_ENABLED = ['clock', 'todo', 'stocks', 'standing-timer', 'weather', 'waves']
+export const DEFAULT_ENABLED = ['clock', 'todo', 'from-apps', 'stocks', 'standing-timer', 'weather', 'waves']
 
 export function defaultLayoutFor(enabled: string[]): DashboardWidgetLayout[] {
   return enabled

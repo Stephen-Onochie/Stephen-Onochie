@@ -7,7 +7,7 @@ import { Check, ChevronRight, ExternalLink, Loader2, Pencil, Plus, Trash2, X } f
 import { addDaysToDateStr, easternDateStr, todayEastern } from '@/lib/dates'
 import {
   COURSES, COURSE_BY_ID, READINESS_COLOR, READINESS_LABEL, READY_DAYS,
-  daysUntil, readinessOf,
+  daysUntil, examIsOver, readinessOf,
 } from '@/lib/study/courses'
 import type {
   CourseId, StudyCheck, StudyError, StudyObjective, StudyTopic,
@@ -121,7 +121,11 @@ export default function StudyPage() {
   const topicById = useMemo(() => new Map(topics.map(t => [t.id, t])), [topics])
 
   const todayList = useMemo(
-    () => objectives.filter(o => (o.done_at ? o.done_date === today : o.plan_date <= today)),
+    // Work left over from an exam that has happened isn't work any more.
+    () =>
+      objectives.filter(o =>
+        o.done_at ? o.done_date === today : o.plan_date <= today && !examIsOver(o.course)
+      ),
     [objectives, today]
   )
   const shownToday = useMemo(
@@ -273,7 +277,7 @@ export default function StudyPage() {
 
   if (loading) {
     return (
-      <IvenModule index={16} title="Study">
+      <IvenModule title="Study">
         <div className="flex items-center gap-2 font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
           <Loader2 size={16} className="animate-spin" /> Loading your plan…
         </div>
@@ -288,7 +292,7 @@ export default function StudyPage() {
   ]
 
   return (
-    <IvenModule index={16} title="Study">
+    <IvenModule title="Study">
       <div className="mx-auto w-full max-w-3xl">
         {loadError && (
           <div className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: READINESS_COLOR.red }}>

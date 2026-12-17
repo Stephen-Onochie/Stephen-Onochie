@@ -45,9 +45,10 @@ interface BubbleCardProps {
   onDelete: (id: string) => void
   onUnsave?: (id: string) => void
   onRescue?: (id: string) => void
+  onMakeTask: (bubble: Bubble) => void
 }
 
-export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, onRescue }: BubbleCardProps) {
+export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, onRescue, onMakeTask }: BubbleCardProps) {
   const [countdown, setCountdown] = useState(() => formatCountdown(bubble.expires_at))
   const [deleteOpen, setDeleteOpen] = useState(false)
   const config = typeConfig[bubble.type]
@@ -117,6 +118,12 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
             Rescue
           </button>
         )}
+        <button
+          onClick={() => onMakeTask(bubble)}
+          className="min-h-[40px] px-3 py-2 border border-gold text-textPrimary text-sm font-inter font-medium rounded-lg hover:bg-beige transition-colors"
+        >
+          Make it a to-do
+        </button>
         <Dialog.Root open={deleteOpen} onOpenChange={setDeleteOpen}>
           <Dialog.Trigger asChild>
             <button

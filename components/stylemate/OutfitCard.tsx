@@ -136,7 +136,7 @@ export default function OutfitCard({
     <article className="rounded-2xl overflow-hidden flex flex-col" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}>
       <div className="relative" style={{ background: '#F5F0E8' }}>
         {shownUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img src={shownUrl} alt={`${outfit.title} ${shown === 'model' ? 'on a mannequin' : 'flat lay'}`} className="w-full aspect-[4/5] object-cover" />
         ) : (
           <div className={`grid gap-1 p-1 aspect-[4/5] ${pieces.length > 4 ? 'grid-cols-3' : 'grid-cols-2'}`}>

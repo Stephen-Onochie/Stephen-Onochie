@@ -89,7 +89,7 @@ export function ItemImage({
       style={{ background: url ? '#F5F0E8' : 'var(--iven-surface)' }}
     >
       {url ? (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img src={url} alt={item.name} loading="lazy" className="absolute inset-0 w-full h-full object-contain" />
       ) : (
         <Shirt size={22} style={{ color: item.color_hex ?? 'var(--iven-muted)' }} />
@@ -110,7 +110,7 @@ export function Toast({ message }: { message: string | null }) {
   if (!message) return null
   return (
     <div
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl font-inter text-sm shadow-lg max-w-[90vw]"
+      className="fixed bottom-[calc(1.5rem+var(--iven-dock))] left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl font-inter text-sm shadow-lg max-w-[90vw]"
       style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)', animation: 'iven-toast-in 0.2s ease-out' }}
     >
       {message}

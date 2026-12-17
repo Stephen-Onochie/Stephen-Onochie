@@ -15,7 +15,7 @@ export function ProjectMedia({
 }) {
   if (project.coverUrl) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
+       
       <img src={project.coverUrl} alt="" className={`w-full aspect-[16/9] object-cover ${className}`} />
     )
   }

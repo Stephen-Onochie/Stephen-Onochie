@@ -247,7 +247,7 @@ export default function FastPage() {
     const endedAt = new Date()
     const durationHrs = (endedAt.getTime() - new Date(activeFast.started_at).getTime()) / 3600000
 
-    await supabase
+    const { error } = await supabase
       .from('fast_sessions')
       .update({
         ended_at: endedAt.toISOString(),
@@ -257,6 +257,7 @@ export default function FastPage() {
       .eq('id', activeFast.id)
 
     setEnding(false)
+    if (error) return
     setEndDialogOpen(false)
     setNotesDraft('')
     await loadData()
@@ -264,7 +265,7 @@ export default function FastPage() {
 
   if (loading) {
     return (
-      <IvenModule index={8} title="FastTrack">
+      <IvenModule title="FastTrack">
         <div className="max-w-lg mx-auto px-4 pt-8 space-y-3">
           {[1, 2, 3].map(i => (
             <div key={i} className="rounded-2xl h-24 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
@@ -327,7 +328,6 @@ export default function FastPage() {
 
   return (
     <IvenModule
-      index={8}
       title="FastTrack"
       right={
         <Link href="/apps/fast/settings" style={{ color: 'var(--iven-muted)' }} className="hover:opacity-80 transition-opacity">

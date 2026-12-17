@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Playfair_Display, JetBrains_Mono } from 'next/font/google'
+import { Hanken_Grotesk, Inter, Playfair_Display, JetBrains_Mono } from 'next/font/google'
 import SiteAnalytics from '@/components/SiteAnalytics'
 import './globals.css'
 
@@ -19,6 +19,13 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',
+})
+
+const hanken = Hanken_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-ui',
+  display: 'swap',
+  preload: false,
 })
 
 export const metadata: Metadata = {
@@ -42,6 +49,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: 'cover',
   themeColor: '#C9A84C',
 }
 
@@ -51,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable} ${jetbrainsMono.variable} ${hanken.variable}`}>
       <body className="font-inter antialiased">
         {children}
         <SiteAnalytics />

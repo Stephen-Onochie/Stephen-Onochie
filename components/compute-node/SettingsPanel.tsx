@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Check, Copy, ExternalLink, KeyRound, Loader2, Server, Trash2 } from 'lucide-react'
 import type { AgentStatus, VaultTokenStatus } from '@/types/compute-node'
 import { Section, FieldRow } from '@/components/site-settings/ui'
+import { installCommand } from '@/lib/compute-node/install-command'
 import { DEFAULT_HOST } from '@/lib/compute-node/metrics'
 
 interface State {
@@ -19,12 +20,14 @@ export default function SettingsPanel({ onSaved }: { onSaved: () => void }) {
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const r = await fetch('/api/compute-node/settings', { cache: 'no-store' })
-    const body = await r.json()
-    if (!r.ok) setLoadError(body.error ?? `Error ${r.status}`)
-    else {
+    try {
+      const r = await fetch('/api/compute-node/settings', { cache: 'no-store' })
+      const body = await r.json()
+      if (!r.ok) throw new Error(body.error ?? `Error ${r.status}`)
       setState(body)
       setLoadError(null)
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : String(e))
     }
   }, [])
 
@@ -220,8 +223,8 @@ function AgentSection({ agents, onChange }: { agents: AgentStatus[]; onChange: (
     <Section title="PC agent">
       <p className="text-[13px] m-0 leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
         The tower reports through a small PowerShell agent (<span className="font-mono">compute-node-agent/</span> in the site
-        repo). Register the PC to get its key, save the config on the tower, then run the installer. Only a hash of the key is
-        stored here.
+        repo). Register the PC, then paste the one command it gives you into PowerShell on the tower. Only a hash of the key
+        is stored here.
       </p>
 
       {agents.length > 0 && (
@@ -264,20 +267,21 @@ function AgentSection({ agents, onChange }: { agents: AgentStatus[]; onChange: (
       {issued && (
         <div className="flex flex-col gap-2 rounded-lg p-3" style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-accent)' }}>
           <div className="text-[12.5px]" style={{ color: 'var(--iven-text)' }}>
-            Save this as <span className="font-mono">C:\ProgramData\compute-node-agent\config.json</span> on {issued.host}. It
+            On {issued.host}, open PowerShell as Administrator (or SSH in and run <span className="font-mono">powershell</span>) and
+            paste this. It downloads the agent, installs it as a startup task and sends a test report. It holds the PC’s key and
             won’t be shown again.
           </div>
-          <pre className="font-mono text-[11.5px] m-0 p-3 rounded overflow-x-auto" style={{ background: 'var(--iven-surface)', color: 'var(--iven-text)' }}>
-            {issued.config}
+          <pre className="font-mono text-[11.5px] m-0 max-h-64 p-3 rounded overflow-auto" style={{ background: 'var(--iven-surface)', color: 'var(--iven-text)' }}>
+            {installCommand(issued.config)}
           </pre>
           <div className="flex gap-2">
             <SecondaryButton
               onClick={async () => {
-                await navigator.clipboard.writeText(issued.config)
+                await navigator.clipboard.writeText(installCommand(issued.config))
                 setCopied(true)
               }}
             >
-              {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy config'}
+              {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy command'}
             </SecondaryButton>
             <SecondaryButton onClick={() => setIssued(null)}>Done</SecondaryButton>
           </div>

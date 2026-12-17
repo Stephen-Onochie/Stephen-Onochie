@@ -1,122 +1,64 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { resolveQuickAdd } from '@/lib/todo/quick-add'
-import { dayProgress, outstanding as selectOutstanding } from '@/lib/todo/selectors'
-import { useTodos } from '@/lib/todo/store'
-import { Check, Plus } from 'lucide-react'
 import Link from 'next/link'
+import { useMemo } from 'react'
+import { Check } from 'lucide-react'
+import Composer from '@/components/todo/Composer'
+import { formatDue, isOverdue } from '@/lib/todo/dates'
+import { outstanding, viewCounts } from '@/lib/todo/selectors'
+import { useTodos } from '@/lib/todo/store'
+
+const SHOWN = 6
 
 export default function TodoWidget() {
   const { todos, lists, loading, actions } = useTodos()
-  const [draft, setDraft] = useState('')
-
-  const outstanding = useMemo(() => selectOutstanding(todos), [todos])
-  const { remaining, pct } = useMemo(() => dayProgress(todos), [todos])
-  const circumference = 2 * Math.PI * 15
-
-  async function addTask() {
-    const text = draft.trim()
-    if (!text) return
-    setDraft('')
-    const input = await resolveQuickAdd(text, { lists, view: 'inbox' })
-    if (input) await actions.addTask(input)
-  }
+  const open = useMemo(() => outstanding(todos), [todos])
+  const { today } = useMemo(() => viewCounts(todos), [todos])
 
   return (
     <div
-      className="flex flex-col rounded-[18px] p-6"
-      style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', flex: 1 }}
+      className="flex h-full flex-col overflow-y-auto rounded-[18px] p-6 font-ui"
+      style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
     >
-      <div className="flex justify-between items-center mb-4">
-        <div>
-          <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase mb-1" style={{ color: 'var(--iven-accent)' }}>TODO</div>
-          <div className="font-playfair font-bold text-xl" style={{ color: 'var(--iven-text)' }}>Outstanding</div>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>{remaining} LEFT</span>
-          <svg width={38} height={38} viewBox="0 0 38 38">
-            <circle cx={19} cy={19} r={15} fill="none" stroke="var(--iven-grid)" strokeWidth={4} />
-            <circle
-              cx={19} cy={19} r={15} fill="none"
-              stroke="var(--iven-accent)" strokeWidth={4}
-              strokeDasharray={circumference}
-              strokeDashoffset={circumference * (1 - pct / 100)}
-              strokeLinecap="round"
-              style={{ transform: 'rotate(-90deg)', transformOrigin: '50% 50%', transition: 'stroke-dashoffset .5s ease' }}
-            />
-          </svg>
-        </div>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="text-[17px] font-semibold">To-do</h2>
+        <Link href="/apps/todo" className="text-[14px] underline underline-offset-4" style={{ color: 'var(--iven-soft)' }}>
+          {today ? `${today} for today` : 'Open'}
+        </Link>
       </div>
-
-      <div className="flex flex-col flex-1">
-        {loading ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-11 rounded-lg mb-1 animate-pulse" style={{ background: 'var(--iven-grid)', opacity: 0.3 }} />
-          ))
-        ) : outstanding.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
-            ALL CAUGHT UP
-          </div>
-        ) : (
-          outstanding.slice(0, 5).map(task => (
+      <Composer lists={lists} view="today" onAdd={actions.addTask} />
+      {!loading && open.length === 0 && (
+        <p className="pt-4 text-[15px]" style={{ color: 'var(--iven-soft)' }}>All caught up.</p>
+      )}
+      <ul className="m-0 mt-2 list-none p-0">
+        {open.slice(0, SHOWN).map(t => (
+          <li key={t.id} className="flex items-start" style={{ borderBottom: '1px solid var(--iven-hair)' }}>
             <button
-              key={task.id}
-              onClick={() => void actions.toggle(task.id)}
-              aria-label={`Complete ${task.title}`}
-              className="flex items-center gap-3 px-[6px] py-[13px] text-left transition-colors"
-              style={{ borderBottom: '1px solid var(--iven-grid)' }}
+              onClick={() => void actions.toggle(t.id)}
+              aria-label={`Complete ${t.title}`}
+              className="td-focus group flex h-11 w-9 flex-shrink-0 items-center rounded-lg"
             >
-              <div
-                className="flex items-center justify-center rounded-[6px] flex-shrink-0 transition-colors"
-                style={{
-                  width: 20, height: 20,
-                  border: task.completed ? '1px solid var(--iven-accent)' : '1px solid var(--iven-grid)',
-                  background: task.completed ? 'var(--iven-accent)' : 'transparent',
-                }}
-              >
-                {task.completed && <Check size={12} strokeWidth={3.2} style={{ color: 'var(--iven-text)' }} />}
-              </div>
               <span
-                className="text-sm flex-1"
-                style={{
-                  color: task.completed ? 'var(--iven-muted)' : 'var(--iven-text)',
-                  textDecoration: task.completed ? 'line-through' : 'none',
-                }}
+                className="flex h-5 w-5 items-center justify-center rounded-full"
+                style={{ border: '1.5px solid color-mix(in srgb, var(--iven-soft) 70%, transparent)' }}
               >
-                {task.title}
+                <Check size={12} strokeWidth={3} className="opacity-0 group-hover:opacity-60" />
               </span>
             </button>
-          ))
-        )}
-      </div>
-
-      <div className="flex items-center gap-3 pt-3 mt-1">
-        <Plus size={16} style={{ color: 'var(--iven-muted)', flexShrink: 0 }} />
-        <input
-          value={draft}
-          onChange={e => setDraft(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && addTask()}
-          placeholder="Add a task…"
-          className="flex-1 min-w-0 bg-transparent outline-none text-sm font-inter"
-          style={{ border: 'none', color: 'var(--iven-text)' }}
-        />
-        <button
-          onClick={addTask}
-          className="font-mono text-[10px] tracking-[1.5px] font-semibold rounded-lg px-3 py-2 transition-colors"
-          style={{ background: 'var(--iven-accent)', color: 'var(--iven-on-accent)', border: 'none', cursor: 'pointer' }}
-        >
-          ADD
-        </button>
-      </div>
-
-      <Link
-        href="/apps/todo"
-        className="font-mono text-[9px] tracking-[1.5px] uppercase mt-3 self-end transition-colors"
-        style={{ color: 'var(--iven-muted)' }}
-      >
-        VIEW ALL →
-      </Link>
+            <Link href={`/apps/todo?task=${t.id}`} className="td-focus flex min-w-0 flex-1 items-baseline gap-3 rounded-lg py-2.5">
+              <span className="min-w-0 flex-1 text-[15px] leading-6 [overflow-wrap:anywhere]">{t.title}</span>
+              {t.due_at && (
+                <span
+                  className="flex-shrink-0 text-[13px]"
+                  style={isOverdue(t.due_at) ? { color: 'var(--iven-late)', fontWeight: 600 } : { color: 'var(--iven-soft)' }}
+                >
+                  {formatDue(t.due_at)}
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

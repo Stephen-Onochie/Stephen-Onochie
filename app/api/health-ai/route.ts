@@ -36,6 +36,9 @@ const TOOLS = [
   },
 ]
 
+// Assistant turns come back from the provider and are echoed to it unread.
+type ChatMessage = { role: string; content?: string | null } & Record<string, unknown>
+
 export async function POST(request: Request) {
   const supabase = await createClient()
   const {
@@ -68,7 +71,7 @@ export async function POST(request: Request) {
   const menu = availableTypes.map((t: string) => `${t} (${getMetricDef(t).label}, ${getMetricDef(t).unit})`).join(', ')
 
   const preferred = [process.env.OPENROUTER_MODEL]
-  const messages: any[] = [
+  const messages: ChatMessage[] = [
     {
       role: 'system',
       content:
@@ -81,7 +84,7 @@ export async function POST(request: Request) {
     { role: 'user', content: question },
   ]
 
-  async function callModel(msgs: any[]) {
+  async function callModel(msgs: ChatMessage[]) {
     const res = await openRouterChat(apiKey!, { messages: msgs, tools: TOOLS, temperature: 0.4 }, preferred)
     if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`)
     return res.json()

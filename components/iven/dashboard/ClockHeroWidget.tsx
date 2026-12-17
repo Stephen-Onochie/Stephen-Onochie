@@ -49,7 +49,7 @@ export default function ClockHeroWidget() {
 
   return (
     <div
-      className="rounded-[18px] p-8 flex justify-between items-end gap-9"
+      className="rounded-[18px] p-6 sm:p-8 flex justify-between items-end gap-9"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
       <div>
@@ -75,7 +75,7 @@ export default function ClockHeroWidget() {
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-3">
+      <div className="hidden flex-col items-end gap-3 sm:flex">
         <div
           className="flex items-center gap-2 px-3 py-[6px] rounded-full"
           style={{ border: '1px solid var(--iven-border)', background: 'var(--iven-bg)' }}

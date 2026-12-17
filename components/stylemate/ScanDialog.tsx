@@ -136,7 +136,7 @@ export default function ScanDialog({
               <ul className="flex flex-col gap-2">
                 {jobs.map(job => (
                   <li key={job.id} className="flex items-center gap-3 rounded-xl p-2" style={{ background: 'var(--iven-surface)' }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    { }
                     <img src={job.preview} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="font-inter text-sm truncate">

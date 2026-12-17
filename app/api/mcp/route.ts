@@ -1,6 +1,7 @@
 import { createMcpHandler } from 'mcp-handler'
 import { z } from 'zod'
 import * as hevy from '@/lib/hevy/client'
+import { loadAgenda } from '@/lib/agenda/load'
 import { createAdminClient } from '@/lib/supabase/admin'
 import {
   adminAddTask,
@@ -9,6 +10,7 @@ import {
   adminUpdateTask,
   adminSearchTasks,
   adminListProjects,
+  todoUserId,
 } from '@/lib/todo/admin'
 import { adminListOutfits, adminListWardrobe } from '@/lib/stylemate/admin'
 import { CATEGORY_VALUES } from '@/lib/stylemate/constants'
@@ -285,7 +287,7 @@ const handler = createMcpHandler(
       {
         title: 'List Tasks',
         description:
-          "List tasks with optional filters: bucket (today|inbox), project (name or id), status (todo|done), and due_before (ISO 8601).",
+          "List tasks with optional filters: bucket (today = due today or overdue, inbox = no project and no date), project (name or id), status (todo|done), and due_before (ISO 8601).",
         inputSchema: {
           bucket: z.enum(['today', 'inbox']).optional(),
           project: z.string().optional(),
@@ -354,6 +356,23 @@ const handler = createMcpHandler(
       async () => {
         try {
           return json(await adminListProjects(createAdminClient()))
+        } catch (e) {
+          return jsonError(e)
+        }
+      }
+    )
+
+    server.registerTool(
+      'agenda_today',
+      {
+        title: "Get Today's Agenda",
+        description:
+          "What Stephen's other mini apps need from him today: upcoming exams and unfinished study objectives, internship follow-ups, interviews and closing applications, DECA dates, live routines, expiring bubbles, and the compute node if it is offline. Complements task_list (bucket: today), which holds his own tasks. `urgent` items are for today.",
+        inputSchema: {},
+      },
+      async () => {
+        try {
+          return json(await loadAgenda(createAdminClient(), todoUserId()))
         } catch (e) {
           return jsonError(e)
         }

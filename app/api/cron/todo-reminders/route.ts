@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { sendNotification, setVapidDetails } from 'web-push'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { todoUserId } from '@/lib/todo/admin'
+import { pushConfig } from '@/lib/todo/push-config'
 import { formatDue, isEndOfDay } from '@/lib/todo/dates'
 import type { Todo } from '@/types/todo'
 
@@ -14,22 +15,19 @@ const LOOKBACK_MS = 6 * 3600_000
 const BATCH = 25
 
 // Sends a Web Push for each open task that has come due and has not been
-// reminded for its current due time. Meant to be called every few minutes by a
-// scheduler with Authorization: Bearer <CRON_SECRET>; see
-// scripts/todo-reminders-setup.md. Safe to call as often as you like.
+// reminded for its current due time. pg_cron calls it with the secret that
+// todo_push_setup stored; CRON_SECRET also works. Safe to call at any time.
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET
-  if (!cronSecret || request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
+  const db = createAdminClient()
+  const config = await pushConfig(db)
+  const auth = request.headers.get('authorization')
+  const secrets = [process.env.CRON_SECRET, config?.cronSecret].filter(Boolean)
+  if (!secrets.some(s => auth === `Bearer ${s}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
-  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-  const privateKey = process.env.VAPID_PRIVATE_KEY
-  if (!publicKey || !privateKey) {
-    return NextResponse.json({ error: 'VAPID keys not configured' }, { status: 500 })
-  }
-  setVapidDetails(process.env.VAPID_SUBJECT || 'https://www.stephenonochie.com', publicKey, privateKey)
+  if (!config) return NextResponse.json({ sent: 0, reason: 'reminders not turned on' })
+  setVapidDetails('https://www.stephenonochie.com', config.publicKey, config.privateKey)
 
-  const db = createAdminClient()
   const userId = todoUserId()
   const now = new Date()
 

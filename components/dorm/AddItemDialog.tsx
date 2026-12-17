@@ -157,7 +157,7 @@ export default function AddItemDialog({ open, night, initial, onClose, onGenerat
             <span className={labelCls}>Photo</span>
             <div className="mt-1 flex items-center gap-3">
               {image ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img src={image} alt="Item preview" className="h-16 w-16 rounded-lg border border-grid object-cover" />
               ) : (
                 <div className={cn('flex h-16 w-16 items-center justify-center rounded-lg border border-dashed', night ? 'border-[#4A3D2A]' : 'border-grid')}>

@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react'
 import type { Metadata, Viewport } from 'next'
 import Image from 'next/image'
-import { Big_Shoulders_Display, Hanken_Grotesk } from 'next/font/google'
+import { Big_Shoulders, Hanken_Grotesk } from 'next/font/google'
 import { ArrowDown, ArrowUpRight, Car, Gift, Plane, TriangleAlert } from 'lucide-react'
 import TripEffects from '@/components/trip/TripEffects'
 import { DESTINATIONS, TRIP, groupTotal, totals, usd, type Destination } from '@/lib/trip/data'
 import './trip.css'
 
-const display = Big_Shoulders_Display({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-trip-display', display: 'swap' })
+const display = Big_Shoulders({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-trip-display', display: 'swap' })
 const body = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-trip-body', display: 'swap' })
 
 const TITLE = 'Christmas 2026: pick the trip'

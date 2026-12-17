@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 
 const links = [
   { href: '/apps/native-clock', label: 'Clock', icon: '🕐', exact: true },
-  { href: '/apps/native-clock/tasks', label: 'Tasks', icon: '✅', exact: false },
+  { href: '/apps/todo', label: 'To-do', icon: '✅', exact: false },
   { href: '/apps/native-clock/settings', label: 'Settings', icon: '⚙️', exact: false },
 ]
 
@@ -40,7 +40,7 @@ export default function NativeClockNav({ compact }: NativeClockNavProps) {
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 border-t"
+      className="fixed bottom-[var(--iven-dock)] left-0 right-0 md:left-[70px] z-50 border-t"
       style={{
         backgroundColor: 'var(--nc-bg)',
         borderColor: 'var(--nc-border)',

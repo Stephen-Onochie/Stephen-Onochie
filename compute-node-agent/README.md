@@ -9,24 +9,19 @@ agent key) lives on the PC, never in this repo.
 |---|---|
 | `agent.ps1` | The loop. CPU load, RAM, disks and uptime always work (built-in Windows counters). Temperatures, GPU and fans come from LibreHardwareMonitor. `-Once` reads, prints and pushes one snapshot. |
 | `discover.ps1` | Lists every sensor LibreHardwareMonitor sees, into `sensors.json`. |
+| `setup.ps1` | What the copied command runs: downloads the rest, then calls `install.ps1`. |
 | `install.ps1` | Copies everything to `C:\ProgramData\compute-node-agent`, locks the folder to SYSTEM and Administrators, does a test push, then registers the `ComputeNodeAgent` startup task (SYSTEM, restarts on failure). `-Uninstall` removes the task. |
 
-## Setup (Administrator PowerShell on the PC)
+## Setup
 
-1. **Register the PC.** On the site: Compute Node → Settings → PC agent → Register PC.
-   Copy the config it shows (it's only shown once) and save it as
-   `C:\ProgramData\compute-node-agent\config.json` (or as `config.json` next to `install.ps1`;
-   the installer moves it).
-2. **LibreHardwareMonitor + PawnIO** (for temperatures):
-   - Download the latest release from https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases.
-     Take the .NET Framework (net472) build if more than one zip is offered, and unzip it somewhere like `C:\Tools\LibreHardwareMonitor`.
-   - Install the PawnIO driver from https://pawnio.eu and reboot. Current LibreHardwareMonitor uses it in
-     place of the old WinRing0 driver; without it there are no CPU temperatures.
-3. **Check sensors:** `powershell -ExecutionPolicy Bypass -File discover.ps1 -LhmPath C:\Tools\LibreHardwareMonitor`
-4. **Install:** `powershell -ExecutionPolicy Bypass -File install.ps1 -LhmPath C:\Tools\LibreHardwareMonitor`
-5. Within a minute the page shows **Online**. Reboot once to confirm it comes back with nobody logged in.
+1. On the site: Compute Node → Settings → PC agent → **Register PC**, then **Copy command**.
+2. Paste it into an Administrator PowerShell on the PC. Over SSH from the Mac works too: run
+   `powershell` first, as an admin account. It downloads these scripts and LibreHardwareMonitor
+   (pinned version, checksum verified), installs the startup task and sends a test report.
+3. Within a minute the page shows **Online**. Reboot once to confirm it comes back with nobody logged in.
+4. For CPU temperature: `winget install namazso.PawnIO`, then reboot. LibreHardwareMonitor needs that driver.
 
-From the Mac over SSH, run the same commands in `powershell` on the tower (the SSH session must be an admin account).
+`discover.ps1 -LhmPath C:\ProgramData\compute-node-agent\lhm` lists every sensor the PC exposes.
 
 ## If the library won't load
 
@@ -44,5 +39,5 @@ set `"lhm_http_url": "http://localhost:8085/data.json"` in the config.
 ## Troubleshooting
 
 - `agent.log` in `C:\ProgramData\compute-node-agent` (rotates at 1 MB).
-- `unauthorized` in the log: the key doesn't match. Issue a new key in Settings and replace `config.json`, then `Restart-ScheduledTask ComputeNodeAgent`.
+- `unauthorized` in the log: the key doesn't match. Press **New key** in Settings and run the new command.
 - Run one cycle by hand: `powershell -ExecutionPolicy Bypass -File C:\ProgramData\compute-node-agent\agent.ps1 -Once`

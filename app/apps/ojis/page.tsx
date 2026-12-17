@@ -115,7 +115,6 @@ export default function OjisAdminPage() {
 
   return (
     <IvenModule
-      index={15}
       title={status?.event_name ?? 'Ojis @ 50'}
       right={
         <button

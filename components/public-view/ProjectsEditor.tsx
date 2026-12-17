@@ -157,7 +157,7 @@ export default function ProjectsEditor({ supabase }: { supabase: SupabaseClient 
                 </IconButton>
               </div>
               {row.cover_path ? (
-                // eslint-disable-next-line @next/next/no-img-element
+                 
                 <img
                   src={portfolioMediaUrl(row.cover_path)}
                   alt=""
@@ -400,7 +400,7 @@ function ProjectForm({
           <div className="flex items-center gap-3">
             {draft.cover_path && (
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={portfolioMediaUrl(draft.cover_path)} alt="" className="h-20 w-36 rounded object-cover" />
                 <button
                   type="button"
@@ -479,7 +479,7 @@ function ProjectForm({
           {draft.gallery.map((img, i) => (
             <div key={img.path} className="flex flex-col gap-2">
               <div className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                { }
                 <img src={portfolioMediaUrl(img.path)} alt="" className="w-full aspect-[4/3] rounded object-cover" />
                 <button
                   type="button"

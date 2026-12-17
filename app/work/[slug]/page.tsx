@@ -19,8 +19,10 @@ export async function generateStaticParams() {
   return projects.map(p => ({ slug: p.slug }))
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const project = await getPublishedProject(params.slug)
+type Params = { params: Promise<{ slug: string }> }
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const project = await getPublishedProject((await params).slug)
   if (!project) return { title: 'Project not found · Stephen Onochie' }
   const title = `${project.title} · Stephen Onochie`
   return {
@@ -37,9 +39,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default async function ProjectPage({ params }: { params: { slug: string } }) {
+export default async function ProjectPage({ params }: Params) {
+  const { slug } = await params
   const projects = await getPublishedProjects()
-  const index = projects.findIndex(p => p.slug === params.slug)
+  const index = projects.findIndex(p => p.slug === slug)
   if (index === -1) notFound()
   const project = projects[index]
   const next = projects.length > 1 ? projects[(index + 1) % projects.length] : null
@@ -98,7 +101,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
                 <div className="mt-12 grid gap-5 sm:grid-cols-2">
                   {project.gallery.map(img => (
                     <figure key={img.url}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      { }
                       <img
                         src={img.url}
                         alt={img.caption}

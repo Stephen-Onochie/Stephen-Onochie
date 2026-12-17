@@ -43,9 +43,9 @@ const config: Config = {
         },
       },
       fontFamily: {
+        ui: ['var(--font-ui)', 'system-ui', 'sans-serif'],
         inter: ['var(--font-inter)', 'sans-serif'],
         playfair: ['var(--font-playfair)', 'serif'],
-        display: ['var(--font-display)', 'sans-serif'],
         mono: ['var(--font-mono)', 'monospace'],
       },
     },

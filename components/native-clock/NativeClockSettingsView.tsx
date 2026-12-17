@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import NativeClockNav from '@/components/native-clock/NativeClockNav'
 import NativeClockShell from '@/components/native-clock/NativeClockShell'
 import {

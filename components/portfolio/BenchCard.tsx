@@ -17,7 +17,7 @@ export function BenchCard({
     <article className="min-w-0 rounded-xl border border-pf-line bg-pf-card p-5 flex gap-5">
       <div className="w-20 shrink-0 aspect-[2/3] rounded-md overflow-hidden border border-pf-line pf-blueprint">
         {imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img src={imageUrl} alt="" className="w-full h-full object-cover" />
         )}
       </div>

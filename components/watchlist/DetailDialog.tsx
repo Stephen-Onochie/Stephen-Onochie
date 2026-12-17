@@ -85,7 +85,7 @@ export default function DetailDialog({
           {/* Backdrop header */}
           <div className="relative h-[200px] sm:h-[260px] overflow-hidden rounded-t-2xl" style={{ background: 'var(--iven-surface)' }}>
             {item.backdrop_url && (
-              // eslint-disable-next-line @next/next/no-img-element
+               
               <img src={item.backdrop_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
             )}
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.05) 30%, var(--iven-bg) 100%)' }} />
@@ -217,7 +217,7 @@ export default function DetailDialog({
                         className="relative w-full rounded-xl overflow-hidden group"
                         style={{ aspectRatio: '16 / 9', background: '#000' }}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        { }
                         <img
                           src={`https://i.ytimg.com/vi/${d.trailerKey}/hqdefault.jpg`}
                           alt=""
@@ -245,7 +245,7 @@ export default function DetailDialog({
                             style={{ background: 'var(--iven-surface)' }}
                           >
                             {c.profileUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element
+                               
                               <img src={c.profileUrl} alt={c.name} loading="lazy" className="w-full h-full object-cover" />
                             ) : (
                               <span className="font-playfair text-[22px] font-bold" style={{ color: 'var(--iven-muted)' }}>
@@ -545,7 +545,7 @@ function Providers({ providers }: { providers: NonNullable<NonNullable<WatchItem
                   style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}
                 >
                   {p.logoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                     
                     <img src={p.logoUrl} alt={p.name} className="w-full h-full object-cover" />
                   ) : (
                     <span className="font-mono text-[9px]">{p.name.slice(0, 3)}</span>

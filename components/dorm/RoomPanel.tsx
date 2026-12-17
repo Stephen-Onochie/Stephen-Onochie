@@ -1,15 +1,7 @@
 'use client'
 
+import SmartHome from './SmartHome'
 import { cn } from '@/lib/utils'
-
-const SOON_ROWS = [
-  'Sleep Mode',
-  'Study Mode',
-  'Wake Mode',
-  'Smart Fan',
-  'Smart Blinds',
-  'Scent Diffusers',
-] as const
 
 const LIVE_TOGGLES = [
   { key: 'lightsOn', label: 'String Lights' },
@@ -176,7 +168,7 @@ export default function RoomPanel({
         isMobile
           ? cn(
               // left-[70px] clears the IVEN sidebar, which paints above z-30
-              'fixed bottom-0 left-[70px] right-0 z-30 max-h-[62vh] overflow-y-auto rounded-t-[20px] border-t px-4 pb-6 shadow-[0_-10px_34px_rgba(44,31,14,0.18)]',
+              'fixed bottom-[var(--iven-dock)] left-0 md:left-[70px] right-0 z-30 max-h-[62vh] overflow-y-auto rounded-t-[20px] border-t px-4 pb-6 shadow-[0_-10px_34px_rgba(44,31,14,0.18)]',
               'transition-[transform,visibility] duration-[250ms] motion-reduce:transition-none',
               night ? 'border-[#4A3D2A] bg-[#14100C]' : 'border-grid bg-beige',
               panelOpen
@@ -276,44 +268,7 @@ export default function RoomPanel({
         )}
       </section>
 
-      <section
-        aria-disabled="true"
-        className={cn(
-          'mt-3.5 rounded-2xl border p-5 opacity-[0.62] transition-colors duration-300',
-          night ? 'border-[#4A3D2A] bg-[#221A12]' : 'border-grid bg-surface'
-        )}
-      >
-        <div className="mb-1.5 flex items-center gap-2.5">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-textMuted">
-            Smart Home Control
-          </span>
-          <span className="rounded-full bg-gold px-2 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-[0.2em] text-white">
-            Soon
-          </span>
-        </div>
-        {SOON_ROWS.map((row) => (
-          <div
-            key={row}
-            className={cn(
-              'flex cursor-not-allowed items-center justify-between border-b py-2.5',
-              night ? 'border-[#4A3D2A]' : 'border-grid'
-            )}
-          >
-            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-textMuted">
-              {row}
-            </span>
-            <span
-              className={cn(
-                'block h-[22px] w-10 rounded-full border',
-                night ? 'border-[#4A3D2A] bg-[#2B2118]' : 'border-grid bg-[#E3DCCB]'
-              )}
-            />
-          </div>
-        ))}
-        <p className="mt-3 font-inter text-xs leading-relaxed text-textMuted">
-          Olfactory-conditioned modes, fan, and blinds. Wiring the real room next.
-        </p>
-      </section>
+      <SmartHome night={night} />
     </aside>
   )
 }

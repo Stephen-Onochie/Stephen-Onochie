@@ -261,7 +261,6 @@ export default function WatchlistPage() {
 
   return (
     <IvenModule
-      index={16}
       title="Watchlist"
       right={
         <button
@@ -381,7 +380,7 @@ export default function WatchlistPage() {
 
       {toast && (
         <div
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] font-inter text-[13px] px-4 py-2.5 rounded-xl shadow-xl"
+          className="fixed bottom-[calc(1.5rem+var(--iven-dock))] left-1/2 -translate-x-1/2 z-[80] font-inter text-[13px] px-4 py-2.5 rounded-xl shadow-xl"
           style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
           role="status"
         >

@@ -200,7 +200,7 @@ export default function TitleSearch({
                   style={{ background: 'var(--iven-surface)' }}
                 >
                   {r.posterUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                     
                     <img src={r.posterUrl} alt="" className="w-full h-full object-cover" />
                   ) : (
                     <Film size={14} style={{ color: 'var(--iven-muted)' }} />

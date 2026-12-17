@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { NO_STORE, errorJson, requireOwner } from '@/lib/compute-node/owner'
+import { NO_STORE, errorJson, requireOwner } from '@/lib/auth/owner'
 import { resolveVaultToken } from '@/lib/compute-node/token'
 import { testVaultToken } from '@/lib/compute-node/vault'
 

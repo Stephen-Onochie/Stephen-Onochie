@@ -1,13 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-// Browser side of Web Push reminders. Inert unless NEXT_PUBLIC_VAPID_PUBLIC_KEY
-// is set; the page then falls back to in-tab timers (lib/todo/notifications.ts).
+// Browser side of Web Push reminders. The keys and the schedule are created by
+// app/api/todo/push the first time a browser turns reminders on.
 
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-
-export function pushConfigured(): boolean {
+export function pushSupported(): boolean {
   return (
-    !!VAPID_PUBLIC_KEY &&
     typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&
     'PushManager' in window &&
@@ -21,7 +18,7 @@ function keyBytes(base64url: string): Uint8Array {
 }
 
 export async function pushSubscribed(): Promise<boolean> {
-  if (!pushConfigured()) return false
+  if (!pushSupported()) return false
   const registration = await navigator.serviceWorker.getRegistration('/sw.js')
   return !!(await registration?.pushManager.getSubscription())
 }
@@ -29,8 +26,12 @@ export async function pushSubscribed(): Promise<boolean> {
 // Asks for permission, subscribes this browser and stores the subscription.
 // Returns false when permission is refused.
 export async function subscribePush(supabase: SupabaseClient): Promise<boolean> {
-  if (!pushConfigured()) return false
+  if (!pushSupported()) return false
   if ((await Notification.requestPermission()) !== 'granted') return false
+
+  const res = await fetch('/api/todo/push', { method: 'POST' })
+  const body = await res.json()
+  if (!res.ok) throw new Error(body.error ?? `Error ${res.status}`)
 
   const registration = await navigator.serviceWorker.register('/sw.js')
   await navigator.serviceWorker.ready
@@ -38,7 +39,7 @@ export async function subscribePush(supabase: SupabaseClient): Promise<boolean> 
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: keyBytes(VAPID_PUBLIC_KEY!) as BufferSource,
+      applicationServerKey: keyBytes(body.publicKey) as BufferSource,
     }))
 
   const json = subscription.toJSON()

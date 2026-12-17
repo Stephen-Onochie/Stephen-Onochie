@@ -23,7 +23,6 @@ import {
   type WeeklyHistory,
 } from '@/lib/internship/reminders'
 import { formatShortDate, formatDateTime } from '@/lib/internship/dates'
-import { Pill } from './ui'
 
 export default function Dashboard({
   applications,

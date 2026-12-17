@@ -47,7 +47,7 @@ export default function WavesStreakWidget() {
         if (data) setSessions(data as WavesSession[])
         setLoading(false)
       })
-  }, [])
+  }, [supabase])
 
   const streak = computeStreak(sessions)
   const bars = last14Bars(sessions)

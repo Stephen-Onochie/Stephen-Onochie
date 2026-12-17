@@ -24,7 +24,14 @@ function fmtDate(d: string): string {
   return `${months[Number(m)]} ${Number(day)}`
 }
 
-function TooltipBox({ active, payload, label, unit }: any) {
+interface TooltipBoxProps {
+  active?: boolean
+  payload?: { value?: number | string; dataKey?: string | number; color?: string; name?: string }[]
+  label?: string
+  unit?: string
+}
+
+function TooltipBox({ active, payload, label, unit }: TooltipBoxProps) {
   const colors = useIvenColors()
   if (!active || !payload?.length) return null
   return (
@@ -32,7 +39,7 @@ function TooltipBox({ active, payload, label, unit }: any) {
       className="font-mono text-[11px] px-2.5 py-1.5 rounded-lg"
       style={{ background: colors.surface, border: `1px solid ${colors.border}`, color: colors.text }}
     >
-      <div style={{ color: colors.muted }}>{fmtDate(label)}</div>
+      <div style={{ color: colors.muted }}>{label && fmtDate(label)}</div>
       <div className="font-semibold">
         {payload[0].value}
         {unit ? ` ${unit}` : ''}

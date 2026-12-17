@@ -67,16 +67,8 @@ export interface AddTaskInput {
   source?: TodoSource
   parent_task_id?: string | null
   tagNames?: string[]
-}
-
-export interface TaskDetailInput {
-  title: string
-  notes: string | null
-  list_id: string | null
-  due_at: string | null
-  priority: number
-  tagIds: string[]
-  recurrence: { rrule: string | null; regenerateOnComplete: boolean }
+  rrule?: string | null
+  link?: string | null
 }
 
 const INITIAL: TodoState = {
@@ -93,10 +85,6 @@ const INITIAL: TodoState = {
 
 function windowStart(): Date {
   return new Date(Date.now() - COMPLETED_WINDOW_DAYS * 86_400_000)
-}
-
-function sameSet(a: string[], b: string[]): boolean {
-  return a.length === b.length && a.every(x => b.includes(x))
 }
 
 export class TodoStore {
@@ -316,11 +304,14 @@ export class TodoStore {
       recurrence_id: null,
       source: input.source ?? 'manual',
       triage_suggestion: null,
+      link: input.link ?? null,
       created_at: now,
     }
     this.set({ todos: [optimistic, ...this.state.todos] })
 
     const ok = await this.attempt(async () => {
+      const recurrence = input.rrule ? await createRecurrence(this.supabase, { rrule: input.rrule }) : null
+      if (recurrence) this.set({ recurrences: [...this.state.recurrences, recurrence] })
       const saved = await createTodo(this.supabase, {
         id,
         title,
@@ -329,6 +320,8 @@ export class TodoStore {
         priority: input.priority,
         parent_task_id: input.parent_task_id,
         source: input.source,
+        recurrence_id: recurrence?.id,
+        link: input.link,
         position,
       })
       this.upsertTodos([saved])
@@ -385,6 +378,62 @@ export class TodoStore {
     await this.attempt(() => updateTodo(this.supabase, id, patch), 'Could not save that change.')
   }
 
+  // Completing from a list takes the row away, so offer the way back.
+  completeWithUndo = async (id: string): Promise<void> => {
+    const task = this.find(id)
+    if (!task || task.completed) return
+    const done = this.toggle(id)
+    this.notify({
+      kind: 'info',
+      message: `Done: ${task.title}`,
+      actionLabel: 'Undo',
+      onAction: () => {
+        this.dismissNotice()
+        void done.then(() => this.toggle(id))
+      },
+    })
+    await done
+  }
+
+  // Moves tasks to a day in one step, with one undo for all of them.
+  reschedule = async (moves: { id: string; due_at: string | null }[], label: string): Promise<void> => {
+    const before = moves.flatMap(m => {
+      const t = this.find(m.id)
+      return t ? [{ id: t.id, due_at: t.due_at }] : []
+    })
+    if (!before.length) return
+    this.notify({
+      kind: 'info',
+      message: before.length === 1 ? `Moved to ${label}` : `Moved ${before.length} tasks to ${label}`,
+      actionLabel: 'Undo',
+      onAction: () => {
+        this.dismissNotice()
+        before.forEach(b => void this.updateTask(b.id, { due_at: b.due_at }))
+      },
+    })
+    await Promise.all(moves.map(m => this.updateTask(m.id, { due_at: m.due_at })))
+  }
+
+  setRecurrence = async (id: string, rrule: string | null): Promise<void> => {
+    const task = this.find(id)
+    if (!task) return
+    const previous = task.recurrence_id
+    await this.attempt(async () => {
+      const created = rrule ? await createRecurrence(this.supabase, { rrule }) : null
+      await updateTodo(this.supabase, id, { recurrence_id: created?.id ?? null })
+      if (previous) await updateRecurrence(this.supabase, previous, { active: false })
+      this.set({
+        recurrences: [...this.state.recurrences.filter(r => r.id !== previous), ...(created ? [created] : [])],
+      })
+      this.patchTodo(id, { recurrence_id: created?.id ?? null })
+    }, 'Could not change how that repeats.')
+  }
+
+  setTags = async (id: string, tagIds: string[]): Promise<void> => {
+    this.set({ taskTagMap: { ...this.state.taskTagMap, [id]: tagIds } })
+    await this.attempt(() => setTaskTags(this.supabase, id, tagIds), 'Could not save those tags.')
+  }
+
   // Hidden at once, deleted for real when the undo window closes.
   removeTask = (id: string): void => {
     const task = this.find(id)
@@ -395,8 +444,8 @@ export class TodoStore {
     this.set({ todos: this.withoutPending(this.state.todos) })
     this.notify({
       kind: 'info',
-      message: `Deleted “${task.title}”`,
-      actionLabel: 'UNDO',
+      message: `Deleted: ${task.title}`,
+      actionLabel: 'Undo',
       onAction: () => this.undoDelete(id),
     })
   }
@@ -445,62 +494,6 @@ export class TodoStore {
     void this.updateTask(id, { position })
   }
 
-  saveDetail = async (id: string, input: TaskDetailInput): Promise<void> => {
-    const task = this.find(id)
-    if (!task) return
-    const fields = {
-      title: input.title,
-      notes: input.notes,
-      list_id: input.list_id,
-      due_at: input.due_at,
-      priority: input.priority,
-    }
-    const tagsChanged = !sameSet(this.state.taskTagMap[id] ?? [], input.tagIds)
-    this.patchTodo(id, fields)
-    if (tagsChanged) this.set({ taskTagMap: { ...this.state.taskTagMap, [id]: input.tagIds } })
-
-    await this.attempt(async () => {
-      const rule = input.recurrence.rrule?.trim() || null
-      const current = this.state.recurrences.find(r => r.id === task.recurrence_id) ?? null
-      let recurrenceId = task.recurrence_id
-
-      if (!rule) {
-        if (task.recurrence_id) {
-          await updateRecurrence(this.supabase, task.recurrence_id, { active: false })
-          this.set({ recurrences: this.state.recurrences.filter(r => r.id !== task.recurrence_id) })
-          recurrenceId = null
-        }
-      } else if (current && current.rrule === rule) {
-        // Same rule: at most the regenerate flag changed. No new series.
-        if (current.regenerate_on_complete !== input.recurrence.regenerateOnComplete) {
-          const regenerate_on_complete = input.recurrence.regenerateOnComplete
-          await updateRecurrence(this.supabase, current.id, { regenerate_on_complete })
-          this.set({
-            recurrences: this.state.recurrences.map(r =>
-              r.id === current.id ? { ...r, regenerate_on_complete } : r
-            ),
-          })
-        }
-      } else {
-        const created = await createRecurrence(this.supabase, {
-          rrule: rule,
-          regenerate_on_complete: input.recurrence.regenerateOnComplete,
-        })
-        if (task.recurrence_id) {
-          await updateRecurrence(this.supabase, task.recurrence_id, { active: false })
-        }
-        this.set({
-          recurrences: [...this.state.recurrences.filter(r => r.id !== task.recurrence_id), created],
-        })
-        recurrenceId = created.id
-      }
-
-      await updateTodo(this.supabase, id, { ...fields, recurrence_id: recurrenceId })
-      this.patchTodo(id, { recurrence_id: recurrenceId })
-      if (tagsChanged) await setTaskTags(this.supabase, id, input.tagIds)
-    }, 'Could not save that task.')
-  }
-
   acceptTriage = (id: string): void => {
     const task = this.find(id)
     const s = task?.triage_suggestion
@@ -537,14 +530,14 @@ export class TodoStore {
 
   // --- projects ----------------------------------------------------------------
 
-  createList = async (name: string, emoji: string): Promise<string | null> => {
+  createList = async (name: string, color = nextListColor(this.state.lists)): Promise<string | null> => {
     const id = crypto.randomUUID()
     const lists = this.state.lists
     const draft = {
       id,
       name,
-      emoji,
-      color: nextListColor(lists),
+      emoji: '🗂️',
+      color,
       sort_order: lists.reduce((max, l) => Math.max(max, l.sort_order + 1), 0),
     }
     this.set({
@@ -560,7 +553,7 @@ export class TodoStore {
     return ok ? id : null
   }
 
-  updateList = async (id: string, patch: { name?: string; emoji?: string }): Promise<void> => {
+  updateList = async (id: string, patch: { name?: string; color?: string }): Promise<void> => {
     this.set({ lists: this.state.lists.map(l => (l.id === id ? { ...l, ...patch } : l)) })
     await this.attempt(() => updateList(this.supabase, id, patch), 'Could not save that project.')
   }

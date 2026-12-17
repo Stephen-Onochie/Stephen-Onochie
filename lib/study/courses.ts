@@ -93,3 +93,8 @@ export function daysUntil(examAt: string, today: string): number {
   }
   return Math.round((toUtc(examAt.slice(0, 10)) - toUtc(today)) / 86_400_000)
 }
+
+export function examIsOver(course: string, now: Date = new Date()): boolean {
+  const examAt = COURSES.find(c => c.id === course)?.examAt
+  return !!examAt && new Date(examAt).getTime() < now.getTime()
+}

@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client'
 import { Bubble, BubbleType } from '@/types/bubbles'
 import BubbleCard from '@/components/bubbles/BubbleCard'
 import BubbleForm from '@/components/bubbles/BubbleForm'
+import { notify } from '@/lib/notices'
+import { createTodo } from '@/lib/todo/supabase'
 import IvenModule from '@/components/iven/IvenModule'
 import * as Dialog from '@radix-ui/react-dialog'
 
@@ -84,6 +86,19 @@ export default function BubblesPage() {
     await supabase.from('bubbles').delete().eq('id', id)
     setBubbles((prev) => prev.filter((b) => b.id !== id))
   }
+  // The idea moves to the Todo inbox, and the bubble is kept (saved) so the link
+  // back still leads somewhere.
+  async function handleMakeTask(bubble: Bubble) {
+    try {
+      await createTodo(supabase, { title: bubble.title, notes: bubble.body, link: '/apps/bubbles' })
+    } catch {
+      notify({ kind: 'error', message: "That didn't make it to your to-do list. Try again." }, 8000)
+      return
+    }
+    notify({ kind: 'info', message: 'Added to your to-do inbox', href: '/apps/todo?view=inbox', hrefLabel: 'View' })
+    if (!bubble.saved) await handleSave(bubble.id)
+  }
+
   async function handleRescue(id: string) {
     const newExpiry = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString()
     await supabase.from('bubbles').update({ expires_at: newExpiry }).eq('id', id)
@@ -94,7 +109,6 @@ export default function BubblesPage() {
 
   return (
     <IvenModule
-      index={7}
       title="Bubbles"
       right={
         <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
@@ -157,6 +171,7 @@ export default function BubblesPage() {
               onDelete={handleDelete}
               onUnsave={handleUnsave}
               onRescue={handleRescue}
+              onMakeTask={handleMakeTask}
             />
           ))}
         </div>
@@ -166,7 +181,7 @@ export default function BubblesPage() {
       <Dialog.Root open={modalOpen} onOpenChange={setModalOpen}>
         <Dialog.Trigger asChild>
           <button
-            className="fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl transition-colors z-50"
+            className="fixed bottom-[calc(1.5rem+var(--iven-dock))] right-6 w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl transition-colors z-50"
             style={{ background: 'var(--iven-accent)', color: '#2C1F0E', border: 'none', cursor: 'pointer' }}
           >
             +
@@ -175,7 +190,7 @@ export default function BubblesPage() {
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
           <Dialog.Content
-            className="fixed bottom-0 left-[70px] right-0 rounded-t-3xl p-6 z-50 max-h-[90vh] overflow-y-auto"
+            className="fixed bottom-0 left-0 md:left-[70px] right-0 rounded-t-3xl p-6 z-50 max-h-[90vh] overflow-y-auto"
             style={{ background: 'var(--iven-bg)' }}
           >
             <Dialog.Title className="font-playfair text-2xl font-bold mb-6" style={{ color: 'var(--iven-text)' }}>

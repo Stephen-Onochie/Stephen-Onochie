@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   childrenByParent,
   dayProgress,
+  groupView,
   outstanding,
   positionForMove,
   selectView,
@@ -57,8 +58,13 @@ describe('selectView', () => {
     expect(v.pinned).toEqual([])
   })
 
-  it('Inbox holds every top-level task, pinned ones in Focus', () => {
+  it('Inbox holds only open tasks with no project and no date', () => {
     const v = selectView(all, { view: 'inbox', now: NOW })
+    expect(ids([...v.pinned, ...v.active])).toEqual(['undated'])
+  })
+
+  it('All holds every top-level task, pinned ones first', () => {
+    const v = selectView(all, { view: 'all', now: NOW })
     expect(ids(v.pinned)).toEqual(['undated'])
     expect(ids(v.active)).toEqual(['today', 'overdue', 'later'])
     expect(ids(v.done)).toEqual(['doneToday', 'doneOld'])
@@ -66,12 +72,21 @@ describe('selectView', () => {
 
   it('a project holds its own tasks, and the tag filter narrows them', () => {
     expect(ids(selectView(all, { view: 'L', now: NOW }).active)).toEqual(['later'])
-    const v = selectView(all, { view: 'inbox', now: NOW, tagId: 'g', taskTagMap: { overdue: ['g'] } })
+    const v = selectView(all, { view: 'all', now: NOW, tagId: 'g', taskTagMap: { overdue: ['g'] } })
     expect(ids([...v.pinned, ...v.active, ...v.done])).toEqual(['overdue'])
   })
 
   it('counts open top-level tasks per view', () => {
-    expect(viewCounts(all, NOW)).toEqual({ today: 2, inbox: 4, byList: { L: 1 } })
+    expect(viewCounts(all, NOW)).toEqual({ today: 2, upcoming: 1, inbox: 1, all: 4, byList: { L: 1 } })
+  })
+
+  it('groups each view into labelled sections without losing a task', () => {
+    const shape = (view: string) =>
+      groupView(selectView(all, { view, now: NOW }), view, NOW).map(g => [g.label, ids(g.tasks)])
+    expect(shape('today')).toEqual([['Overdue', ['overdue']], ['Today', ['today']]])
+    expect(shape('upcoming')).toEqual([['Wed, Dec 9', ['later']]])
+    expect(shape('done')).toEqual([['Today', ['doneToday']], ['Yesterday', ['doneOld']]])
+    expect(shape('all').flatMap(g => g[1]).sort()).toEqual(['later', 'overdue', 'today', 'undated'])
   })
 
   it('reports progress against what was finished today', () => {
