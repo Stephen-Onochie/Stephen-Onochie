@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Design language reference for `stephenonochie.com` — the public portfolio and private app suite.
+Brand and design reference for `stephenonochie.com`: the public portfolio, the private apps, the pages shared with family, and the emails the site sends. They share the logo, colors and shapes; the type differs by side (see Typography).
 
 ---
 
@@ -31,17 +31,45 @@ Design language reference for `stephenonochie.com` — the public portfolio and 
 
 ---
 
+## Brand Assets
+
+| Asset | File |
+|-------|------|
+| Logo (vector, takes the text color) | `components/portfolio/SoLogo.tsx` |
+| Logo (PNG) | `public/logo-so.png` |
+| App and home-screen icons | `app/icon.png`, `app/apple-icon.png`, `public/icons/` |
+| Link preview image | `app/opengraph-image.tsx` |
+| Typeface, private apps and emails | `lib/fonts.ts` |
+| Typefaces, public side | `lib/fonts-public.ts`, `components/portfolio/PortfolioShell.tsx`, `app/trip/page.tsx` |
+| Colors | `tailwind.config.ts`, `--iven-*` and `--pf-*` in `app/globals.css` |
+
+---
+
 ## Typography
 
-| Role | Font | Style |
-|------|------|-------|
-| Display / H1 | Inter (display var) | `clamp(3rem, 12vw, 7.5rem)`, uppercase, `leading-[0.9]`, tight tracking |
-| Headings | Playfair Display | `text-xl` – `text-3xl`, bold |
-| Body | Inter | `text-sm` – `text-base`, `leading-relaxed` |
-| UI labels / meta | Monospace | `text-[10px]` – `text-xs`, uppercase, `tracking-[0.2em–0.4em]` |
-| Secondary / muted | Inter | `text-textMuted`, smaller |
+### Public side (portfolio, login, family pages)
 
-**Rule:** Mono is reserved for meta information — counts, timestamps, labels, terminal-style content. Playfair is for editorial headings. Inter handles everything else.
+Inter for text and headings, with uppercase headlines; IBM Plex Mono for small labels; Playfair Display on the login page; Big Shoulders on `/trip`. Stephen chose to keep this look (Dec 2026): don't move these pages to Hanken Grotesk.
+
+### Private apps and emails
+
+**Hanken Grotesk is the only typeface.** It is the default on `<body>`, so nothing needs a font class. Hierarchy comes from size, weight and color, never from a second font.
+
+| Role | Weight | Style |
+|------|--------|-------|
+| Page titles | 700 | sentence case, 26–32px |
+| Headings | 600–700 | sentence case, 17–22px |
+| Body | 400 | 15–16px, `leading-relaxed` |
+| Buttons and links | 500–600 | 14–16px |
+| Small labels | 600 | 11px minimum; if uppercase, `tracking-[0.06em]` at most |
+| Numbers, times, prices | any | add `tabular-nums` so digits don't jump |
+
+Rules:
+- Sentence case for anything new. Uppercase is only for the small labels that already use it.
+- Nothing under 11px.
+- `font-mono` (the device's own code font) is only for code, commands and pasted keys. Never for labels or numbers.
+- No Inter, Playfair Display or JetBrains Mono here.
+- Emails use `'Hanken Grotesk',Helvetica,Arial,sans-serif`; most mail apps will show Helvetica or Arial.
 
 ---
 
@@ -70,8 +98,8 @@ The grid border color (`#B8A48E`) is the workhorse — nearly all spatial separa
 ### Cards
 - `bg-surface`, `border-goldLight`, `rounded-2xl`, `p-6`
 - Hover: `border-gold`, optional `shadow-lg`
-- Headings: `font-playfair font-bold text-textPrimary`
-- Meta: `font-inter text-xs text-textMuted`
+- Headings: `font-bold text-textPrimary`
+- Meta: `text-xs text-textMuted`
 
 ### Buttons
 - Primary: `bg-gold text-textPrimary`, `rounded-lg`
@@ -86,11 +114,11 @@ The grid border color (`#B8A48E`) is the workhorse — nearly all spatial separa
 - `px-3 py-2`, `rounded-lg`, `min-h-[36px]`
 
 ### Labels / Badges
-- Uppercase mono, `text-[10px]`, `tracking-[0.2em+]`, `text-gold`
+- Uppercase, `text-[11px] font-semibold tracking-[0.06em]`, `text-gold`
 - Badge: `bg-gold text-white text-xs font-medium px-2 py-0.5 rounded-full`
 
 ### Section Headers
-- Small uppercase mono label above → large display/playfair heading below
+- Small uppercase label above → large bold heading below
 - Divider: `h-px bg-grid` between label and content
 
 ---
@@ -124,4 +152,4 @@ The grid border color (`#B8A48E`) is the workhorse — nearly all spatial separa
 
 ## Aesthetic Summary
 
-Warm editorial minimalism — beige and gold with clean grid-based structure. The palette reads as warm and personal rather than corporate. Borders do the heavy lifting for spatial hierarchy instead of shadows or heavy backgrounds. Typography mixes Playfair's elegance with Inter's utility and Mono's technical precision. Interactions are subtle (color shifts, border upgrades) and fast (200ms). Nothing bounces or slides dramatically — the site feels settled and confident.
+Warm editorial minimalism — beige and gold with clean grid-based structure. The palette reads as warm and personal rather than corporate. Borders do the heavy lifting for spatial hierarchy instead of shadows or heavy backgrounds. The private apps use one friendly typeface, Hanken Grotesk, for everything; the public side pairs Inter with mono labels for a more technical feel. Interactions are subtle (color shifts, border upgrades) and fast (200ms). Nothing bounces or slides dramatically — the site feels settled and confident.

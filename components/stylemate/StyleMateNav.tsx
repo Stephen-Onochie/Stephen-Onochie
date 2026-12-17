@@ -25,7 +25,7 @@ export default function StyleMateNav({
             key={id}
             type="button"
             onClick={() => onTabChange(id)}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-mono text-[11px] uppercase tracking-[1.5px] font-semibold transition-colors"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg tabular-nums text-[11px] uppercase tracking-[0.06em] font-semibold transition-colors"
             style={active ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { color: 'var(--iven-muted)' }}
           >
             <Icon size={14} />

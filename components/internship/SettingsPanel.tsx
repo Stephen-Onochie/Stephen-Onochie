@@ -218,7 +218,7 @@ export default function SettingsPanel({
         <div className="flex flex-col gap-2">
           {upcoming.map(g => (
             <div key={g.week_start} className="flex items-center gap-3">
-              <span className="text-[12px] font-mono w-24" style={{ color: 'var(--iven-muted)' }}>
+              <span className="text-[12px] tabular-nums w-24" style={{ color: 'var(--iven-muted)' }}>
                 {formatShortDate(g.week_start)}
               </span>
               <input
@@ -230,7 +230,7 @@ export default function SettingsPanel({
                 className="flex-1"
                 style={{ accentColor: 'var(--iven-accent)' }}
               />
-              <span className="font-mono text-[13px] font-semibold w-6 text-right" style={{ color: 'var(--iven-text)' }}>
+              <span className="tabular-nums text-[13px] font-semibold w-6 text-right" style={{ color: 'var(--iven-text)' }}>
                 {g.target_apps}
               </span>
             </div>
@@ -265,7 +265,7 @@ export default function SettingsPanel({
         <a
           href={bookmarkletHref(origin)}
           onClick={e => e.preventDefault()}
-          className="inline-block font-mono text-[12px] font-semibold tracking-[1px] uppercase rounded-lg px-4 py-2"
+          className="inline-block tabular-nums text-[12px] font-semibold tracking-[0.06em] uppercase rounded-lg px-4 py-2"
           style={{ background: 'var(--iven-accent)', color: '#2C1F0E', cursor: 'grab' }}
         >
           + Add to Internship Tracker
@@ -281,7 +281,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       className="rounded-2xl p-5"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}
     >
-      <div className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
         {title}
       </div>
       {children}

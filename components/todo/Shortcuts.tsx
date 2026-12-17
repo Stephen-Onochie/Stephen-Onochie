@@ -26,7 +26,7 @@ export default function Shortcuts({ onClose }: { onClose: () => void }) {
         <Dialog.Content
           data-iven-theme={dark ? 'dark' : 'light'}
           aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-[91] w-[92vw] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6 font-ui"
+          className="fixed left-1/2 top-1/2 z-[91] w-[92vw] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl p-6"
           style={{ background: 'var(--iven-raised)', color: 'var(--iven-text)' }}
         >
           <Dialog.Title className="mb-3 text-[19px] font-semibold">Keyboard shortcuts</Dialog.Title>

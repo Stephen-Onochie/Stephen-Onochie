@@ -32,7 +32,7 @@ const card: React.CSSProperties = {
   border: '1px solid var(--iven-grid)',
   borderRadius: 14,
 }
-const eyebrow: React.CSSProperties = { color: 'var(--iven-muted)', letterSpacing: '2px' }
+const eyebrow: React.CSSProperties = { color: 'var(--iven-muted)', letterSpacing: '0.06em' }
 
 function clock(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000))
@@ -106,7 +106,7 @@ export default function DecaPage() {
               if (playing.current && t.id !== 'practice' && !confirm('Leave this session? It will not be saved.')) return
               setTab(t.id)
             }}
-            className="h-10 px-4 rounded-full font-inter text-sm font-semibold whitespace-nowrap shrink-0"
+            className="h-10 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0"
             style={tab === t.id
               ? { background: 'var(--iven-text)', color: 'var(--iven-bg)' }
               : { background: 'var(--iven-surface)', color: 'var(--iven-muted)', border: '1px solid var(--iven-grid)' }}
@@ -117,7 +117,7 @@ export default function DecaPage() {
       </div>
 
       {loadError && (
-        <div className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: '#d9534f' }}>
+        <div className="mb-4 px-4 py-3 text-sm" style={{ ...card, color: '#d9534f' }}>
           Couldn&apos;t load your history: {loadError}
         </div>
       )}
@@ -146,8 +146,8 @@ function Countdown() {
   if (prep < 0) return null
   return (
     <div className="text-right shrink-0">
-      <div className="font-mono text-xl sm:text-2xl font-bold leading-none" style={{ color: 'var(--iven-accent)' }}>{prep}d</div>
-      <div className="font-mono text-[9px] uppercase mt-1" style={eyebrow}>to Jan 20</div>
+      <div className="tabular-nums text-xl sm:text-2xl font-bold leading-none" style={{ color: 'var(--iven-accent)' }}>{prep}d</div>
+      <div className="tabular-nums text-[11px] uppercase mt-1" style={eyebrow}>to Jan 20</div>
     </div>
   )
 }
@@ -317,7 +317,7 @@ function Practice({ supabase, userId, attempts, misses, loading, playingRef, onS
 
   return (
     <div className="max-w-3xl w-full mx-auto flex flex-col gap-3">
-      <div className="flex items-center justify-between font-mono text-xs" style={{ color: 'var(--iven-muted)' }}>
+      <div className="flex items-center justify-between tabular-nums text-xs" style={{ color: 'var(--iven-muted)' }}>
         <span>Q{index + 1} · {current.area}</span>
         <span className="flex items-center gap-3">
           {streak >= 2 && (
@@ -342,11 +342,11 @@ function Practice({ supabase, userId, attempts, misses, loading, playingRef, onS
       </div>
 
       <div className="px-5 py-6 sm:py-8 text-center" style={card}>
-        <p className="font-inter text-[17px] sm:text-xl font-semibold leading-snug m-0" style={{ color: 'var(--iven-text)' }}>
+        <p className="text-[17px] sm:text-xl font-semibold leading-snug m-0" style={{ color: 'var(--iven-text)' }}>
           {current.prompt}
         </p>
         {phase === 'question' && (
-          <div className="font-mono text-3xl font-bold mt-4" style={{ color: 'var(--iven-text)' }}>
+          <div className="tabular-nums text-3xl font-bold mt-4" style={{ color: 'var(--iven-text)' }}>
             {Math.ceil(Math.max(0, questionLeft) / 1000)}
           </div>
         )}
@@ -362,7 +362,7 @@ function Practice({ supabase, userId, attempts, misses, loading, playingRef, onS
               key={i}
               onClick={() => answer(i)}
               disabled={phase !== 'question'}
-              className="relative flex items-center gap-3 min-h-[64px] px-4 py-3 rounded-xl text-left font-inter text-[15px] font-semibold text-white"
+              className="relative flex items-center gap-3 min-h-[64px] px-4 py-3 rounded-xl text-left text-[15px] font-semibold text-white"
               style={{
                 background: bg,
                 opacity: dim ? (picked === i ? 0.55 : 0.25) : 1,
@@ -383,7 +383,7 @@ function Practice({ supabase, userId, attempts, misses, loading, playingRef, onS
         <div ref={feedbackRef} className="px-5 py-4 flex flex-col gap-3 scroll-mb-4" style={card}>
           <div className="flex items-center justify-between gap-3">
             <div
-              className="font-inter text-lg font-bold"
+              className="text-lg font-bold"
               style={{ color: lastAnswer.correct ? '#26890c' : '#e21b3c' }}
             >
               {lastAnswer.correct
@@ -392,24 +392,24 @@ function Practice({ supabase, userId, attempts, misses, loading, playingRef, onS
             </div>
             <button
               onClick={next}
-              className="inline-flex items-center gap-1.5 h-11 px-5 rounded-lg font-inter text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 h-11 px-5 rounded-lg text-sm font-semibold"
               style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
             >
               {sessionLeft <= 0 || index + 1 >= deck.length ? 'See results' : 'Next'} <ArrowRight size={16} />
             </button>
           </div>
           {!lastAnswer.correct && (
-            <div className="font-inter text-sm" style={{ color: 'var(--iven-text)' }}>
+            <div className="text-sm" style={{ color: 'var(--iven-text)' }}>
               Answer: <strong>{current.choices[current.answer]}</strong>
             </div>
           )}
-          <div className="font-inter text-sm leading-relaxed" style={{ color: 'var(--iven-muted)' }}>{current.why}</div>
+          <div className="text-sm leading-relaxed" style={{ color: 'var(--iven-muted)' }}>{current.why}</div>
         </div>
       )}
 
       <button
         onClick={() => finish(answers)}
-        className="self-center font-inter text-xs mt-1 underline"
+        className="self-center text-xs mt-1 underline"
         style={{ color: 'var(--iven-muted)' }}
       >
         End session now
@@ -438,9 +438,9 @@ function Lobby({ attempts, misses, loading, onStart }: {
     <div className="max-w-3xl w-full mx-auto flex flex-col gap-4">
       <div className="p-5 sm:p-6 flex flex-col gap-4" style={card}>
         <div>
-          <div className="font-mono text-[10px] uppercase mb-1.5" style={eyebrow}>Sales Management and Leadership · Marketing exam</div>
-          <h2 className="font-inter text-xl font-bold m-0" style={{ color: 'var(--iven-text)' }}>15-minute exam sprint</h2>
-          <p className="font-inter text-sm mt-1.5 mb-0 leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] uppercase mb-1.5" style={eyebrow}>Sales Management and Leadership · Marketing exam</div>
+          <h2 className="text-xl font-bold m-0" style={{ color: 'var(--iven-text)' }}>15-minute exam sprint</h2>
+          <p className="text-sm mt-1.5 mb-0 leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
             20 seconds a question, faster answers score more. Questions you missed come back first until you get them right.
             {' '}On a keyboard, press 1–4 to answer and Enter for the next question.
           </p>
@@ -449,7 +449,7 @@ function Lobby({ attempts, misses, loading, onStart }: {
           <button
             onClick={() => onStart('mixed')}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl font-inter text-[15px] font-bold text-white"
+            className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl text-[15px] font-bold text-white"
             style={{ background: '#1368ce', opacity: loading ? 0.6 : 1 }}
           >
             {loading ? <Loader2 size={18} className="animate-spin" /> : <Play size={18} fill="white" />}
@@ -458,7 +458,7 @@ function Lobby({ attempts, misses, loading, onStart }: {
           {misses.length > 0 && (
             <button
               onClick={() => onStart('misses')}
-              className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl font-inter text-[15px] font-bold text-white"
+              className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl text-[15px] font-bold text-white"
               style={{ background: '#e21b3c' }}
             >
               <RotateCcw size={17} /> Redo my misses ({misses.length})
@@ -466,7 +466,7 @@ function Lobby({ attempts, misses, loading, onStart }: {
           )}
         </div>
         {doneToday && (
-          <div className="font-inter text-xs flex items-center gap-1.5" style={{ color: '#26890c' }}>
+          <div className="text-xs flex items-center gap-1.5" style={{ color: '#26890c' }}>
             <Check size={14} /> Today&apos;s session done.
           </div>
         )}
@@ -479,7 +479,7 @@ function Lobby({ attempts, misses, loading, onStart }: {
         <Stat label="Bank covered" value={`${seen}/${QUESTIONS.length}`} />
       </div>
 
-      <p className="font-inter text-xs leading-relaxed m-0" style={{ color: 'var(--iven-muted)' }}>
+      <p className="text-xs leading-relaxed m-0" style={{ color: 'var(--iven-muted)' }}>
         These are original practice questions written against the Collegiate Marketing exam areas, not official DECA items.
         Take the official sample exam too (My events → Sales Management and Leadership).
       </p>
@@ -490,8 +490,8 @@ function Lobby({ attempts, misses, loading, onStart }: {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-4 py-3" style={card}>
-      <div className="font-mono text-[9px] uppercase" style={eyebrow}>{label}</div>
-      <div className="font-mono text-xl font-bold mt-1" style={{ color: 'var(--iven-text)' }}>{value}</div>
+      <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>{label}</div>
+      <div className="tabular-nums text-xl font-bold mt-1" style={{ color: 'var(--iven-text)' }}>{value}</div>
     </div>
   )
 }
@@ -504,12 +504,12 @@ function AreaBars({ answers }: { answers: DecaAnswer[] }) {
       {stats.map(s => {
         const pct = accuracy(s.correct, s.answered)
         return (
-          <div key={s.area} className="flex items-center gap-3 font-inter text-xs">
+          <div key={s.area} className="flex items-center gap-3 text-xs">
             <span className="w-32 sm:w-48 shrink-0 truncate" style={{ color: 'var(--iven-text)' }}>{s.area}</span>
             <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'var(--iven-grid)' }}>
               <div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 70 ? '#26890c' : pct >= 50 ? '#d89e00' : '#e21b3c' }} />
             </div>
-            <span className="font-mono w-14 text-right shrink-0" style={{ color: 'var(--iven-muted)' }}>{s.correct}/{s.answered}</span>
+            <span className="tabular-nums w-14 text-right shrink-0" style={{ color: 'var(--iven-muted)' }}>{s.correct}/{s.answered}</span>
           </div>
         )
       })}
@@ -522,16 +522,16 @@ function MissCard({ answer }: { answer: DecaAnswer }) {
   if (!q) return null
   return (
     <div className="px-4 py-3.5 flex flex-col gap-1.5" style={card}>
-      <div className="font-mono text-[9px] uppercase" style={eyebrow}>{q.area}</div>
-      <div className="font-inter text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>{q.prompt}</div>
-      <div className="font-inter text-[13px]" style={{ color: '#e21b3c' }}>
+      <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>{q.area}</div>
+      <div className="text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>{q.prompt}</div>
+      <div className="text-[13px]" style={{ color: '#e21b3c' }}>
         <X size={13} className="inline -mt-0.5 mr-1" />
         {answer.picked ?? 'No answer (time ran out)'}
       </div>
-      <div className="font-inter text-[13px]" style={{ color: '#26890c' }}>
+      <div className="text-[13px]" style={{ color: '#26890c' }}>
         <Check size={13} className="inline -mt-0.5 mr-1" />{q.choices[0]}
       </div>
-      <div className="font-inter text-[13px] leading-relaxed" style={{ color: 'var(--iven-muted)' }}>{q.why}</div>
+      <div className="text-[13px] leading-relaxed" style={{ color: 'var(--iven-muted)' }}>{q.why}</div>
     </div>
   )
 }
@@ -550,12 +550,12 @@ function Results({ answers, saving, saveError, onRetrySave, onAgain }: {
   return (
     <div className="max-w-3xl w-full mx-auto flex flex-col gap-4">
       <div className="p-5 sm:p-6 text-center" style={card}>
-        <div className="font-mono text-[10px] uppercase" style={eyebrow}>Session score</div>
-        <div className="font-mono text-4xl sm:text-5xl font-bold my-2" style={{ color: 'var(--iven-text)' }}>{score.toLocaleString()}</div>
-        <div className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>Session score</div>
+        <div className="tabular-nums text-4xl sm:text-5xl font-bold my-2" style={{ color: 'var(--iven-text)' }}>{score.toLocaleString()}</div>
+        <div className="text-sm" style={{ color: 'var(--iven-muted)' }}>
           {correct} of {answers.length} correct · {accuracy(correct, answers.length)}%
         </div>
-        <div className="font-inter text-xs mt-3 min-h-[18px]" style={{ color: saveError ? '#e21b3c' : 'var(--iven-muted)' }}>
+        <div className="text-xs mt-3 min-h-[18px]" style={{ color: saveError ? '#e21b3c' : 'var(--iven-muted)' }}>
           {saving && 'Saving…'}
           {saveError && (
             <>Didn&apos;t save: {saveError}. <button onClick={onRetrySave} className="underline">Try again</button></>
@@ -563,7 +563,7 @@ function Results({ answers, saving, saveError, onRetrySave, onAgain }: {
         </div>
         <button
           onClick={onAgain}
-          className="mt-3 inline-flex items-center gap-2 h-11 px-6 rounded-xl font-inter text-sm font-bold text-white"
+          className="mt-3 inline-flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-bold text-white"
           style={{ background: '#1368ce' }}
         >
           <RotateCcw size={16} /> Back to start
@@ -572,14 +572,14 @@ function Results({ answers, saving, saveError, onRetrySave, onAgain }: {
 
       {answers.length > 0 && (
         <div className="p-5" style={card}>
-          <div className="font-mono text-[10px] uppercase mb-3" style={eyebrow}>By area, weakest first</div>
+          <div className="tabular-nums text-[11px] uppercase mb-3" style={eyebrow}>By area, weakest first</div>
           <AreaBars answers={answers} />
         </div>
       )}
 
       {wrong.length > 0 && (
         <div className="flex flex-col gap-2.5">
-          <div className="font-mono text-[10px] uppercase" style={eyebrow}>What you missed ({wrong.length})</div>
+          <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>What you missed ({wrong.length})</div>
           {wrong.map((a, i) => <MissCard key={`${a.q}-${i}`} answer={a} />)}
         </div>
       )}
@@ -599,7 +599,7 @@ function Review({ attempts, misses, loading }: { attempts: DecaAttempt[]; misses
   if (loading) return <Loader2 className="animate-spin" size={20} style={{ color: 'var(--iven-muted)' }} />
   if (attempts.length === 0) {
     return (
-      <div className="max-w-3xl p-5 font-inter text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
+      <div className="max-w-3xl p-5 text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
         Finish a session and your misses, weak areas and history show up here.
       </div>
     )
@@ -608,40 +608,40 @@ function Review({ attempts, misses, loading }: { attempts: DecaAttempt[]; misses
   return (
     <div className="max-w-3xl w-full mx-auto flex flex-col gap-4">
       <div className="p-5" style={card}>
-        <div className="font-mono text-[10px] uppercase mb-3" style={eyebrow}>All-time by area, weakest first</div>
+        <div className="tabular-nums text-[11px] uppercase mb-3" style={eyebrow}>All-time by area, weakest first</div>
         <AreaBars answers={allAnswers} />
       </div>
 
       <div className="flex flex-col gap-2.5">
-        <div className="font-mono text-[10px] uppercase" style={eyebrow}>
+        <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>
           Still to fix ({lastWrong.length}) · cleared once you get it right
         </div>
         {lastWrong.length === 0
-          ? <div className="px-4 py-3 font-inter text-sm" style={{ ...card, color: '#26890c' }}>Nothing outstanding. Nice.</div>
+          ? <div className="px-4 py-3 text-sm" style={{ ...card, color: '#26890c' }}>Nothing outstanding. Nice.</div>
           : lastWrong.map(a => <MissCard key={a.q} answer={a} />)}
       </div>
 
       <div className="flex flex-col gap-2">
-        <div className="font-mono text-[10px] uppercase" style={eyebrow}>History</div>
+        <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>History</div>
         {attempts.slice(0, 20).map(a => (
           <div key={a.id} style={card}>
             <button
               onClick={() => setOpen(open === a.id ? null : a.id)}
-              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left font-inter text-sm"
+              className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left text-sm"
               style={{ color: 'var(--iven-text)' }}
             >
               <span>
                 {whenLabel(a.finished_at)}
-                {a.mode === 'misses' && <span className="ml-2 font-mono text-[10px]" style={{ color: '#e21b3c' }}>MISSES</span>}
+                {a.mode === 'misses' && <span className="ml-2 tabular-nums text-[11px]" style={{ color: '#e21b3c' }}>MISSES</span>}
               </span>
-              <span className="font-mono text-xs" style={{ color: 'var(--iven-muted)' }}>
+              <span className="tabular-nums text-xs" style={{ color: 'var(--iven-muted)' }}>
                 {a.correct}/{a.answered} · {a.score.toLocaleString()}
               </span>
             </button>
             {open === a.id && (
               <div className="px-3 pb-3 flex flex-col gap-2">
                 {a.answers.filter(x => !x.correct).length === 0
-                  ? <div className="px-1 font-inter text-xs" style={{ color: '#26890c' }}>Perfect session.</div>
+                  ? <div className="px-1 text-xs" style={{ color: '#26890c' }}>Perfect session.</div>
                   : a.answers.filter(x => !x.correct).map((x, i) => <MissCard key={`${x.q}-${i}`} answer={x} />)}
               </div>
             )}
@@ -658,7 +658,7 @@ function LinkRow({ label, url }: { label: string; url: string }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg font-inter text-sm"
+      className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm"
       style={{ color: 'var(--iven-text)', background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}
     >
       <span>{label}</span>
@@ -677,12 +677,12 @@ function Events() {
           { ...ICDC, extra: ICDC.note },
         ].map(c => (
           <a key={c.label} href={c.url} target="_blank" rel="noopener noreferrer" className="p-4 flex flex-col gap-1" style={card}>
-            <div className="font-mono text-[10px] uppercase" style={eyebrow}>{c.label}</div>
-            <div className="font-inter text-lg font-bold" style={{ color: 'var(--iven-text)' }}>
-              {longDate(c.date)} <span className="font-mono text-sm font-normal" style={{ color: 'var(--iven-accent)' }}>· {daysUntil(c.date, today)}d</span>
+            <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>{c.label}</div>
+            <div className="text-lg font-bold" style={{ color: 'var(--iven-text)' }}>
+              {longDate(c.date)} <span className="tabular-nums text-sm font-normal" style={{ color: 'var(--iven-accent)' }}>· {daysUntil(c.date, today)}d</span>
             </div>
-            <div className="font-inter text-[13px]" style={{ color: 'var(--iven-muted)' }}>{c.place}</div>
-            <div className="font-inter text-xs leading-relaxed mt-1" style={{ color: 'var(--iven-muted)' }}>{c.extra}</div>
+            <div className="text-[13px]" style={{ color: 'var(--iven-muted)' }}>{c.place}</div>
+            <div className="text-xs leading-relaxed mt-1" style={{ color: 'var(--iven-muted)' }}>{c.extra}</div>
           </a>
         ))}
       </div>
@@ -690,45 +690,45 @@ function Events() {
       {EVENTS.map(e => (
         <div key={e.id} className="p-5 flex flex-col gap-4" style={card}>
           <div>
-            <div className="font-mono text-[10px] uppercase mb-1" style={eyebrow}>{e.kind}</div>
-            <h2 className="font-inter text-lg font-bold m-0" style={{ color: 'var(--iven-text)' }}>{e.name}</h2>
-            <div className="font-inter text-[13px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>{e.who}</div>
+            <div className="tabular-nums text-[11px] uppercase mb-1" style={eyebrow}>{e.kind}</div>
+            <h2 className="text-lg font-bold m-0" style={{ color: 'var(--iven-text)' }}>{e.name}</h2>
+            <div className="text-[13px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>{e.who}</div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             {e.facts.map(f => (
               <div key={f.label} className="px-3 py-2 rounded-lg" style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}>
-                <div className="font-mono text-[9px] uppercase" style={eyebrow}>{f.label}</div>
-                <div className="font-inter text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>{f.value}</div>
+                <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>{f.label}</div>
+                <div className="text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>{f.value}</div>
               </div>
             ))}
           </div>
 
           {e.flag && (
-            <div className="flex gap-2.5 px-3.5 py-3 rounded-lg font-inter text-[13px] leading-relaxed" style={{ background: 'rgba(216,158,0,0.12)', color: 'var(--iven-text)' }}>
+            <div className="flex gap-2.5 px-3.5 py-3 rounded-lg text-[13px] leading-relaxed" style={{ background: 'rgba(216,158,0,0.12)', color: 'var(--iven-text)' }}>
               <AlertTriangle size={16} className="shrink-0 mt-0.5" style={{ color: '#d89e00' }} />
               <span>{e.flag}</span>
             </div>
           )}
 
           <div>
-            <div className="font-mono text-[10px] uppercase mb-2" style={eyebrow}>How to win it</div>
-            <ul className="m-0 pl-5 flex flex-col gap-1.5 font-inter text-sm leading-relaxed" style={{ color: 'var(--iven-text)' }}>
+            <div className="tabular-nums text-[11px] uppercase mb-2" style={eyebrow}>How to win it</div>
+            <ul className="m-0 pl-5 flex flex-col gap-1.5 text-sm leading-relaxed" style={{ color: 'var(--iven-text)' }}>
               {e.howToWin.map(t => <li key={t}>{t}</li>)}
             </ul>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <div className="font-mono text-[10px] uppercase mb-0.5" style={eyebrow}>Official links</div>
+            <div className="tabular-nums text-[11px] uppercase mb-0.5" style={eyebrow}>Official links</div>
             {e.links.map(l => <LinkRow key={l.url} {...l} />)}
           </div>
         </div>
       ))}
 
       <div className="p-5 flex flex-col gap-3" style={card}>
-        <div className="font-mono text-[10px] uppercase" style={eyebrow}>Prep plan to SCDC</div>
+        <div className="tabular-nums text-[11px] uppercase" style={eyebrow}>Prep plan to SCDC</div>
         {PREP_PLAN.map(p => (
-          <div key={p.when} className="flex gap-3 font-inter text-sm">
+          <div key={p.when} className="flex gap-3 text-sm">
             <span className="w-24 shrink-0 font-semibold" style={{ color: 'var(--iven-accent)' }}>{p.when}</span>
             <span style={{ color: 'var(--iven-text)' }}>{p.what}</span>
           </div>
@@ -738,7 +738,7 @@ function Events() {
         </div>
       </div>
 
-      <p className="font-inter text-xs m-0" style={{ color: 'var(--iven-muted)' }}>
+      <p className="text-xs m-0" style={{ color: 'var(--iven-muted)' }}>
         Formats and dates checked {longDate(CHECKED_ON)} against deca.org and indianadeca.org.
       </p>
     </div>
@@ -760,12 +760,12 @@ function News() {
 
   return (
     <div className="max-w-3xl w-full mx-auto flex flex-col gap-4">
-      <p className="font-inter text-sm leading-relaxed m-0" style={{ color: 'var(--iven-muted)' }}>
+      <p className="text-sm leading-relaxed m-0" style={{ color: 'var(--iven-muted)' }}>
         Judges remember a manager who connects the case to what is happening in sales right now. Each topic gives you
         an angle to use, plus this month&apos;s headlines to quote one example from.
       </p>
       {error && (
-        <div className="px-4 py-3 font-inter text-sm" style={{ ...card, color: '#e21b3c' }}>
+        <div className="px-4 py-3 text-sm" style={{ ...card, color: '#e21b3c' }}>
           Headlines didn&apos;t load ({error}). The angles below still apply.
         </div>
       )}
@@ -773,15 +773,15 @@ function News() {
         const items = topics?.[t.id]
         return (
           <div key={t.id} className="p-5 flex flex-col gap-3" style={card}>
-            <h3 className="font-inter text-base font-bold m-0" style={{ color: 'var(--iven-text)' }}>{t.title}</h3>
-            <p className="font-inter text-sm leading-relaxed m-0" style={{ color: 'var(--iven-text)' }}>
-              <span className="font-mono text-[10px] uppercase mr-2" style={{ color: 'var(--iven-accent)' }}>Angle</span>
+            <h3 className="text-base font-bold m-0" style={{ color: 'var(--iven-text)' }}>{t.title}</h3>
+            <p className="text-sm leading-relaxed m-0" style={{ color: 'var(--iven-text)' }}>
+              <span className="tabular-nums text-[11px] uppercase mr-2" style={{ color: 'var(--iven-accent)' }}>Angle</span>
               {t.angle}
             </p>
             <div className="flex flex-col gap-1.5">
               {!topics && !error && <Loader2 size={16} className="animate-spin" style={{ color: 'var(--iven-muted)' }} />}
               {items && items.length === 0 && (
-                <div className="font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>No recent headlines.</div>
+                <div className="text-xs" style={{ color: 'var(--iven-muted)' }}>No recent headlines.</div>
               )}
               {items?.map(h => (
                 <a
@@ -789,12 +789,12 @@ function News() {
                   href={h.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-2.5 rounded-lg font-inter text-[13px] leading-snug"
+                  className="px-3 py-2.5 rounded-lg text-[13px] leading-snug"
                   style={{ color: 'var(--iven-text)', background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}
                 >
                   {h.title}
                   {(h.source || h.publishedAt) && (
-                    <span className="block font-mono text-[10px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+                    <span className="block tabular-nums text-[11px] mt-1" style={{ color: 'var(--iven-muted)' }}>
                       {[h.source, h.publishedAt && new Date(h.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })].filter(Boolean).join(' · ')}
                     </span>
                   )}

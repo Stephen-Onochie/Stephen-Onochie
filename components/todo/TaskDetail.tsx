@@ -76,7 +76,7 @@ export default function TaskDetail({
   }
 
   return (
-    <div className="flex flex-col font-ui" style={{ color: 'var(--iven-text)' }}>
+    <div className="flex flex-col" style={{ color: 'var(--iven-text)' }}>
       <div className="flex items-start gap-1">
         <button
           role="checkbox"

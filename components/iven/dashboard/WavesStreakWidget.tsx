@@ -59,12 +59,12 @@ export default function WavesStreakWidget() {
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', flex: 1 }}
     >
       <div className="flex justify-between items-center mb-4">
-        <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-accent)' }}>
           PROJECT WAVES
         </div>
         <div className="flex items-baseline gap-1">
-          <span className="font-mono text-xl font-bold" style={{ color: 'var(--iven-accent)' }}>{loading ? '–' : streak}</span>
-          <span className="font-mono text-[9px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>DAY STREAK</span>
+          <span className="tabular-nums text-xl font-bold" style={{ color: 'var(--iven-accent)' }}>{loading ? '–' : streak}</span>
+          <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>DAY STREAK</span>
         </div>
       </div>
 
@@ -88,7 +88,7 @@ export default function WavesStreakWidget() {
 
       <Link
         href="/apps/waves"
-        className="font-mono text-[9px] tracking-[1.5px] uppercase mt-3 self-end transition-colors"
+        className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-3 self-end transition-colors"
         style={{ color: 'var(--iven-muted)' }}
       >
         VIEW WAVES →

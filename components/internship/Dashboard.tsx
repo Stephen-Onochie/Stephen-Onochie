@@ -79,7 +79,7 @@ export default function Dashboard({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mr-1" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mr-1" style={{ color: 'var(--iven-muted)' }}>
           Pipeline
         </span>
         {['all', ...pipelineRows.map(r => r.key)].map(key => (
@@ -108,7 +108,7 @@ export default function Dashboard({
           <BigStat label="Rejections" value={totals.rejected} />
           <BigStat label="Response rate" value={`${totals.responseRate}%`} />
         </div>
-        <div className="font-mono text-[10px] mt-3" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] mt-3" style={{ color: 'var(--iven-muted)' }}>
           Every card that ever left Wishlist, with no date window. Response rate = OA or later, or a rejection, out of
           applications sent.
         </div>
@@ -119,7 +119,7 @@ export default function Dashboard({
           <div className="overflow-x-auto">
             <table className="w-full text-[12px]" style={{ color: 'var(--iven-text)' }}>
               <thead>
-                <tr className="font-mono text-[9px] uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+                <tr className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
                   {['Pipeline', 'Tracked', 'Sent', 'OA+', 'Interview+', 'Offers', 'Response', 'Interview rate'].map((h, i) => (
                     <th key={h} className={`pb-2 font-semibold ${i === 0 ? 'text-left' : 'text-right'}`}>{h}</th>
                   ))}
@@ -134,19 +134,19 @@ export default function Dashboard({
                     style={{ borderTop: '1px solid var(--iven-grid)', fontWeight: pipeline === r.key ? 600 : 400 }}
                   >
                     <td className="py-1.5 text-left">{pipelineName(r.key)}</td>
-                    <td className="py-1.5 text-right font-mono" style={{ color: 'var(--iven-muted)' }}>{r.tracked}</td>
-                    <td className="py-1.5 text-right font-mono">{r.sent}</td>
-                    <td className="py-1.5 text-right font-mono">{r.reachedOA}</td>
-                    <td className="py-1.5 text-right font-mono">{r.reachedInterview}</td>
-                    <td className="py-1.5 text-right font-mono">{r.offers}</td>
-                    <td className="py-1.5 text-right font-mono">{r.sent ? `${r.responseRate}%` : '—'}</td>
-                    <td className="py-1.5 text-right font-mono">{r.sent ? `${r.interviewRate}%` : '—'}</td>
+                    <td className="py-1.5 text-right tabular-nums" style={{ color: 'var(--iven-muted)' }}>{r.tracked}</td>
+                    <td className="py-1.5 text-right tabular-nums">{r.sent}</td>
+                    <td className="py-1.5 text-right tabular-nums">{r.reachedOA}</td>
+                    <td className="py-1.5 text-right tabular-nums">{r.reachedInterview}</td>
+                    <td className="py-1.5 text-right tabular-nums">{r.offers}</td>
+                    <td className="py-1.5 text-right tabular-nums">{r.sent ? `${r.responseRate}%` : '—'}</td>
+                    <td className="py-1.5 text-right tabular-nums">{r.sent ? `${r.interviewRate}%` : '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="font-mono text-[10px] mt-3" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] mt-3" style={{ color: 'var(--iven-muted)' }}>
             Pipeline = the card&apos;s focus area (Sources tab). Cards with none count as Core engineering. Click a row to
             filter the whole dashboard.
           </div>
@@ -161,10 +161,10 @@ export default function Dashboard({
       )}
 
       {/* Top row: weekly target + funnel */}
-      <div className="grid gap-4" style={{ gridTemplateColumns: 'minmax(280px, 1fr) minmax(320px, 1.4fr)' }}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <Panel title="This Week's Target">
           <div className="flex items-end gap-2 mb-3">
-            <span className="font-playfair font-bold text-[40px] leading-none" style={{ color: 'var(--iven-text)' }}>
+            <span className="font-bold text-[40px] leading-none" style={{ color: 'var(--iven-text)' }}>
               {wp.actual}
             </span>
             <span className="text-[16px] mb-1" style={{ color: 'var(--iven-muted)' }}>
@@ -180,13 +180,13 @@ export default function Dashboard({
               }}
             />
           </div>
-          <div className="font-mono text-[10px] mt-2" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] mt-2" style={{ color: 'var(--iven-muted)' }}>
             WEEK OF {formatShortDate(wp.weekStart)}
           </div>
         </Panel>
 
         <Panel title="Funnel">
-          <div className="flex items-stretch gap-2">
+          <div className="flex items-stretch gap-2 overflow-x-auto">
             <FunnelStep label="Applied" value={fn.reachedApplied} />
             <FunnelArrow rate={rate(fn.reachedOA, fn.reachedApplied)} />
             <FunnelStep label="OA" value={fn.reachedOA} />
@@ -283,7 +283,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
       className="rounded-2xl p-5"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}
     >
-      <div className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
         {title}
       </div>
       {children}
@@ -312,10 +312,10 @@ function FunnelStep({ label, value, highlight }: { label: string; value: number;
         border: '1px solid var(--iven-grid)',
       }}
     >
-      <div className="font-playfair font-bold text-[26px] leading-none" style={{ color: 'var(--iven-text)' }}>
+      <div className="font-bold text-[26px] leading-none" style={{ color: 'var(--iven-text)' }}>
         {value}
       </div>
-      <div className="font-mono text-[9px] font-semibold tracking-[1px] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
     </div>
@@ -325,7 +325,7 @@ function FunnelStep({ label, value, highlight }: { label: string; value: number;
 function FunnelArrow({ rate }: { rate: number }) {
   return (
     <div className="flex flex-col items-center justify-center px-0.5" style={{ minWidth: 38 }}>
-      <span className="font-mono text-[10px] font-semibold" style={{ color: 'var(--iven-muted)' }}>{rate}%</span>
+      <span className="tabular-nums text-[11px] font-semibold" style={{ color: 'var(--iven-muted)' }}>{rate}%</span>
     </div>
   )
 }
@@ -345,7 +345,7 @@ function AttentionList({
     <div>
       <div className="flex items-center gap-1.5 mb-2.5" style={{ color: 'var(--iven-text)' }}>
         <span style={{ color: 'var(--iven-muted)' }}>{icon}</span>
-        <span className="font-mono text-[10px] font-semibold tracking-[1px] uppercase">{title}</span>
+        <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase">{title}</span>
       </div>
       {items.length === 0 ? (
         <div className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>{empty}</div>
@@ -401,7 +401,7 @@ function WeeklyChart({ history }: { history: WeeklyHistory }) {
               />
               {w.count > 0 && (
                 <div
-                  className="font-mono text-[9px] font-semibold text-center mb-0.5"
+                  className="tabular-nums text-[11px] font-semibold text-center mb-0.5"
                   style={{ color: 'var(--iven-text)' }}
                 >
                   {w.count}
@@ -423,12 +423,12 @@ function WeeklyChart({ history }: { history: WeeklyHistory }) {
       </div>
       <div className="flex gap-1.5 mt-1.5">
         {weeks.map((w, i) => (
-          <div key={w.weekStart} className="flex-1 text-center font-mono text-[8px] truncate" style={{ color: 'var(--iven-muted)' }}>
+          <div key={w.weekStart} className="flex-1 text-center tabular-nums text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>
             {(weeks.length - 1 - i) % 2 === 0 ? formatShortDate(w.weekStart + 'T12:00:00') : ''}
           </div>
         ))}
       </div>
-      <div className="font-mono text-[10px] mt-3" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] mt-3" style={{ color: 'var(--iven-muted)' }}>
         Counted from each card&apos;s applied date (set automatically when it leaves Wishlist, editable in
         the card). Dashed line = weekly target.
         {history.undated > 0 && ` ${history.undated} applied card${history.undated === 1 ? ' has' : 's have'} no applied date and aren't counted.`}
@@ -440,8 +440,8 @@ function WeeklyChart({ history }: { history: WeeklyHistory }) {
 function BigStat({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
-      <div className="font-playfair font-bold text-[32px] leading-none" style={{ color: 'var(--iven-text)' }}>{value}</div>
-      <div className="font-mono text-[9px] font-semibold tracking-[1px] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
+      <div className="font-bold text-[32px] leading-none" style={{ color: 'var(--iven-text)' }}>{value}</div>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
     </div>
@@ -451,8 +451,8 @@ function BigStat({ label, value }: { label: string; value: number | string }) {
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
-      <div className="font-playfair font-bold text-[22px] leading-none" style={{ color: 'var(--iven-text)' }}>{value}</div>
-      <div className="font-mono text-[9px] font-semibold tracking-[1px] uppercase mt-1" style={{ color: 'var(--iven-muted)' }}>
+      <div className="font-bold text-[22px] leading-none" style={{ color: 'var(--iven-text)' }}>{value}</div>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mt-1" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
     </div>
@@ -475,7 +475,7 @@ function DistBars({ data, labels }: { data: Record<string, number>; labels: Reco
           <div className="flex-1 rounded-full overflow-hidden h-2" style={{ background: 'var(--iven-grid)' }}>
             <div className="h-full rounded-full" style={{ width: `${(v / max) * 100}%`, background: 'var(--iven-accent)' }} />
           </div>
-          <span className="font-mono text-[11px] font-semibold w-5 text-right" style={{ color: 'var(--iven-text)' }}>{v}</span>
+          <span className="tabular-nums text-[11px] font-semibold w-5 text-right" style={{ color: 'var(--iven-text)' }}>{v}</span>
         </div>
       ))}
     </div>

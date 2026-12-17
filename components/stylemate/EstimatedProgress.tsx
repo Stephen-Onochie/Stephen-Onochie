@@ -81,7 +81,7 @@ export default function EstimatedProgress({
           style={{ width: `${pct}%`, background: 'var(--iven-accent)', transition: 'width 250ms linear' }}
         />
       </div>
-      <div className="flex justify-between gap-3 mt-1.5 font-mono text-[10px] uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+      <div className="flex justify-between gap-3 mt-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
         <span className="truncate">{overdue ? 'Almost there, this one is taking a little longer' : step}</span>
         <span className="shrink-0">{Math.round(elapsed / 1000)}s</span>
       </div>

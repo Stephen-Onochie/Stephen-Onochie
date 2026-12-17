@@ -59,7 +59,7 @@ export default function WhenMenu({
           onTouchStart={e => e.stopPropagation()}
           onTouchMove={e => e.stopPropagation()}
           onKeyDown={e => e.stopPropagation()}
-          className="z-[96] max-h-[var(--radix-popover-content-available-height)] w-[312px] overflow-y-auto rounded-xl p-1.5 font-ui"
+          className="z-[96] max-h-[var(--radix-popover-content-available-height)] w-[312px] overflow-y-auto rounded-xl p-1.5"
           style={{
             background: 'var(--iven-raised)',
             color: 'var(--iven-text)',

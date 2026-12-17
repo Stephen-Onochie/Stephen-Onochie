@@ -125,7 +125,7 @@ export default function QuickAddDialog({
         >
           <div className="flex items-center justify-between mb-5">
             <Dialog.Title
-              className="font-playfair font-bold text-[22px]"
+              className="font-bold text-[22px]"
               style={{ color: 'var(--iven-text)' }}
             >
               Add Application

@@ -20,7 +20,7 @@ export default function QuickCapture({ onClose }: { onClose: () => void }) {
         <Dialog.Content
           data-iven-theme={dark ? 'dark' : 'light'}
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-[91] mx-auto max-w-xl rounded-t-2xl p-4 font-ui sm:bottom-auto sm:top-[14vh] sm:rounded-2xl"
+          className="fixed inset-x-0 bottom-0 z-[91] mx-auto max-w-xl rounded-t-2xl p-4 sm:bottom-auto sm:top-[14vh] sm:rounded-2xl"
           style={{
             background: 'var(--iven-raised)',
             color: 'var(--iven-text)',

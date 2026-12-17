@@ -50,7 +50,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
         <Dialog.Content
           data-iven-theme={dark ? 'dark' : 'light'}
           aria-describedby={undefined}
-          className="fixed left-1/2 top-[max(12px,12vh)] z-[91] w-[94vw] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl font-ui"
+          className="fixed left-1/2 top-[max(12px,12vh)] z-[91] w-[94vw] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl"
           style={{ background: 'var(--iven-raised)', color: 'var(--iven-text)', boxShadow: '0 24px 70px rgba(0,0,0,0.35)' }}
         >
           <Dialog.Title className="sr-only">Search apps and tasks</Dialog.Title>

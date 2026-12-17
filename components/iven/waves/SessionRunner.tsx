@@ -125,7 +125,7 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
         </button>
         <div className="text-center">
           <div className="text-3xl">{emoji}</div>
-          <div className="text-white font-playfair text-lg font-bold">{label}</div>
+          <div className="text-white text-lg font-bold">{label}</div>
         </div>
         <div className="w-6" />
       </div>
@@ -133,7 +133,7 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
       {/* Overall step progress */}
       <div className="px-6">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-white/40 font-inter text-xs">Step {stepIndex + 1} of {steps.length}</span>
+          <span className="text-white/40 text-xs">Step {stepIndex + 1} of {steps.length}</span>
         </div>
         <div className="w-full bg-white/10 rounded-full h-1 mb-6">
           <div className="bg-gold h-1 rounded-full transition-all duration-500" style={{ width: `${progress * 100}%` }} />
@@ -144,13 +144,13 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
       <div className="flex-1 overflow-y-auto px-6">
         {step.kind === 'timed' && (
           <div className="flex flex-col items-center">
-            <div className="font-mono text-8xl font-bold text-white tracking-tight tabular-nums">
+            <div className="text-8xl font-bold text-white tracking-tight tabular-nums">
               {formatMmSs(timeLeft)}
             </div>
-            <p className="text-white/70 font-inter text-base text-center mt-6 leading-relaxed max-w-xs">{step.text}</p>
+            <p className="text-white/70 text-base text-center mt-6 leading-relaxed max-w-xs">{step.text}</p>
             <button
               onClick={() => setRunning(r => !r)}
-              className="mt-8 px-8 py-2 rounded-full border border-white/20 text-white font-inter text-sm hover:bg-white/10 transition-colors inline-flex items-center gap-2"
+              className="mt-8 px-8 py-2 rounded-full border border-white/20 text-white text-sm hover:bg-white/10 transition-colors inline-flex items-center gap-2"
             >
               {running ? <><Pause className="w-4 h-4" /> Pause</> : <><Play className="w-4 h-4" /> Resume</>}
             </button>
@@ -159,10 +159,10 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
 
         {step.kind === 'brush' && (
           <div className="flex flex-col items-center">
-            <div className="text-white/40 font-inter text-xs uppercase tracking-widest mb-1">{BRUSH_LABEL[step.brush]}</div>
-            <div className="text-gold font-playfair text-2xl font-bold mb-4">{WAVE_ANGLES[angleIndex]}</div>
+            <div className="text-white/40 text-xs uppercase tracking-widest mb-1">{BRUSH_LABEL[step.brush]}</div>
+            <div className="text-gold text-2xl font-bold mb-4">{WAVE_ANGLES[angleIndex]}</div>
 
-            <div className="font-mono text-7xl font-bold text-white tracking-tight tabular-nums">
+            <div className="text-7xl font-bold text-white tracking-tight tabular-nums">
               {angleCount}
               <span className="text-2xl text-white/40">/{step.strokesPerAngle}</span>
             </div>
@@ -179,12 +179,12 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
               ))}
             </div>
 
-            <p className="text-white/60 font-inter text-sm text-center mt-5 leading-relaxed max-w-xs">{step.text}</p>
+            <p className="text-white/60 text-sm text-center mt-5 leading-relaxed max-w-xs">{step.text}</p>
 
             {/* Tap counter */}
             <button
               onClick={() => setAngleCount(c => c + 1)}
-              className="mt-6 w-40 h-40 rounded-full bg-gold/15 border-2 border-gold text-gold font-inter font-semibold text-lg hover:bg-gold/25 active:scale-95 transition-all"
+              className="mt-6 w-40 h-40 rounded-full bg-gold/15 border-2 border-gold text-gold font-semibold text-lg hover:bg-gold/25 active:scale-95 transition-all"
             >
               Tap
             </button>
@@ -192,7 +192,7 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
             <div className="flex items-center gap-3 mt-6">
               <button
                 onClick={() => setAutoBrush(a => !a)}
-                className={`px-5 py-2 rounded-full border font-inter text-sm transition-colors ${
+                className={`px-5 py-2 rounded-full border text-sm transition-colors ${
                   autoBrush ? 'bg-gold border-gold text-white' : 'border-white/20 text-white hover:bg-white/10'
                 }`}
               >
@@ -200,7 +200,7 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
               </button>
               <button
                 onClick={nextAngle}
-                className="px-5 py-2 rounded-full border border-white/20 text-white font-inter text-sm hover:bg-white/10 transition-colors inline-flex items-center gap-1.5"
+                className="px-5 py-2 rounded-full border border-white/20 text-white text-sm hover:bg-white/10 transition-colors inline-flex items-center gap-1.5"
               >
                 {angleIndex >= WAVE_ANGLES.length - 1 ? 'Finish brush' : 'Next angle'}
                 <ChevronRight className="w-4 h-4" />
@@ -214,7 +214,7 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
             <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-6">
               <Check className="w-7 h-7 text-gold" />
             </div>
-            <p className="text-white/80 font-inter text-lg text-center leading-relaxed max-w-xs">{step.text}</p>
+            <p className="text-white/80 text-lg text-center leading-relaxed max-w-xs">{step.text}</p>
           </div>
         )}
       </div>
@@ -224,14 +224,14 @@ export default function SessionRunner({ emoji, label, steps, onCancel, onComplet
         {step.kind !== 'brush' && (
           <button
             onClick={advanceStep}
-            className="w-full bg-gold text-white font-inter font-semibold py-4 rounded-2xl text-base hover:bg-goldLight transition-colors"
+            className="w-full bg-gold text-white font-semibold py-4 rounded-2xl text-base hover:bg-goldLight transition-colors"
           >
             {isLast ? 'Complete Session' : 'Next Step'}
           </button>
         )}
         <button
           onClick={finish}
-          className="w-full text-white/40 font-inter text-sm hover:text-white/70 transition-colors"
+          className="w-full text-white/40 text-sm hover:text-white/70 transition-colors"
         >
           Finish &amp; save now
         </button>

@@ -29,7 +29,7 @@ export default function RangeToggle<T extends string = DateRange>({
           <button
             key={r.key}
             onClick={() => onChange(r.key)}
-            className="font-mono text-[11px] tracking-[1.4px] uppercase px-4 py-[7px] rounded-lg transition-all"
+            className="tabular-nums text-[11px] tracking-[0.06em] uppercase px-4 py-[7px] rounded-lg transition-all"
             style={{
               background: on ? 'var(--iven-accent)' : 'transparent',
               color: on ? 'var(--iven-bg)' : 'var(--iven-muted)',

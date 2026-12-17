@@ -78,20 +78,20 @@ export default function ReadingWidget() {
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', flex: 1 }}
     >
       <div className="flex justify-between items-center mb-4">
-        <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-accent)' }}>
           READING
         </div>
         <div className="flex items-baseline gap-1">
-          <span className="font-mono text-xl font-bold" style={{ color: 'var(--iven-accent)' }}>{loading ? '–' : streak}</span>
-          <span className="font-mono text-[9px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>DAY STREAK</span>
+          <span className="tabular-nums text-xl font-bold" style={{ color: 'var(--iven-accent)' }}>{loading ? '–' : streak}</span>
+          <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>DAY STREAK</span>
         </div>
       </div>
 
       <div className="flex items-baseline gap-1.5 mb-2">
-        <span className="font-mono text-3xl font-bold" style={{ color: 'var(--iven-text)' }}>
+        <span className="tabular-nums text-3xl font-bold" style={{ color: 'var(--iven-text)' }}>
           {loading ? '–' : minutesToday}
         </span>
-        <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>/ {goal} min today</span>
+        <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>/ {goal} min today</span>
       </div>
 
       <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--iven-grid)' }}>
@@ -100,7 +100,7 @@ export default function ReadingWidget() {
 
       <Link
         href="/apps/reading"
-        className="font-mono text-[9px] tracking-[1.5px] uppercase mt-3 self-end transition-colors"
+        className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-3 self-end transition-colors"
         style={{ color: 'var(--iven-muted)' }}
       >
         OPEN READING →

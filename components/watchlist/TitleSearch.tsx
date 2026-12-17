@@ -155,11 +155,11 @@ export default function TitleSearch({
           onKeyDown={onKeyDown}
           autoFocus={autoFocus}
           placeholder={placeholder}
-          className="flex-1 bg-transparent outline-none text-[14px] font-inter min-w-0"
+          className="flex-1 bg-transparent outline-none text-[14px] min-w-0"
           style={{ color: 'var(--iven-text)' }}
         />
         <kbd
-          className="hidden sm:block font-mono text-[10px] px-1.5 py-0.5 rounded"
+          className="hidden sm:block font-ui text-[11px] px-1.5 py-0.5 rounded"
           style={{ color: 'var(--iven-muted)', border: '1px solid var(--iven-grid)' }}
         >
           ENTER
@@ -172,15 +172,15 @@ export default function TitleSearch({
           style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}
         >
           {error && (
-            <div className="px-4 py-3 text-[13px] font-inter" style={{ color: '#B4533A' }}>{error}</div>
+            <div className="px-4 py-3 text-[13px]" style={{ color: '#B4533A' }}>{error}</div>
           )}
           {searching && results.length === 0 && (
-            <div className="flex items-center gap-2 px-4 py-3 text-[13px] font-inter" style={{ color: 'var(--iven-muted)' }}>
+            <div className="flex items-center gap-2 px-4 py-3 text-[13px]" style={{ color: 'var(--iven-muted)' }}>
               <Loader2 size={13} className="animate-spin" /> Searching TMDB…
             </div>
           )}
           {!error && !searching && results.length === 0 && (
-            <div className="px-4 py-3 text-[13px] font-inter" style={{ color: 'var(--iven-muted)' }}>
+            <div className="px-4 py-3 text-[13px]" style={{ color: 'var(--iven-muted)' }}>
               No matches on TMDB.
             </div>
           )}
@@ -207,18 +207,18 @@ export default function TitleSearch({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-inter text-[14px] font-medium truncate" style={{ color: 'var(--iven-text)' }}>
+                  <div className="text-[14px] font-medium truncate" style={{ color: 'var(--iven-text)' }}>
                     {r.title}
                   </div>
                   <div className="flex items-center gap-2 mt-0.5">
-                    <span className="font-mono text-[10px] uppercase tracking-[1.5px]" style={{ color: 'var(--iven-accent)' }}>
+                    <span className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-accent)' }}>
                       {KIND_LABELS[r.suggestedKind]}
                     </span>
                     {r.year && (
-                      <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>{r.year}</span>
+                      <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>{r.year}</span>
                     )}
                     {r.originalTitle && (
-                      <span className="font-inter text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>
+                      <span className="text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>
                         {r.originalTitle}
                       </span>
                     )}
@@ -227,7 +227,7 @@ export default function TitleSearch({
                 {showWatchingAction && (
                   <button
                     onClick={e => { e.stopPropagation(); choose(i, 'watching') }}
-                    className="hidden group-hover:flex items-center gap-1 font-mono text-[10px] uppercase tracking-[1px] px-2 py-1 rounded-md"
+                    className="hidden group-hover:flex items-center gap-1 tabular-nums text-[11px] uppercase tracking-[0.06em] px-2 py-1 rounded-md"
                     style={{ color: 'var(--iven-muted)', border: '1px solid var(--iven-grid)' }}
                     title="Add as Watching"
                   >
@@ -243,7 +243,7 @@ export default function TitleSearch({
                 tabIndex={-1}
                 onMouseEnter={() => setHighlight(titleOnlyIndex)}
                 onClick={() => choose(titleOnlyIndex)}
-                className="flex items-center gap-3 px-4 py-3 cursor-pointer text-[13px] font-inter"
+                className="flex items-center gap-3 px-4 py-3 cursor-pointer text-[13px]"
                 style={{
                   background: highlight === titleOnlyIndex ? 'var(--iven-surface)' : 'transparent',
                   borderTop: results.length ? '1px solid var(--iven-grid)' : undefined,

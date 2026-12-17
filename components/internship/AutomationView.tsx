@@ -12,7 +12,7 @@ const OK = '#7C8C5A'
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-2xl p-5" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}>
-      <div className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
         {title}
       </div>
       {children}
@@ -136,7 +136,7 @@ export default function AutomationView() {
             value={draft}
             onChange={e => setDraft(e.target.value)}
             spellCheck={false}
-            style={{ minHeight: 420, fontFamily: 'var(--font-mono, monospace)', fontSize: 12, lineHeight: 1.55 }}
+            style={{ minHeight: 420, fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12, lineHeight: 1.55 }}
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -175,7 +175,7 @@ export default function AutomationView() {
                 <span className="flex items-center gap-1.5"><RotateCcw size={12} /> Load Default</span>
               </Button>
             )}
-            <span className="font-mono text-[10px] ml-auto" style={{ color: 'var(--iven-muted)' }}>
+            <span className="tabular-nums text-[11px] ml-auto" style={{ color: 'var(--iven-muted)' }}>
               {dirty
                 ? 'Unsaved changes'
                 : state.is_default
@@ -200,7 +200,7 @@ export default function AutomationView() {
               <KeyRound size={14} style={{ color: 'var(--iven-accent)' }} />
               {state.key_hint ? (
                 <>
-                  Key ending in <span className="font-mono">{state.key_hint}</span>
+                  Key ending in <span className="tabular-nums">{state.key_hint}</span>
                   {state.key_created_at && (
                     <span style={{ color: 'var(--iven-muted)' }}>· created {formatDateTime(state.key_created_at)}</span>
                   )}
@@ -250,7 +250,7 @@ export default function AutomationView() {
                   href="https://claude.ai/code/routines"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-mono text-[11px] font-semibold tracking-[1px] uppercase rounded-lg px-3.5 py-2"
+                  className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-3.5 py-2"
                   style={{ border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
                 >
                   Open Claude Routines
@@ -272,7 +272,7 @@ export default function AutomationView() {
                   {['When', 'Sent', 'Added', 'Duplicates', 'Too old', 'Wrong season', 'Expired removed', 'Failed sources'].map(h => (
                     <th
                       key={h}
-                      className="text-left font-mono text-[9px] font-semibold tracking-[1px] uppercase px-2 py-2 whitespace-nowrap"
+                      className="text-left tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase px-2 py-2 whitespace-nowrap"
                       style={{ color: 'var(--iven-muted)' }}
                     >
                       {h}
@@ -286,15 +286,15 @@ export default function AutomationView() {
                     <td className="px-2 py-2 text-[12px] whitespace-nowrap" style={{ color: 'var(--iven-text)' }}>
                       {formatDateTime(r.created_at)}
                     </td>
-                    <td className="px-2 py-2 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.candidates}</td>
-                    <td className="px-2 py-2 font-mono text-[12px] font-semibold" style={{ color: r.inserted > 0 ? OK : 'var(--iven-muted)' }}>
+                    <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.candidates}</td>
+                    <td className="px-2 py-2 tabular-nums text-[12px] font-semibold" style={{ color: r.inserted > 0 ? OK : 'var(--iven-muted)' }}>
                       {r.inserted}
                       {r.capped && <span style={{ color: WARN }} title="More new postings were found than the 50-per-scan cap allows"> · capped</span>}
                     </td>
-                    <td className="px-2 py-2 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_duplicates}</td>
-                    <td className="px-2 py-2 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_stale}</td>
-                    <td className="px-2 py-2 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_season}</td>
-                    <td className="px-2 py-2 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.pruned_expired}</td>
+                    <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_duplicates}</td>
+                    <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_stale}</td>
+                    <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_season}</td>
+                    <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.pruned_expired}</td>
                     <td
                       className="px-2 py-2 text-[12px] max-w-[220px] truncate"
                       style={{ color: r.failed_sources.length ? WARN : 'var(--iven-muted)' }}

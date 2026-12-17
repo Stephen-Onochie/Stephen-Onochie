@@ -81,7 +81,7 @@ function Section({
   if (items.length === 0) return null
   return (
     <div>
-      <div className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mb-3" style={{ color: 'var(--iven-accent)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-3" style={{ color: 'var(--iven-accent)' }}>
         {title}
       </div>
       <div className="flex flex-col gap-2">
@@ -104,7 +104,7 @@ function Section({
                 </span>
                 <Pill>{INTERVIEW_TYPE_LABELS[iv.type]}</Pill>
                 {iv.conflict && (
-                  <span className="flex items-center gap-1 font-mono text-[10px] font-semibold" style={{ color: '#A8743B' }}>
+                  <span className="flex items-center gap-1 tabular-nums text-[11px] font-semibold" style={{ color: '#A8743B' }}>
                     <AlertTriangle size={11} /> CONFLICT
                   </span>
                 )}
@@ -113,7 +113,7 @@ function Section({
                 {iv.app?.role_title}
               </div>
             </div>
-            <div className="text-[12px] font-mono whitespace-nowrap" style={{ color: 'var(--iven-text)' }}>
+            <div className="text-[12px] tabular-nums whitespace-nowrap" style={{ color: 'var(--iven-text)' }}>
               {formatDateTime(iv.scheduled_at)}
             </div>
           </div>

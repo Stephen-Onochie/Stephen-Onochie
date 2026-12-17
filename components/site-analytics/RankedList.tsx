@@ -11,7 +11,7 @@ export interface RankedItem {
 export default function RankedList({ items, emptyLabel }: { items: RankedItem[]; emptyLabel: string }) {
   if (items.length === 0) {
     return (
-      <div className="font-mono text-[11px] py-6 text-center" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] py-6 text-center" style={{ color: 'var(--iven-muted)' }}>
         {emptyLabel}
       </div>
     )
@@ -22,10 +22,10 @@ export default function RankedList({ items, emptyLabel }: { items: RankedItem[];
       {items.map(item => (
         <li key={item.key} className="flex flex-col gap-1">
           <div className="flex items-baseline justify-between gap-3">
-            <span className="font-inter text-[13px] truncate" style={{ color: 'var(--iven-text)' }} title={item.label}>
+            <span className="text-[13px] truncate" style={{ color: 'var(--iven-text)' }} title={item.label}>
               {item.label}
             </span>
-            <span className="font-mono text-[11px] shrink-0" style={{ color: 'var(--iven-muted)' }}>
+            <span className="tabular-nums text-[11px] shrink-0" style={{ color: 'var(--iven-muted)' }}>
               {item.detail && <span className="mr-2">{item.detail}</span>}
               <span className="font-semibold" style={{ color: 'var(--iven-text)' }}>
                 {item.value.toLocaleString()}

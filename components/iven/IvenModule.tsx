@@ -24,14 +24,14 @@ export default function IvenModule({ title, right, children, dark }: IvenModuleP
       <div className="mb-5 sm:mb-6">
         {number && (
           <div
-            className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[3px]"
+            className="mb-2 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em]"
             style={{ color: 'var(--iven-accent)' }}
           >
             MODULE {String(number).padStart(2, '0')}
           </div>
         )}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <h1 className="m-0 font-playfair text-[26px] font-bold sm:text-[32px]" style={{ color: 'var(--iven-text)' }}>
+          <h1 className="m-0 text-[26px] font-bold sm:text-[32px]" style={{ color: 'var(--iven-text)' }}>
             {title}
           </h1>
           <div className="h-px min-w-6 flex-1" style={{ background: 'var(--iven-grid)' }} />

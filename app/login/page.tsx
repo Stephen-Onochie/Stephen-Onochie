@@ -1,10 +1,11 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { inter, playfair } from '@/lib/fonts-public'
 import LoginForm from '@/components/auth/LoginForm'
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-beige flex flex-col items-center justify-center px-6 py-24">
+    <main className={`${inter.variable} ${playfair.variable} font-inter min-h-screen bg-beige flex flex-col items-center justify-center px-6 py-24`}>
       <div className="w-full max-w-md text-center">
         <Link
           href="/"

@@ -52,7 +52,7 @@ Planned apps: business dashboard (agency/startup stats).
 
 ## Family Trip Page
 
-`/trip` (`app/trip/page.tsx`, styles in `app/trip/trip.css`) is an unlisted, public pitch page for the family's Christmas 2026 trip: not linked from the portfolio, `noindex`, and disallowed in `app/robots.ts`. All copy, picks and prices live in `lib/trip/data.ts`; totals are computed by `totals()`, so a price change is one edit there. Each cost item is tagged `live` (a price checked on the date in `TRIP.pricedOn`) or `est`. Photos are Unsplash files in `public/trip/` with metadata stripped. Type is deliberately not the site's Inter/Playfair/JetBrains Mono: the page loads Big Shoulders (titles and prices) and Hanken Grotesk (body) itself, and prices are meant to be the loudest thing on screen. No family names or photos belong on this page.
+`/trip` (`app/trip/page.tsx`, styles in `app/trip/trip.css`) is an unlisted, public pitch page for the family's Christmas 2026 trip: not linked from the portfolio, `noindex`, and disallowed in `app/robots.ts`. All copy, picks and prices live in `lib/trip/data.ts`; totals are computed by `totals()`, so a price change is one edit there. Each cost item is tagged `live` (a price checked on the date in `TRIP.pricedOn`) or `est`. Photos are Unsplash files in `public/trip/` with metadata stripped. Type is deliberately its own: the page loads Big Shoulders (titles and prices) and Hanken Grotesk (body) itself, and prices are meant to be the loudest thing on screen. No family names or photos belong on this page.
 
 ## Christmas Wishlist
 
@@ -158,11 +158,13 @@ Automated Summer 2027 internship discovery for the Internship Tracker. Split int
 
 ## Customizable Dashboard
 
-The IVEN home (`/apps`, `components/iven/dashboard/DashboardHome.tsx`) is a free-form canvas: each widget has a pixel x/y/w/h, dragged with native pointer events.
+The IVEN home (`/apps`, `components/iven/dashboard/DashboardHome.tsx`) is a free-form canvas: each widget has a pixel x/y/w/h on a 1288px canvas, always drawn centred. All placement math is pure and unit-tested in `lib/dashboard/geometry.ts`.
+
+- **Editing (`DashboardCanvas.tsx`):** free dragging with magnets to neighbours' edges and 16px gaps (Alt turns them off). Widgets never overlap: a drop slides to the nearest open spot, dropping squarely on another swaps the two, growing one pushes what's below down. Nothing else moves by itself; an auto-rearranging grid was tried and rejected, and lining everything up only happens on "Tidy up". Undo/redo, arrow keys, autosave, Cancel restores.
 
 - **Widget registry:** `components/iven/dashboard/registry.tsx` lists every widget (id, label, component, default geometry). Add a widget by adding an entry; widgets self-fetch their own data and must look right at any width.
 - **Persistence:** layout + enabled-widget set saved (debounced) to `dashboard_layouts`; `lib/dashboard/layout.ts` loads/reconciles (drops removed widgets, slots new ones).
-- **Small screens:** when the container is narrower than the saved layout (phones, iPads), `useFlowColumns` switches to one or two stacked columns in reading order. The saved layout is left alone and editing is offered only where it fits.
+- **Small screens:** when the container is narrower than the saved layout (phones, iPads), the widgets stack in one or two columns and Edit layout becomes a sortable list (`FlowEditor.tsx`) saved as `order`; the desktop positions are left alone.
 
 ## IVEN
 
@@ -176,7 +178,7 @@ IVEN is the live private app shell — a JARVIS-style personal OS replacing the 
 - **Module chrome:** `components/iven/IvenModule.tsx` — eyebrow, title, rule. The module number comes from the app's place in `NAV_APPS`; never type one.
 - **Dashboard:** `app/apps/page.tsx` + `components/iven/dashboard/` — live widgets: clock hero, todo, standing timer, waves streak, weather, stocks/markets
 - **CSS tokens:** `--iven-bg/surface/border/text/muted/accent/grid` plus `--iven-soft` (readable secondary text; `muted` is under AA contrast), `--iven-hair` (dividers), `--iven-raised` (sheets, popovers, inputs), `--iven-late` in `globals.css`, toggled by `data-iven-theme="dark"` on the shell root and on every portal
-- **Fonts:** Hanken Grotesk (`font-ui`) for Todo, the shell's overlays and any new UI. Inter (`font-inter`), Playfair Display (`font-playfair`) and JetBrains Mono (`font-mono`) are in the older modules; Stephen does not want that look on new work.
+- **Font:** Hanken Grotesk everywhere in the private apps and emails (`lib/fonts.ts`, the `<body>` default, so no class is needed). Never add a second typeface there; `font-mono` is the device's code font, for code and pasted commands only. Numbers get `tabular-nums`. **The public side keeps its own type** (`lib/fonts-public.ts`, `PortfolioShell`): Stephen asked for it to stay as it was, so don't restyle it to match. Full rules in `DESIGN.md`.
 - **Native Clock module** forces dark theme via `data-iven-theme="dark"` on its wrapper div; uses `--nc-*` CSS vars internally
 - **Default weather location:** Avon, Indiana — hardcoded fallback in `lib/native-clock/weather.ts` (`getDefaultCoordinates`); overridable via `NATIVE_CLOCK_LAT/LON/LOCATION` env vars
 - **Stocks API** returns `{ quotes: [] }` — widgets must read `data.quotes`, not `data.stocks`

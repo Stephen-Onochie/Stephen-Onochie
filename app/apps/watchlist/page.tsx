@@ -266,7 +266,7 @@ export default function WatchlistPage() {
         <button
           onClick={() => setPickOpen(true)}
           disabled={!statusCounts.watchlist}
-          className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] uppercase tracking-[1.5px] px-3 py-2 rounded-lg disabled:opacity-50"
+          className="flex items-center gap-1.5 whitespace-nowrap tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-2 rounded-lg disabled:opacity-50"
           style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
         >
           <Shuffle size={13} /> Pick for me
@@ -290,7 +290,7 @@ export default function WatchlistPage() {
               <button
                 key={s}
                 onClick={() => setStatus(s)}
-                className="font-mono text-[11px] uppercase tracking-[2px] pb-2.5 -mb-px transition-colors"
+                className="tabular-nums text-[11px] uppercase tracking-[0.06em] pb-2.5 -mb-px transition-colors"
                 style={{
                   color: status === s ? 'var(--iven-text)' : 'var(--iven-muted)',
                   borderBottom: `2px solid ${status === s ? 'var(--iven-accent)' : 'transparent'}`,
@@ -310,7 +310,7 @@ export default function WatchlistPage() {
             <select
               value={sort}
               onChange={e => setSort(e.target.value as SortKey)}
-              className="font-mono text-[11px] uppercase tracking-[1px] px-2.5 py-1.5 rounded-lg outline-none"
+              className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-2.5 py-1.5 rounded-lg outline-none"
               style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
             >
               {SORTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -330,7 +330,7 @@ export default function WatchlistPage() {
             style={{ border: '1px dashed var(--iven-grid)' }}
           >
             <Clapperboard size={26} style={{ color: 'var(--iven-accent)' }} />
-            <p className="font-inter text-[14px] max-w-sm" style={{ color: 'var(--iven-muted)' }}>
+            <p className="text-[14px] max-w-sm" style={{ color: 'var(--iven-muted)' }}>
               {kind === 'all' ? EMPTY_COPY[status] : `No ${KIND_LABELS[kind].toLowerCase()} titles in ${STATUS_LABELS[status]}.`}
             </p>
           </div>
@@ -347,8 +347,8 @@ export default function WatchlistPage() {
           </div>
         )}
 
-        <footer className="pt-6 mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-inter text-[11px]" style={{ borderTop: '1px solid var(--iven-grid)', color: 'var(--iven-muted)' }}>
-          <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="font-mono font-semibold tracking-[1px]" style={{ color: 'var(--iven-accent)' }}>
+        <footer className="pt-6 mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style={{ borderTop: '1px solid var(--iven-grid)', color: 'var(--iven-muted)' }}>
+          <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="tabular-nums font-semibold tracking-[0.06em]" style={{ color: 'var(--iven-accent)' }}>
             TMDB
           </a>
           <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
@@ -380,7 +380,7 @@ export default function WatchlistPage() {
 
       {toast && (
         <div
-          className="fixed bottom-[calc(1.5rem+var(--iven-dock))] left-1/2 -translate-x-1/2 z-[80] font-inter text-[13px] px-4 py-2.5 rounded-xl shadow-xl"
+          className="fixed bottom-[calc(1.5rem+var(--iven-dock))] left-1/2 -translate-x-1/2 z-[80] text-[13px] px-4 py-2.5 rounded-xl shadow-xl"
           style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
           role="status"
         >

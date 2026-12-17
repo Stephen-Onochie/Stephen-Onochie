@@ -31,10 +31,10 @@ export default function StocksWidget() {
     >
       <div className="flex justify-between items-end mb-4">
         <div>
-          <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase mb-1" style={{ color: 'var(--iven-accent)' }}>MARKETS</div>
-          <div className="font-playfair font-bold text-xl" style={{ color: 'var(--iven-text)' }}>Watchlist</div>
+          <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-1" style={{ color: 'var(--iven-accent)' }}>MARKETS</div>
+          <div className="font-bold text-xl" style={{ color: 'var(--iven-text)' }}>Watchlist</div>
         </div>
-        <span className="font-mono text-[9.5px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>DELAYED · 15M</span>
+        <span className="tabular-nums text-[9.5px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>DELAYED · 15M</span>
       </div>
       {loading ? (
         <div className="space-y-2">
@@ -43,7 +43,7 @@ export default function StocksWidget() {
           ))}
         </div>
       ) : stocks.length === 0 ? (
-        <div className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>UNAVAILABLE</div>
+        <div className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>UNAVAILABLE</div>
       ) : (
         <div className="grid grid-cols-2 gap-x-6">
           {stocks.map(s => {
@@ -57,13 +57,13 @@ export default function StocksWidget() {
                 className="flex items-center gap-3 py-2"
                 style={{ borderTop: '1px solid var(--iven-grid)' }}
               >
-                <span className="font-mono text-[13px] font-bold tracking-[0.5px]" style={{ color: 'var(--iven-text)', width: 50 }}>
+                <span className="tabular-nums text-[13px] font-bold tracking-[0.5px]" style={{ color: 'var(--iven-text)', width: 50 }}>
                   {s.symbol}
                 </span>
-                <span className="font-mono text-[13px] ml-auto" style={{ color: 'var(--iven-muted)' }}>
+                <span className="tabular-nums text-[13px] ml-auto" style={{ color: 'var(--iven-muted)' }}>
                   {typeof s.price === 'number' ? s.price.toFixed(2) : s.price}
                 </span>
-                <span className="font-mono text-[12px] font-semibold" style={{ color: chgColor, width: 56, textAlign: 'right' }}>
+                <span className="tabular-nums text-[12px] font-semibold" style={{ color: chgColor, width: 56, textAlign: 'right' }}>
                   {chgStr}
                 </span>
               </div>

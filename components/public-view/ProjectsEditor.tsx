@@ -116,7 +116,7 @@ export default function ProjectsEditor({ supabase }: { supabase: SupabaseClient 
               draft: { ...EMPTY_DRAFT, sort_order: (rows.at(-1)?.sort_order ?? -10) + 10 },
             })
           }
-          className="shrink-0 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] px-3 py-2 rounded"
+          className="shrink-0 flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-2 rounded"
           style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
         >
           <Plus size={13} /> New project
@@ -170,12 +170,12 @@ export default function ProjectsEditor({ supabase }: { supabase: SupabaseClient 
                 <div className="text-[14px] font-medium truncate" style={{ color: 'var(--iven-text)' }}>
                   {row.title}
                 </div>
-                <div className="font-mono text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>
+                <div className="tabular-nums text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>
                   /work/{row.slug}
                 </div>
               </button>
               <span
-                className="font-mono text-[10px] uppercase tracking-[1px] px-2 py-1 rounded"
+                className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-2 py-1 rounded"
                 style={
                   row.published
                     ? { background: 'var(--iven-accent)', color: '#2C1F0E' }
@@ -186,7 +186,7 @@ export default function ProjectsEditor({ supabase }: { supabase: SupabaseClient 
               </span>
               <button
                 onClick={() => setEditing({ id: row.id, draft: toDraft(row) })}
-                className="font-mono text-[11px] uppercase tracking-[1px] px-3 py-1.5 rounded"
+                className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-1.5 rounded"
                 style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
               >
                 Edit
@@ -343,7 +343,7 @@ function ProjectForm({
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={discard}
-          className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px]"
+          className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em]"
           style={{ color: 'var(--iven-muted)' }}
         >
           <ArrowLeft size={13} /> All projects
@@ -353,7 +353,7 @@ function ProjectForm({
             href={`/work/${editing.draft.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px]"
+            className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em]"
             style={{ color: 'var(--iven-muted)' }}
           >
             <ExternalLink size={13} /> View page
@@ -453,7 +453,7 @@ function ProjectForm({
           <button
             type="button"
             onClick={() => setPreview(p => !p)}
-            className="font-mono text-[10px] uppercase tracking-[1px]"
+            className="tabular-nums text-[11px] uppercase tracking-[0.06em]"
             style={{ color: 'var(--iven-accent)' }}
           >
             {preview ? 'Edit' : 'Preview'}
@@ -556,7 +556,7 @@ function ProjectForm({
         <button
           onClick={save}
           disabled={!canSave}
-          className="font-mono text-[11px] uppercase tracking-[1px] px-4 py-2 rounded disabled:opacity-50"
+          className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-4 py-2 rounded disabled:opacity-50"
           style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
         >
           {busy === 'save' ? (
@@ -572,7 +572,7 @@ function ProjectForm({
         <button
           onClick={discard}
           disabled={busy !== null}
-          className="font-mono text-[11px] uppercase tracking-[1px] px-4 py-2 rounded"
+          className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-4 py-2 rounded"
           style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
         >
           Cancel
@@ -581,7 +581,7 @@ function ProjectForm({
           <button
             onClick={remove}
             disabled={busy !== null}
-            className="ml-auto flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] px-3 py-2 rounded"
+            className="ml-auto flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-2 rounded"
             style={{ color: '#B4532A' }}
           >
             <Trash2 size={13} /> Delete
@@ -637,7 +637,7 @@ function Panel({ title, right, children }: { title: string; right?: React.ReactN
   return (
     <div className="rounded-xl p-5" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}>
       <div className="flex items-center justify-between mb-4">
-        <div className="font-mono text-[10px] uppercase tracking-[2px]" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-accent)' }}>
           {title}
         </div>
         {right}
@@ -660,7 +660,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-mono uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+      <span className="text-[12px] tabular-nums uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </span>
       {children}
@@ -722,7 +722,7 @@ function TextArea({
       value={value}
       onChange={e => onChange(e.target.value)}
       rows={rows}
-      className={`w-full text-[13px] leading-relaxed px-3 py-2 rounded outline-none resize-y ${mono ? 'font-mono' : ''}`}
+      className={`w-full text-[13px] leading-relaxed px-3 py-2 rounded outline-none resize-y ${mono ? 'tabular-nums' : ''}`}
       style={inputStyle}
     />
   )
@@ -742,7 +742,7 @@ function SmallButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] px-3 py-1.5 rounded disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-1.5 rounded disabled:opacity-50"
       style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
     >
       {children}

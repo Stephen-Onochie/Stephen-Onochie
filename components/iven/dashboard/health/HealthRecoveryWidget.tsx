@@ -30,31 +30,31 @@ export default function HealthRecoveryWidget() {
       className="rounded-[18px] p-6 flex flex-col h-full"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
-      <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
         RECOVERY
       </div>
 
       <div className="flex-1 flex items-center justify-around gap-4">
         <div className="text-center">
-          <div className="font-mono text-3xl font-bold" style={{ color: 'var(--iven-text)' }}>
+          <div className="tabular-nums text-3xl font-bold" style={{ color: 'var(--iven-text)' }}>
             {loading ? '–' : latestHrv ?? '–'}
           </div>
-          <div className="font-mono text-[9px] tracking-[1.5px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] tracking-[0.06em] mt-1" style={{ color: 'var(--iven-muted)' }}>
             HRV · MS
           </div>
         </div>
         <div className="w-px self-stretch" style={{ background: 'var(--iven-grid)' }} />
         <div className="text-center">
-          <div className="font-mono text-3xl font-bold" style={{ color: 'var(--iven-text)' }}>
+          <div className="tabular-nums text-3xl font-bold" style={{ color: 'var(--iven-text)' }}>
             {loading ? '–' : latestRhr ?? '–'}
           </div>
-          <div className="font-mono text-[9px] tracking-[1.5px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] tracking-[0.06em] mt-1" style={{ color: 'var(--iven-muted)' }}>
             RHR · BPM
           </div>
         </div>
       </div>
 
-      <Link href="/apps/health" className="font-mono text-[9px] tracking-[1.5px] uppercase mt-3 self-end" style={{ color: 'var(--iven-muted)' }}>
+      <Link href="/apps/health" className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-3 self-end" style={{ color: 'var(--iven-muted)' }}>
         VIEW HEALTH →
       </Link>
     </div>

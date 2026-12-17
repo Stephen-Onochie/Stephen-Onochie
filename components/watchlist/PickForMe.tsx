@@ -70,7 +70,7 @@ export default function PickForMe({
           style={{ background: 'var(--iven-bg)', color: 'var(--iven-text)', border: '1px solid var(--iven-grid)' }}
         >
           <div className="flex items-center justify-between mb-5">
-            <Dialog.Title className="font-playfair font-bold text-[26px] m-0">Pick for me</Dialog.Title>
+            <Dialog.Title className="font-bold text-[26px] m-0">Pick for me</Dialog.Title>
             <Dialog.Close asChild>
               <button aria-label="Close" style={{ color: 'var(--iven-muted)' }}><X size={18} /></button>
             </Dialog.Close>
@@ -95,11 +95,11 @@ export default function PickForMe({
             <div className="rounded-xl p-4 flex gap-4" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}>
               <Poster url={pick.poster_url} title={pick.title} className="w-[96px] flex-shrink-0 rounded-lg" />
               <div className="min-w-0 flex flex-col">
-                <div className="font-mono text-[10px] uppercase tracking-[2px]" style={{ color: 'var(--iven-accent)' }}>
+                <div className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-accent)' }}>
                   {KIND_LABELS[pick.kind]}
                 </div>
-                <div className="font-playfair font-bold text-[20px] leading-tight mt-1">{pick.title}</div>
-                <div className="font-mono text-[11px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+                <div className="font-bold text-[20px] leading-tight mt-1">{pick.title}</div>
+                <div className="tabular-nums text-[11px] mt-1" style={{ color: 'var(--iven-muted)' }}>
                   {[
                     pick.year,
                     formatRuntime(pick.details?.runtimeMinutes),
@@ -107,14 +107,14 @@ export default function PickForMe({
                   ].filter(Boolean).join(' · ')}
                 </div>
                 {pick.details?.overview && (
-                  <p className="font-inter text-[12px] leading-relaxed mt-2 line-clamp-4" style={{ color: 'var(--iven-text)' }}>
+                  <p className="text-[12px] leading-relaxed mt-2 line-clamp-4" style={{ color: 'var(--iven-text)' }}>
                     {pick.details.overview}
                   </p>
                 )}
               </div>
             </div>
           ) : (
-            <div className="rounded-xl p-6 text-center font-inter text-[13px]" style={{ background: 'var(--iven-surface)', color: 'var(--iven-muted)' }}>
+            <div className="rounded-xl p-6 text-center text-[13px]" style={{ background: 'var(--iven-surface)', color: 'var(--iven-muted)' }}>
               Nothing on your watchlist fits those filters.
             </div>
           )}
@@ -123,7 +123,7 @@ export default function PickForMe({
             <button
               onClick={() => roll(pickId)}
               disabled={pool.length < 2}
-              className="flex-1 flex items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.5px] py-2.5 rounded-lg disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] py-2.5 rounded-lg disabled:opacity-50"
               style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
             >
               <Shuffle size={13} /> Another
@@ -131,7 +131,7 @@ export default function PickForMe({
             <button
               onClick={() => pick && onShowDetails(pick)}
               disabled={!pick}
-              className="flex items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.5px] px-4 py-2.5 rounded-lg disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-4 py-2.5 rounded-lg disabled:opacity-50"
               style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
             >
               <Info size={13} /> Details
@@ -139,13 +139,13 @@ export default function PickForMe({
             <button
               onClick={() => pick && onStart(pick)}
               disabled={!pick}
-              className="flex-1 flex items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.5px] py-2.5 rounded-lg disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] py-2.5 rounded-lg disabled:opacity-50"
               style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
             >
               <Play size={13} /> Start watching
             </button>
           </div>
-          <div className="font-mono text-[10px] mt-3 text-center" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] mt-3 text-center" style={{ color: 'var(--iven-muted)' }}>
             {pool.length} on your watchlist match
           </div>
         </Dialog.Content>

@@ -1,7 +1,7 @@
 // Proof-of-life email for the ingestion routine. Sent server-side by
 // /api/internship/ingest when the routine posts with first_run=true (the first
 // scan of the day), so the inbox confirms the routine ran. Personal-website
-// branding: warm beige/gold theme, Playfair heading.
+// branding: warm beige/gold theme, Hanken Grotesk.
 
 import type { IngestResponse } from '@/types/internship'
 import { unsubscribeUrl } from './unsubscribe'
@@ -27,10 +27,10 @@ export function buildIngestEmail(summary: IngestResponse, userId: string, runAt:
   })
 
   const html = `<!DOCTYPE html>
-<html><body style="margin:0;padding:0;background:#F5F0E8;font-family:Inter,Helvetica,Arial,sans-serif;">
+<html><body style="margin:0;padding:0;background:#F5F0E8;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:32px 24px;">
     <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#C9A84C;font-weight:700;">Stephen Onochie · Internship Tracker</div>
-    <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#2C1F0E;margin:6px 0 4px;">Ingestion ran</h1>
+    <h1 style="font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em;color:#2C1F0E;margin:6px 0 4px;">Ingestion ran</h1>
     <p style="color:#8C7355;font-size:13px;margin:0 0 20px;">Daily automated scan · ${when}</p>
 
     <div style="background:#EDE8DC;border:1px solid #E2C97E;border-radius:14px;padding:18px;">

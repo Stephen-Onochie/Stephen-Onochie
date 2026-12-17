@@ -28,7 +28,7 @@ export default function MobileNav({ order }: { order: string[] }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 flex font-ui md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex md:hidden"
       style={{
         background: 'var(--iven-bg)',
         borderTop: '1px solid var(--iven-hair)',
@@ -67,7 +67,7 @@ export default function MobileNav({ order }: { order: string[] }) {
           <Dialog.Content
             data-iven-theme={dark ? 'dark' : 'light'}
             aria-describedby={undefined}
-            className="fixed inset-x-0 bottom-0 z-[81] max-h-[86dvh] overflow-y-auto rounded-t-2xl px-4 pt-4 font-ui"
+            className="fixed inset-x-0 bottom-0 z-[81] max-h-[86dvh] overflow-y-auto rounded-t-2xl px-4 pt-4"
             style={{
               background: 'var(--iven-raised)',
               color: 'var(--iven-text)',

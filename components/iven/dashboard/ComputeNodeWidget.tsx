@@ -22,7 +22,7 @@ export default function ComputeNodeWidget() {
   return (
     <Link
       href={row ? '/apps/compute-node?tab=metrics' : '/apps/compute-node?tab=settings'}
-      className="flex h-full flex-col rounded-[18px] p-6 font-ui"
+      className="flex h-full flex-col rounded-[18px] p-6"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
     >
       <div className="flex items-baseline justify-between gap-3">

@@ -19,13 +19,13 @@ const card: React.CSSProperties = {
   border: '1px solid var(--iven-grid)',
   borderRadius: 14,
 }
-const label: React.CSSProperties = { color: 'var(--iven-muted)', letterSpacing: '2px' }
+const label: React.CSSProperties = { color: 'var(--iven-muted)', letterSpacing: '0.06em' }
 const field: React.CSSProperties = {
   background: 'var(--iven-bg)',
   border: '1px solid var(--iven-muted)',
   color: 'var(--iven-text)',
 }
-const fieldClass = 'w-full px-3 py-2.5 rounded-lg font-inter text-[15px]'
+const fieldClass = 'w-full px-3 py-2.5 rounded-lg text-[15px]'
 const iconButton = 'inline-flex items-center justify-center w-10 h-10 rounded-lg disabled:opacity-30'
 
 const emptyDraft = (category: WishlistCategoryId): WishlistItemDraft => ({
@@ -117,7 +117,7 @@ function ItemForm({
       }}
     >
       <label className="grid gap-1 sm:col-span-2">
-        <span className="font-mono text-[10px] font-semibold uppercase" style={label}>Gift name</span>
+        <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>Gift name</span>
         <input
           autoFocus
           required
@@ -130,7 +130,7 @@ function ItemForm({
         />
       </label>
       <label className="grid gap-1">
-        <span className="font-mono text-[10px] font-semibold uppercase" style={label}>Brand</span>
+        <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>Brand</span>
         <input
           maxLength={80}
           value={draft.brand}
@@ -141,7 +141,7 @@ function ItemForm({
         />
       </label>
       <label className="grid gap-1">
-        <span className="font-mono text-[10px] font-semibold uppercase" style={label}>Price</span>
+        <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>Price</span>
         <input
           maxLength={40}
           value={draft.price}
@@ -152,7 +152,7 @@ function ItemForm({
         />
       </label>
       <label className="grid gap-1">
-        <span className="font-mono text-[10px] font-semibold uppercase" style={label}>Category</span>
+        <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>Category</span>
         <select
           value={draft.category}
           onChange={ev => set({ category: ev.target.value as WishlistCategoryId })}
@@ -165,7 +165,7 @@ function ItemForm({
         </select>
       </label>
       <label className="grid gap-1">
-        <span className="font-mono text-[10px] font-semibold uppercase" style={label}>Link (optional)</span>
+        <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>Link (optional)</span>
         <input
           inputMode="url"
           autoCapitalize="none"
@@ -179,7 +179,7 @@ function ItemForm({
         />
       </label>
       <div className="grid gap-1 sm:col-span-2">
-        <label htmlFor="gift-photo" className="font-mono text-[10px] font-semibold uppercase" style={label}>
+        <label htmlFor="gift-photo" className="tabular-nums text-[11px] font-semibold uppercase" style={label}>
           Photo (optional)
         </label>
         <div className="flex flex-wrap items-center gap-2">
@@ -202,18 +202,18 @@ function ItemForm({
             onClick={findPhoto}
             aria-label="Find a photo from the link"
             title="Find a photo from the link"
-            className="inline-flex grow sm:grow-0 items-center justify-center gap-1.5 h-[46px] px-3 rounded-lg font-inter text-sm disabled:opacity-40"
+            className="inline-flex grow sm:grow-0 items-center justify-center gap-1.5 h-[46px] px-3 rounded-lg text-sm disabled:opacity-40"
             style={{ color: 'var(--iven-text)', border: '1px solid var(--iven-muted)' }}
           >
             <Search size={15} aria-hidden="true" /> Find from link
           </button>
         </div>
-        <p role="status" className="font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>
+        <p role="status" className="text-xs" style={{ color: 'var(--iven-muted)' }}>
           {findNote ?? (isNew ? 'Leave this blank and the photo comes from the link.' : 'Find pulls the photo from the link again.')}
         </p>
       </div>
       <label className="grid gap-1 sm:col-span-2">
-        <span className="font-mono text-[10px] font-semibold uppercase" style={label}>
+        <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>
           Note for the buyer (color, fit, size)
         </span>
         <textarea
@@ -228,7 +228,7 @@ function ItemForm({
       </label>
 
       {error && (
-        <p role="alert" className="sm:col-span-2 font-inter text-sm" style={{ color: '#d9534f' }}>
+        <p role="alert" className="sm:col-span-2 text-sm" style={{ color: '#d9534f' }}>
           {error}
         </p>
       )}
@@ -237,7 +237,7 @@ function ItemForm({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-1.5 h-11 px-5 rounded-lg font-inter text-sm font-semibold disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 h-11 px-5 rounded-lg text-sm font-semibold disabled:opacity-60"
           style={{ background: 'var(--iven-accent)', color: 'var(--iven-bg)' }}
         >
           {saving ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Save gift
@@ -245,7 +245,7 @@ function ItemForm({
         <button
           type="button"
           onClick={onCancel}
-          className="h-11 px-4 rounded-lg font-inter text-sm"
+          className="h-11 px-4 rounded-lg text-sm"
           style={{ color: 'var(--iven-muted)', border: '1px solid var(--iven-grid)' }}
         >
           Cancel
@@ -424,7 +424,7 @@ export default function WishlistManagerPage() {
   if (loading) {
     return (
       <IvenModule title="Wishlist">
-        <div className="flex items-center gap-2 font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+        <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--iven-muted)' }}>
           <Loader2 size={16} className="animate-spin" /> Loading your list…
         </div>
       </IvenModule>
@@ -435,19 +435,19 @@ export default function WishlistManagerPage() {
     <IvenModule title="Wishlist">
       <div className="mx-auto w-full max-w-3xl">
         {loadError && (
-          <div className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: '#d9534f' }}>
+          <div className="mb-4 px-4 py-3 text-sm" style={{ ...card, color: '#d9534f' }}>
             Couldn&apos;t load the wishlist: {loadError}
           </div>
         )}
 
         <div className="p-4 mb-6 flex flex-wrap items-center gap-x-5 gap-y-3" style={card}>
           <div className="mr-auto">
-            <div className="font-mono text-[10px] font-semibold uppercase" style={label}>
+            <div className="tabular-nums text-[11px] font-semibold uppercase" style={label}>
               Christmas {WISHLIST_YEAR}
             </div>
-            <div className="mt-1 font-mono text-3xl font-bold tabular-nums" style={{ color: 'var(--iven-text)' }}>
+            <div className="mt-1 text-3xl font-bold tabular-nums" style={{ color: 'var(--iven-text)' }}>
               {items.length}
-              <span className="font-inter text-sm font-medium ml-1.5" style={{ color: 'var(--iven-muted)' }}>
+              <span className="text-sm font-medium ml-1.5" style={{ color: 'var(--iven-muted)' }}>
                 of about {WISHLIST_GOAL} gifts
               </span>
             </div>
@@ -455,7 +455,7 @@ export default function WishlistManagerPage() {
           <button
             type="button"
             onClick={copyLink}
-            className="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg font-inter text-sm font-semibold"
+            className="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg text-sm font-semibold"
             style={{ background: 'var(--iven-accent)', color: 'var(--iven-bg)' }}
           >
             {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? 'Copied' : 'Copy family link'}
@@ -464,7 +464,7 @@ export default function WishlistManagerPage() {
             href={WISHLIST_PATH}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg font-inter text-sm"
+            className="inline-flex items-center gap-1.5 h-11 px-4 rounded-lg text-sm"
             style={{ color: 'var(--iven-text)', border: '1px solid var(--iven-grid)' }}
           >
             <ExternalLink size={15} /> View page
@@ -473,7 +473,7 @@ export default function WishlistManagerPage() {
 
         <div role="status" aria-live="polite">
           {notice && (
-            <div className="mb-4 px-4 py-3 flex items-start gap-3 font-inter text-sm" style={{ ...card, color: 'var(--iven-text)' }}>
+            <div className="mb-4 px-4 py-3 flex items-start gap-3 text-sm" style={{ ...card, color: 'var(--iven-text)' }}>
               <span className="flex-1">{notice}</span>
               <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} style={{ color: 'var(--iven-muted)' }}>
                 <X size={16} />
@@ -484,14 +484,14 @@ export default function WishlistManagerPage() {
 
         <section className="mb-8" aria-labelledby="sizes-heading">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 mb-2">
-            <h2 id="sizes-heading" className="font-playfair font-bold text-xl whitespace-nowrap" style={{ color: 'var(--iven-text)' }}>
+            <h2 id="sizes-heading" className="font-bold text-xl whitespace-nowrap" style={{ color: 'var(--iven-text)' }}>
               My sizes
             </h2>
-            <span className="font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>Shown at the top of the family page</span>
+            <span className="text-xs" style={{ color: 'var(--iven-muted)' }}>Shown at the top of the family page</span>
           </div>
           <div className="p-4 grid gap-2" style={card}>
             {sizes.length === 0 && (
-              <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+              <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>
                 No sizes yet. Add tees and shoes so nobody has to ask.
               </p>
             )}
@@ -531,7 +531,7 @@ export default function WishlistManagerPage() {
                 type="button"
                 disabled={sizes.length >= MAX_SIZES}
                 onClick={() => setSizes(prev => [...prev, { label: '', value: '' }])}
-                className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg font-inter text-sm disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg text-sm disabled:opacity-40"
                 style={{ color: 'var(--iven-text)', border: '1px dashed var(--iven-muted)' }}
               >
                 <Plus size={15} /> Add a size
@@ -541,7 +541,7 @@ export default function WishlistManagerPage() {
                   type="button"
                   disabled={savingSizes}
                   onClick={persistSizes}
-                  className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg font-inter text-sm font-semibold disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-sm font-semibold disabled:opacity-60"
                   style={{ background: 'var(--iven-accent)', color: 'var(--iven-bg)' }}
                 >
                   {savingSizes ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Save sizes
@@ -557,10 +557,10 @@ export default function WishlistManagerPage() {
           return (
             <section key={category.id} className="mb-8" aria-labelledby={`cat-${category.id}`}>
               <div className="flex items-baseline gap-3 mb-2">
-                <h2 id={`cat-${category.id}`} className="font-playfair font-bold text-xl" style={{ color: 'var(--iven-text)' }}>
+                <h2 id={`cat-${category.id}`} className="font-bold text-xl" style={{ color: 'var(--iven-text)' }}>
                   {category.label}
                 </h2>
-                <span className="font-mono text-[11px] font-semibold uppercase" style={label}>
+                <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>
                   {list.length} {list.length === 1 ? 'gift' : 'gifts'}
                 </span>
               </div>
@@ -585,18 +585,18 @@ export default function WishlistManagerPage() {
 
                       <div className="min-w-0 flex-1">
                         {item.brand && (
-                          <div className="font-mono text-[10px] font-semibold uppercase" style={label}>{item.brand}</div>
+                          <div className="tabular-nums text-[11px] font-semibold uppercase" style={label}>{item.brand}</div>
                         )}
-                        <div className="font-inter text-[16px] font-semibold leading-snug" style={{ color: 'var(--iven-text)' }}>
+                        <div className="text-[16px] font-semibold leading-snug" style={{ color: 'var(--iven-text)' }}>
                           {item.name}
                           {item.price && (
-                            <span className="font-mono text-sm font-medium ml-2" style={{ color: 'var(--iven-accent)' }}>
+                            <span className="tabular-nums text-sm font-medium ml-2" style={{ color: 'var(--iven-accent)' }}>
                               {item.price}
                             </span>
                           )}
                         </div>
                         {item.detail && (
-                          <div className="mt-0.5 font-inter text-sm leading-snug" style={{ color: 'var(--iven-muted)' }}>
+                          <div className="mt-0.5 text-sm leading-snug" style={{ color: 'var(--iven-muted)' }}>
                             {item.detail}
                           </div>
                         )}
@@ -605,13 +605,13 @@ export default function WishlistManagerPage() {
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-1 inline-flex items-center gap-1 font-inter text-xs underline break-all"
+                            className="mt-1 inline-flex items-center gap-1 text-xs underline break-all"
                             style={{ color: 'var(--iven-muted)' }}
                           >
                             {hostOf(item.url)} <ExternalLink size={11} />
                           </a>
                         ) : (
-                          <div className="mt-1 font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>No link</div>
+                          <div className="mt-1 text-xs" style={{ color: 'var(--iven-muted)' }}>No link</div>
                         )}
                       </div>
                       </div>
@@ -677,7 +677,7 @@ export default function WishlistManagerPage() {
                     <button
                       type="button"
                       onClick={() => openForm({ mode: 'new', category: category.id })}
-                      className="w-full inline-flex items-center justify-center gap-1.5 h-12 rounded-[14px] font-inter text-sm font-semibold"
+                      className="w-full inline-flex items-center justify-center gap-1.5 h-12 rounded-[14px] text-sm font-semibold"
                       style={{ color: 'var(--iven-text)', border: '1px dashed var(--iven-muted)' }}
                     >
                       <Plus size={16} /> Add to {category.label}
@@ -689,7 +689,7 @@ export default function WishlistManagerPage() {
           )
         })}
 
-        <p className="font-inter text-xs leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
           Changes go live on the family page as soon as you save. This module never shows what has been bought, or by
           whom, so the surprise holds.
         </p>

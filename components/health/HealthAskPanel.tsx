@@ -46,7 +46,7 @@ export default function HealthAskPanel() {
     >
       <div className="flex items-center gap-2">
         <Sparkles size={15} style={{ color: 'var(--iven-accent)' }} />
-        <span className="font-mono text-[10px] font-semibold tracking-[2.6px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
           Ask Your Data
         </span>
       </div>
@@ -57,7 +57,7 @@ export default function HealthAskPanel() {
           onChange={e => setQuestion(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && ask(question)}
           placeholder="Ask anything about your health data…"
-          className="w-full rounded-xl pl-4 pr-12 py-3 font-inter text-sm outline-none"
+          className="w-full rounded-xl pl-4 pr-12 py-3 text-sm outline-none"
           style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
         />
         <button
@@ -79,7 +79,7 @@ export default function HealthAskPanel() {
                 setQuestion(s)
                 ask(s)
               }}
-              className="font-mono text-[10px] tracking-[0.5px] px-3 py-1.5 rounded-full transition-opacity hover:opacity-80"
+              className="tabular-nums text-[11px] tracking-[0.5px] px-3 py-1.5 rounded-full transition-opacity hover:opacity-80"
               style={{ border: '1px solid var(--iven-border)', color: 'var(--iven-muted)' }}
             >
               {s}
@@ -89,13 +89,13 @@ export default function HealthAskPanel() {
       )}
 
       {loading && (
-        <div className="font-mono text-xs animate-pulse" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-xs animate-pulse" style={{ color: 'var(--iven-muted)' }}>
           Analyzing your metrics…
         </div>
       )}
 
       {error && (
-        <div className="font-mono text-xs" style={{ color: '#B5532E' }}>
+        <div className="tabular-nums text-xs" style={{ color: '#B5532E' }}>
           {error}
         </div>
       )}
@@ -106,7 +106,7 @@ export default function HealthAskPanel() {
             onClick={() => setCollapsed(c => !c)}
             className="flex items-center justify-between w-full transition-opacity hover:opacity-80"
           >
-            <span className="font-mono text-[10px] font-semibold tracking-[2.6px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+            <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
               Answer
             </span>
             {collapsed ? (
@@ -117,7 +117,7 @@ export default function HealthAskPanel() {
           </button>
           {!collapsed && (
             <div
-              className="font-inter text-sm leading-relaxed whitespace-pre-wrap rounded-xl p-4"
+              className="text-sm leading-relaxed whitespace-pre-wrap rounded-xl p-4"
               style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
             >
               {answer}

@@ -35,7 +35,7 @@ export default function HistoryView({ history, loading }: HistoryViewProps) {
     return (
       <div className="text-center py-20 px-4">
         <p className="text-4xl mb-3">📋</p>
-        <p className="text-textMuted font-inter text-sm">
+        <p className="text-textMuted text-sm">
           No sessions yet. Start a timer to build history.
         </p>
       </div>
@@ -51,14 +51,14 @@ export default function HistoryView({ history, loading }: HistoryViewProps) {
         return (
           <article key={session.id} className="bg-surface rounded-2xl p-5">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-playfair text-lg font-bold text-textPrimary">
+              <h3 className="text-lg font-bold text-textPrimary">
                 {formatSessionDate(session.started_at)}
               </h3>
-              <span className="text-xs font-inter uppercase tracking-wide text-gold">
+              <span className="text-xs uppercase tracking-wide text-gold">
                 {session.status}
               </span>
             </div>
-            <p className="text-textMuted font-inter text-sm mt-2">
+            <p className="text-textMuted text-sm mt-2">
               {formatDurationHuman(duration)} · {completedIntervals.length} interval
               {completedIntervals.length === 1 ? '' : 's'}
             </p>
@@ -67,7 +67,7 @@ export default function HistoryView({ history, loading }: HistoryViewProps) {
                 {completedIntervals.map((interval) => (
                   <li
                     key={interval.id}
-                    className="flex items-center justify-between text-sm font-inter"
+                    className="flex items-center justify-between text-sm"
                   >
                     <span className="text-textPrimary">
                       {MODE_ICONS[interval.mode]} {MODE_LABELS[interval.mode]}

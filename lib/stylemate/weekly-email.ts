@@ -1,5 +1,5 @@
 // "Your week of fits is ready" email, sent by the Sunday cron after planning.
-// Personal-website branding: warm beige/gold theme, Playfair heading.
+// Personal-website branding: warm beige/gold theme, Hanken Grotesk.
 
 import { SLOT_LABELS, WEEKLY_SLOTS } from '@/lib/stylemate/constants'
 import type { Outfit, WardrobeItem } from '@/types/stylemate'
@@ -36,7 +36,7 @@ export function buildWeeklyEmail(outfits: Outfit[], items: WardrobeItem[]): { su
     return `
     <div style="background:#EDE8DC;border:1px solid #E2C97E;border-radius:14px;padding:14px 18px;margin-bottom:12px;">
       <div style="display:flex;justify-content:space-between;">
-        <span style="font-family:'Playfair Display',Georgia,serif;font-size:17px;color:#2C1F0E;font-weight:700;">${dayLabel(date)}</span>
+        <span style="font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:17px;color:#2C1F0E;font-weight:700;">${dayLabel(date)}</span>
       </div>
       ${weather ? `<div style="color:#8C7355;font-size:12px;margin:2px 0 6px;">${weather.highF}° / ${weather.lowF}° · ${escapeHtml(weather.condition)}${weather.precipChance >= 30 ? ` · ${weather.precipChance}% rain` : ''}</div>` : ''}
       <table style="width:100%;border-collapse:collapse;">${rows}</table>
@@ -44,10 +44,10 @@ export function buildWeeklyEmail(outfits: Outfit[], items: WardrobeItem[]): { su
   }).join('')
 
   const html = `<!DOCTYPE html>
-<html><body style="margin:0;padding:0;background:#F5F0E8;font-family:Inter,Helvetica,Arial,sans-serif;">
+<html><body style="margin:0;padding:0;background:#F5F0E8;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:32px 24px;">
     <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#C9A84C;font-weight:700;">Stephen Onochie · StyleMate</div>
-    <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#2C1F0E;margin:6px 0 4px;">Your week of fits is ready</h1>
+    <h1 style="font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em;color:#2C1F0E;margin:6px 0 4px;">Your week of fits is ready</h1>
     <p style="color:#8C7355;font-size:13px;margin:0 0 20px;">${outfits.length} outfits planned around this week's forecast.</p>
     ${dayBlocks}
     <div style="margin-top:24px;text-align:center;">

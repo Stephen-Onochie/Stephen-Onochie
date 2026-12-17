@@ -50,7 +50,7 @@ function FilterSelect<T extends string>({
     <select
       value={value}
       onChange={e => onChange(e.target.value as T | 'all')}
-      className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-2.5 py-1.5 cursor-pointer"
+      className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-2.5 py-1.5 cursor-pointer"
       style={{
         background: value === 'all' ? 'var(--iven-bg)' : 'color-mix(in srgb, var(--iven-accent) 14%, var(--iven-bg))',
         border: '1px solid var(--iven-border)',
@@ -89,7 +89,7 @@ function RoleSelect({
         if (v.startsWith(AREA_PREFIX)) onChange({ ...filters, roleType: 'all', area: v.slice(AREA_PREFIX.length) })
         else onChange({ ...filters, roleType: v as RoleType | 'all', area: 'all' })
       }}
-      className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-2.5 py-1.5 cursor-pointer"
+      className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-2.5 py-1.5 cursor-pointer"
       style={{
         background: value === 'all' ? 'var(--iven-bg)' : 'color-mix(in srgb, var(--iven-accent) 14%, var(--iven-bg))',
         border: '1px solid var(--iven-border)',
@@ -158,7 +158,7 @@ export default function FilterBar({
 
       <button
         onClick={() => onChange({ ...filters, paidOnly: !filters.paidOnly })}
-        className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-2.5 py-1.5"
+        className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-2.5 py-1.5"
         style={{
           background: filters.paidOnly ? 'color-mix(in srgb, #A8743B 18%, var(--iven-bg))' : 'var(--iven-bg)',
           border: '1px solid var(--iven-border)',
@@ -170,7 +170,7 @@ export default function FilterBar({
 
       <button
         onClick={() => onChange({ ...filters, dupesOnly: !filters.dupesOnly })}
-        className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-2.5 py-1.5"
+        className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-2.5 py-1.5"
         style={{
           background: filters.dupesOnly ? 'color-mix(in srgb, #A8743B 18%, var(--iven-bg))' : 'var(--iven-bg)',
           border: '1px solid var(--iven-border)',

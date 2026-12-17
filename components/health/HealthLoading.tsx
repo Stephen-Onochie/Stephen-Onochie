@@ -13,7 +13,7 @@ export default function HealthLoading() {
       >
         <div className="flex items-center gap-2.5">
           <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--iven-accent)' }} />
-          <span className="font-mono text-xs tracking-[1.5px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+          <span className="tabular-nums text-xs tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
             Loading health data…
           </span>
         </div>

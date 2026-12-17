@@ -108,12 +108,12 @@ export default function ScanDialog({
           style={{ background: 'var(--iven-bg)', color: 'var(--iven-text)', border: '1px solid var(--iven-border)' }}
         >
           <div className="flex items-start justify-between gap-4 mb-1">
-            <Dialog.Title className="font-playfair text-2xl font-bold">Scan clothes</Dialog.Title>
+            <Dialog.Title className="text-2xl font-bold">Scan clothes</Dialog.Title>
             <button type="button" onClick={close} disabled={running} aria-label="Close" style={{ color: 'var(--iven-muted)' }}>
               <X size={18} />
             </button>
           </div>
-          <Dialog.Description className="font-inter text-sm mb-5" style={{ color: 'var(--iven-muted)' }}>
+          <Dialog.Description className="text-sm mb-5" style={{ color: 'var(--iven-muted)' }}>
             Pick as many photos as you want. One piece per photo works best, but a laid-out pile works too: Claude splits it into separate items. Clean product images generate in the background.
           </Dialog.Description>
 
@@ -130,7 +130,7 @@ export default function ScanDialog({
 
           {jobs.length > 0 && (
             <>
-              <div className="font-mono text-[11px] uppercase tracking-[1.5px] mb-3" style={{ color: 'var(--iven-muted)' }}>
+              <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-3" style={{ color: 'var(--iven-muted)' }}>
                 {running ? `Scanning… ${done} item${done === 1 ? '' : 's'} added` : `${done} item${done === 1 ? '' : 's'} added to your closet`}
               </div>
               <ul className="flex flex-col gap-2">
@@ -139,10 +139,10 @@ export default function ScanDialog({
                     { }
                     <img src={job.preview} alt="" className="w-12 h-12 rounded-lg object-cover shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="font-inter text-sm truncate">
+                      <p className="text-sm truncate">
                         {job.state === 'done' ? job.found.join(', ') : job.file.name}
                       </p>
-                      <p className="font-mono text-[10px] uppercase tracking-[1px]" style={{ color: job.state === 'error' ? '#B4452F' : 'var(--iven-muted)' }}>
+                      <p className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: job.state === 'error' ? '#B4452F' : 'var(--iven-muted)' }}>
                         {job.state === 'queued' && 'Waiting'}
                         {job.state === 'uploading' && 'Uploading'}
                         {job.state === 'tagging' && 'Claude is tagging'}

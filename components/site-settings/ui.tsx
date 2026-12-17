@@ -5,7 +5,7 @@ export function Section({ title, children }: { title: string; children: React.Re
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}
     >
       <div
-        className="font-mono text-[10px] uppercase tracking-[2px] mb-4"
+        className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-4"
         style={{ color: 'var(--iven-accent)' }}
       >
         {title}
@@ -18,7 +18,7 @@ export function Section({ title, children }: { title: string; children: React.Re
 export function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-mono uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+      <span className="text-[12px] tabular-nums uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </span>
       {children}

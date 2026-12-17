@@ -17,7 +17,7 @@ export default function TodoWidget() {
 
   return (
     <div
-      className="flex h-full flex-col overflow-y-auto rounded-[18px] p-6 font-ui"
+      className="flex h-full flex-col overflow-y-auto rounded-[18px] p-6"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
     >
       <div className="mb-3 flex items-baseline justify-between gap-3">

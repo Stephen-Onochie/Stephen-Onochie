@@ -25,7 +25,7 @@ const STAGE_ARIA_LABEL =
 function StageSkeleton() {
   return (
     <div className="absolute inset-0 flex animate-pulse items-center justify-center bg-surface/60">
-      <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-textMuted">
+      <span className="tabular-nums text-[11px] uppercase tracking-[0.06em] text-textMuted">
         Loading room…
       </span>
     </div>
@@ -376,7 +376,7 @@ export default function RoomExperience() {
   const night = room.mode === 'night'
 
   const zoomButton = cn(
-    'h-11 w-11 rounded-xl border font-mono text-2xl leading-none shadow-[0_2px_8px_rgba(44,31,14,0.14)] transition-colors duration-200',
+    'h-11 w-11 rounded-xl border tabular-nums text-2xl leading-none shadow-[0_2px_8px_rgba(44,31,14,0.14)] transition-colors duration-200',
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
     night
       ? 'border-[#4A3D2A] bg-[#221A12] text-[#F5F0E8] hover:bg-gold hover:text-textPrimary'
@@ -428,7 +428,7 @@ export default function RoomExperience() {
         )}
 
         {walkMode && (
-          <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-goldLight bg-[#2C1F0E]/80 px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.2em] text-beige">
+          <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-lg border border-goldLight bg-[#2C1F0E]/80 px-3.5 py-2 tabular-nums text-[11px] uppercase tracking-[0.06em] text-beige">
             WASD move · Mouse look · Space jump · Esc exit
           </p>
         )}
@@ -459,14 +459,14 @@ export default function RoomExperience() {
             type="button"
             onClick={() => setPanelOpen(true)}
             aria-label="Show controls"
-            className="absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-xl border border-goldLight bg-gold px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-textPrimary shadow-[0_2px_8px_rgba(44,31,14,0.18)]"
+            className="absolute bottom-4 left-4 z-10 flex items-center gap-2 rounded-xl border border-goldLight bg-gold px-4 py-3 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textPrimary shadow-[0_2px_8px_rgba(44,31,14,0.18)]"
           >
             Controls
           </button>
         )}
 
         {!isMobile && !editMode && !walkMode && (
-          <p className="pointer-events-none absolute bottom-3.5 left-4 font-mono text-[10px] uppercase tracking-[0.22em] text-textMuted">
+          <p className="pointer-events-none absolute bottom-3.5 left-4 tabular-nums text-[11px] uppercase tracking-[0.06em] text-textMuted">
             Drag to orbit · Scroll to zoom · Click objects
           </p>
         )}
@@ -511,10 +511,10 @@ export default function RoomExperience() {
               night ? 'border-[#4A3D2A] bg-[#221A12] text-[#F5F0E8]' : 'border-goldLight bg-surface text-textPrimary'
             )}
           >
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-textMuted">
+            <p className="tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textMuted">
               Leaving edit mode
             </p>
-            <p className="mt-2 font-inter text-sm leading-relaxed">
+            <p className="mt-2 text-sm leading-relaxed">
               You moved things around. Save this layout?
             </p>
             <div className="mt-4 flex flex-col gap-2">
@@ -522,7 +522,7 @@ export default function RoomExperience() {
                 type="button"
                 onClick={confirmSave}
                 disabled={saving}
-                className="rounded-lg bg-gold py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-textPrimary transition-colors duration-200 hover:bg-brownAccent hover:text-beige disabled:opacity-60"
+                className="rounded-lg bg-gold py-2.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textPrimary transition-colors duration-200 hover:bg-brownAccent hover:text-beige disabled:opacity-60"
               >
                 {saving ? 'Saving…' : 'Save changes'}
               </button>
@@ -531,7 +531,7 @@ export default function RoomExperience() {
                 onClick={confirmDiscard}
                 disabled={saving}
                 className={cn(
-                  'rounded-lg border py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] transition-colors duration-200',
+                  'rounded-lg border py-2.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors duration-200',
                   night
                     ? 'border-[#4A3D2A] text-[#F5F0E8] hover:border-gold hover:text-gold'
                     : 'border-grid text-textPrimary hover:border-gold hover:text-gold'
@@ -546,7 +546,7 @@ export default function RoomExperience() {
                   setConfirmOpen(false)
                 }}
                 disabled={saving}
-                className="py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-textMuted transition-colors duration-200 hover:text-gold"
+                className="py-1 tabular-nums text-[11px] uppercase tracking-[0.06em] text-textMuted transition-colors duration-200 hover:text-gold"
               >
                 Keep editing
               </button>

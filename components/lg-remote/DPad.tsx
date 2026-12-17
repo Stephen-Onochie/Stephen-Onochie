@@ -37,7 +37,7 @@ export default function DPad({ onPress, disabled }: DPadProps) {
         aria-label="OK"
         disabled={disabled}
         onClick={() => onPress('ok')}
-        className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold text-beige font-inter font-semibold transition-all hover:bg-goldLight active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+        className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold text-beige font-semibold transition-all hover:bg-goldLight active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
       >
         OK
       </button>

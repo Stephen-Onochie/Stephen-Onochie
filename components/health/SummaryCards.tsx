@@ -61,22 +61,22 @@ export default function SummaryCards({ data }: { data: FeaturedSeries }) {
           className="rounded-2xl px-[22px] py-5"
           style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
         >
-          <div className="font-mono text-[10px] tracking-[2.6px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+          <div className="tabular-nums text-[11px] tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
             {c.label}
           </div>
           <div className="flex items-baseline gap-1.5 mt-3.5">
-            <span className="font-inter font-extrabold text-[34px] tracking-[-0.02em]" style={{ color: 'var(--iven-text)' }}>
+            <span className="font-extrabold text-[34px] tracking-[-0.02em]" style={{ color: 'var(--iven-text)' }}>
               {c.value}
             </span>
-            <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>
+            <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
               {c.unit}
             </span>
           </div>
           <div className="flex items-center gap-[7px] mt-3.5">
-            <span className="font-inter font-semibold text-[12.5px]" style={{ color: c.deltaColor }}>
+            <span className="font-semibold text-[12.5px]" style={{ color: c.deltaColor }}>
               {c.deltaLabel}
             </span>
-            <span className="font-mono text-[10px]" style={{ color: 'var(--iven-muted)' }}>
+            <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
               vs last week
             </span>
           </div>

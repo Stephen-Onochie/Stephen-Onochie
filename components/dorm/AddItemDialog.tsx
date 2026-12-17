@@ -97,12 +97,12 @@ export default function AddItemDialog({ open, night, initial, onClose, onGenerat
   }
 
   const inputCls = cn(
-    'w-full rounded-lg border px-3 py-2 font-inter text-sm outline-none transition-colors duration-200 focus:border-gold',
+    'w-full rounded-lg border px-3 py-2 text-sm outline-none transition-colors duration-200 focus:border-gold',
     night
       ? 'border-[#4A3D2A] bg-[#14100C] text-[#F5F0E8] placeholder:text-[#8C7355]'
       : 'border-grid bg-beige text-textPrimary placeholder:text-textMuted'
   )
-  const labelCls = 'font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-textMuted'
+  const labelCls = 'tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textMuted'
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
@@ -117,7 +117,7 @@ export default function AddItemDialog({ open, night, initial, onClose, onGenerat
         )}
       >
         <div className="mb-4 flex items-center justify-between">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-textMuted">
+          <span className="tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textMuted">
             {initial ? 'Regenerate Item' : 'Add Item'}
           </span>
           <button
@@ -125,7 +125,7 @@ export default function AddItemDialog({ open, night, initial, onClose, onGenerat
             onClick={onClose}
             disabled={busy}
             aria-label="Close"
-            className="font-mono text-sm text-textMuted transition-colors duration-200 hover:text-gold"
+            className="tabular-nums text-sm text-textMuted transition-colors duration-200 hover:text-gold"
           >
             ✕
           </button>
@@ -161,14 +161,14 @@ export default function AddItemDialog({ open, night, initial, onClose, onGenerat
                 <img src={image} alt="Item preview" className="h-16 w-16 rounded-lg border border-grid object-cover" />
               ) : (
                 <div className={cn('flex h-16 w-16 items-center justify-center rounded-lg border border-dashed', night ? 'border-[#4A3D2A]' : 'border-grid')}>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-textMuted">None</span>
+                  <span className="tabular-nums text-[11px] uppercase tracking-[0.06em] text-textMuted">None</span>
                 </div>
               )}
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={busy}
-                className="rounded-lg border border-grid px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-textMuted transition-colors duration-200 hover:border-gold hover:text-gold"
+                className="rounded-lg border border-grid px-3 py-2 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textMuted transition-colors duration-200 hover:border-gold hover:text-gold"
               >
                 {image ? 'Replace photo' : 'Upload photo'}
               </button>
@@ -206,20 +206,20 @@ export default function AddItemDialog({ open, night, initial, onClose, onGenerat
             </div>
           )}
 
-          {error && <p className="font-inter text-xs leading-relaxed text-[#E5484D]">{error}</p>}
+          {error && <p className="text-xs leading-relaxed text-[#E5484D]">{error}</p>}
 
           <button
             type="button"
             onClick={generate}
             disabled={!canGenerate}
             className={cn(
-              'block w-full rounded-lg bg-gold py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-textPrimary transition-colors duration-200 hover:bg-brownAccent hover:text-beige disabled:opacity-50 disabled:hover:bg-gold disabled:hover:text-textPrimary',
+              'block w-full rounded-lg bg-gold py-2.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textPrimary transition-colors duration-200 hover:bg-brownAccent hover:text-beige disabled:opacity-50 disabled:hover:bg-gold disabled:hover:text-textPrimary',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
             )}
           >
             {busy ? 'Generating…' : 'Generate 3D item'}
           </button>
-          <p className="font-inter text-[11px] leading-relaxed text-textMuted">
+          <p className="text-[11px] leading-relaxed text-textMuted">
             The photo and dimensions are sent to a vision model that builds a low-poly
             version in the room&rsquo;s style. You can regenerate before accepting;
             accepted items land in Furniture Storage.

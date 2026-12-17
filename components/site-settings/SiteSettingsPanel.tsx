@@ -85,7 +85,7 @@ export function SaveButton({ state, onClick, label = 'Save changes' }: { state: 
     <button
       onClick={onClick}
       disabled={state === 'saving'}
-      className="font-mono text-[11px] uppercase tracking-[1px] px-4 py-2 rounded transition-transform"
+      className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-4 py-2 rounded transition-transform"
       style={
         state === 'saved'
           ? { background: '#7C8C5A', color: '#fff', transform: 'scale(1.04)' }

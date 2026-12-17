@@ -113,7 +113,7 @@ function TokenSection({ status, onChange }: { status: VaultTokenStatus; onChange
   return (
     <Section title="GitHub vault token">
       <p className="text-[13px] m-0 leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
-        The mind map reads <span className="font-mono">Stephen-Onochie/obsidian-knowledge-vault</span> with a fine-grained
+        The mind map reads <span className="tabular-nums">Stephen-Onochie/obsidian-knowledge-vault</span> with a fine-grained
         token. It’s stored encrypted in Supabase Vault and only used on the server; the browser never sees it again.
       </p>
 
@@ -122,7 +122,7 @@ function TokenSection({ status, onChange }: { status: VaultTokenStatus; onChange
         {status.configured ? (
           <span>
             {status.source === 'env' ? 'Using GITHUB_VAULT_TOKEN from Vercel' : 'Saved here'} · ends in{' '}
-            <span className="font-mono">…{status.hint}</span>
+            <span className="tabular-nums">…{status.hint}</span>
             {status.savedAt && (
               <span style={{ color: 'var(--iven-muted)' }}> · {new Date(status.savedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
             )}
@@ -153,7 +153,7 @@ function TokenSection({ status, onChange }: { status: VaultTokenStatus; onChange
           placeholder="github_pat_…"
           autoComplete="off"
           spellCheck={false}
-          className="w-full font-mono text-[13px] px-3 py-2 rounded outline-none"
+          className="w-full tabular-nums text-[13px] px-3 py-2 rounded outline-none"
           style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
         />
       </FieldRow>
@@ -222,7 +222,7 @@ function AgentSection({ agents, onChange }: { agents: AgentStatus[]; onChange: (
   return (
     <Section title="PC agent">
       <p className="text-[13px] m-0 leading-relaxed" style={{ color: 'var(--iven-muted)' }}>
-        The tower reports through a small PowerShell agent (<span className="font-mono">compute-node-agent/</span> in the site
+        The tower reports through a small PowerShell agent (<span className="tabular-nums">compute-node-agent/</span> in the site
         repo). Register the PC, then paste the one command it gives you into PowerShell on the tower. Only a hash of the key
         is stored here.
       </p>
@@ -232,8 +232,8 @@ function AgentSection({ agents, onChange }: { agents: AgentStatus[]; onChange: (
           {agents.map(a => (
             <li key={a.host_name} className="flex items-center gap-3 text-[13px] rounded-lg px-3 py-2" style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}>
               <Server size={14} style={{ color: 'var(--iven-accent)' }} />
-              <span className="font-mono font-semibold" style={{ color: 'var(--iven-text)' }}>{a.host_name}</span>
-              <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>
+              <span className="tabular-nums font-semibold" style={{ color: 'var(--iven-text)' }}>{a.host_name}</span>
+              <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
                 key …{a.key_hint}
                 {a.key_created_at && ` · ${new Date(a.key_created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}
               </span>
@@ -254,7 +254,7 @@ function AgentSection({ agents, onChange }: { agents: AgentStatus[]; onChange: (
             <input
               value={host}
               onChange={e => setHost(e.target.value)}
-              className="w-[220px] font-mono text-[13px] px-3 py-2 rounded outline-none uppercase"
+              className="w-[220px] tabular-nums text-[13px] px-3 py-2 rounded outline-none uppercase"
               style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
             />
           </FieldRow>
@@ -267,7 +267,7 @@ function AgentSection({ agents, onChange }: { agents: AgentStatus[]; onChange: (
       {issued && (
         <div className="flex flex-col gap-2 rounded-lg p-3" style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-accent)' }}>
           <div className="text-[12.5px]" style={{ color: 'var(--iven-text)' }}>
-            On {issued.host}, open PowerShell as Administrator (or SSH in and run <span className="font-mono">powershell</span>) and
+            On {issued.host}, open PowerShell as Administrator (or SSH in and run <span className="tabular-nums">powershell</span>) and
             paste this. It downloads the agent, installs it as a startup task and sends a test report. It holds the PC’s key and
             won’t be shown again.
           </div>
@@ -296,7 +296,7 @@ function PrimaryButton({ children, ...props }: React.ButtonHTMLAttributes<HTMLBu
   return (
     <button
       {...props}
-      className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[1.2px] px-4 py-2 rounded-lg disabled:opacity-45"
+      className="flex items-center gap-1.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] px-4 py-2 rounded-lg disabled:opacity-45"
       style={{ background: 'var(--iven-accent)', color: 'var(--iven-on-accent)' }}
     >
       {children}
@@ -308,7 +308,7 @@ function SecondaryButton({ children, ...props }: React.ButtonHTMLAttributes<HTML
   return (
     <button
       {...props}
-      className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.2px] px-3 py-2 rounded-lg disabled:opacity-45"
+      className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-2 rounded-lg disabled:opacity-45"
       style={{ background: 'transparent', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
     >
       {children}

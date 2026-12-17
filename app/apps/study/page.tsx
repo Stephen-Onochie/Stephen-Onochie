@@ -45,7 +45,7 @@ const card: React.CSSProperties = {
 }
 const label: React.CSSProperties = {
   color: 'var(--iven-muted)',
-  letterSpacing: '2px',
+  letterSpacing: '0.06em',
 }
 
 export default function StudyPage() {
@@ -278,7 +278,7 @@ export default function StudyPage() {
   if (loading) {
     return (
       <IvenModule title="Study">
-        <div className="flex items-center gap-2 font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+        <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--iven-muted)' }}>
           <Loader2 size={16} className="animate-spin" /> Loading your plan…
         </div>
       </IvenModule>
@@ -295,7 +295,7 @@ export default function StudyPage() {
     <IvenModule title="Study">
       <div className="mx-auto w-full max-w-3xl">
         {loadError && (
-          <div className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: READINESS_COLOR.red }}>
+          <div className="mb-4 px-4 py-3 text-sm" style={{ ...card, color: READINESS_COLOR.red }}>
             Couldn&apos;t load the plan: {loadError}
           </div>
         )}
@@ -310,21 +310,21 @@ export default function StudyPage() {
               <div key={c.id} className="p-4" style={card}>
                 <div className="flex items-center gap-2">
                   <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: c.color }} />
-                  <span className="font-mono text-[11px] font-semibold uppercase" style={label}>{c.code}</span>
+                  <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>{c.code}</span>
                 </div>
-                <div className="mt-2 font-mono text-3xl font-bold tabular-nums" style={{ color: 'var(--iven-text)' }}>
+                <div className="mt-2 text-3xl font-bold tabular-nums" style={{ color: 'var(--iven-text)' }}>
                   {days > 0 ? days : days === 0 ? 'Today' : 'Done'}
                   {days > 0 && (
-                    <span className="font-inter text-sm font-medium ml-1.5" style={{ color: 'var(--iven-muted)' }}>
+                    <span className="text-sm font-medium ml-1.5" style={{ color: 'var(--iven-muted)' }}>
                       {days === 1 ? 'day' : 'days'}
                     </span>
                   )}
                 </div>
-                <div className="mt-1 font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>{c.examLabel}</div>
+                <div className="mt-1 text-xs" style={{ color: 'var(--iven-muted)' }}>{c.examLabel}</div>
                 <div className="mt-3 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--iven-grid)' }}>
                   <div className="h-full rounded-full" style={{ width: `${pct}%`, background: READINESS_COLOR.green }} />
                 </div>
-                <div className="mt-1.5 font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>
+                <div className="mt-1.5 text-xs" style={{ color: 'var(--iven-muted)' }}>
                   {ready} of {courseTopics.length} topics ready
                 </div>
               </div>
@@ -339,7 +339,7 @@ export default function StudyPage() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className="px-4 py-2.5 font-inter text-sm font-semibold -mb-px"
+              className="px-4 py-2.5 text-sm font-semibold -mb-px"
               style={{
                 color: tab === t.id ? 'var(--iven-text)' : 'var(--iven-muted)',
                 borderBottom: `2px solid ${tab === t.id ? 'var(--iven-accent)' : 'transparent'}`,
@@ -353,10 +353,10 @@ export default function StudyPage() {
         {tab === 'today' && (
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-              <div className="font-inter text-lg font-semibold" style={{ color: 'var(--iven-text)' }}>
+              <div className="text-lg font-semibold" style={{ color: 'var(--iven-text)' }}>
                 {shortDate(today)}
               </div>
-              <div className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+              <div className="text-sm" style={{ color: 'var(--iven-muted)' }}>
                 {shownToday.length === 0
                   ? 'Nothing scheduled'
                   : minutesLeft === 0
@@ -376,7 +376,7 @@ export default function StudyPage() {
                       key={id}
                       onClick={() => setCourseFilter(active ? 'all' : id)}
                       aria-pressed={active}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full font-inter text-xs font-semibold"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold"
                       style={
                         active
                           ? { background: 'var(--iven-text)', color: 'var(--iven-bg)', border: '1px solid var(--iven-text)' }
@@ -393,7 +393,7 @@ export default function StudyPage() {
             )}
 
             {shownToday.length === 0 && (
-              <div className="p-5 font-inter text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
+              <div className="p-5 text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
                 {courseFilter === 'all'
                   ? 'No objectives for today. Pull one forward from Next up to get ahead.'
                   : `Nothing for ${COURSE_BY_ID[courseFilter].code} today.`}
@@ -408,7 +408,7 @@ export default function StudyPage() {
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: course.color }} />
-                      <span className="font-mono text-[11px] font-semibold uppercase" style={label}>
+                      <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>
                         {course.code} · {course.name}
                       </span>
                     </div>
@@ -417,7 +417,7 @@ export default function StudyPage() {
                         href={course.filesUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-inter text-xs font-medium underline"
+                        className="inline-flex items-center gap-1 text-xs font-medium underline"
                         style={{ color: 'var(--iven-muted)' }}
                       >
                         Files <ExternalLink size={12} />
@@ -438,12 +438,12 @@ export default function StudyPage() {
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <h3
-                              className="font-inter text-base font-semibold m-0"
+                              className="text-base font-semibold m-0"
                               style={{ color: 'var(--iven-text)', textDecoration: done ? 'line-through' : 'none' }}
                             >
                               {o.title}
                             </h3>
-                            <div className="flex items-center gap-2 font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>
+                            <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--iven-muted)' }}>
                               {carried && (
                                 <span className="px-2 py-0.5 rounded-full font-semibold" style={{ background: READINESS_COLOR.red, color: '#fff' }}>
                                   Carried from {shortDate(o.plan_date)}
@@ -467,7 +467,7 @@ export default function StudyPage() {
                             </div>
                           </div>
                           {o.detail && (
-                            <p className="font-inter text-sm mt-1.5 mb-0" style={{ color: 'var(--iven-muted)' }}>
+                            <p className="text-sm mt-1.5 mb-0" style={{ color: 'var(--iven-muted)' }}>
                               {o.detail}
                             </p>
                           )}
@@ -489,7 +489,7 @@ export default function StudyPage() {
                                     {s.done && <Check size={14} color="#fff" strokeWidth={3} />}
                                   </span>
                                   <span
-                                    className="font-inter text-sm"
+                                    className="text-sm"
                                     style={{ color: s.done ? 'var(--iven-muted)' : 'var(--iven-text)' }}
                                   >
                                     {s.label}
@@ -501,20 +501,20 @@ export default function StudyPage() {
 
                           {asking && o.kind === 'topic' && !!o.topic_id && (
                             <div className="mt-3 p-3 rounded-lg" style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)' }}>
-                              <div className="font-inter text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>
+                              <div className="text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>
                                 Did you solve the last set clean, from a blank page?
                               </div>
                               <div className="flex gap-2 mt-2.5">
                                 <button
                                   onClick={() => complete(o, { clean: true })}
-                                  className="px-4 py-2 rounded-lg font-inter text-sm font-semibold"
+                                  className="px-4 py-2 rounded-lg text-sm font-semibold"
                                   style={{ background: READINESS_COLOR.green, color: '#fff' }}
                                 >
                                   Yes, clean
                                 </button>
                                 <button
                                   onClick={() => complete(o, { clean: false })}
-                                  className="px-4 py-2 rounded-lg font-inter text-sm font-semibold"
+                                  className="px-4 py-2 rounded-lg text-sm font-semibold"
                                   style={{ border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                                 >
                                   Not yet
@@ -537,7 +537,7 @@ export default function StudyPage() {
                                 complete(o, { score })
                               }}
                             >
-                              <label htmlFor={`score-${o.id}`} className="font-inter text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>
+                              <label htmlFor={`score-${o.id}`} className="text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>
                                 Score (%)
                               </label>
                               <input
@@ -545,12 +545,12 @@ export default function StudyPage() {
                                 inputMode="numeric"
                                 value={scoreDrafts[o.id] ?? ''}
                                 onChange={ev => setScoreDrafts(prev => ({ ...prev, [o.id]: ev.target.value }))}
-                                className="w-20 px-2 py-1.5 rounded-lg font-mono text-sm"
+                                className="w-20 px-2 py-1.5 rounded-lg tabular-nums text-sm"
                                 style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                               />
                               <button
                                 type="submit"
-                                className="px-4 py-2 rounded-lg font-inter text-sm font-semibold"
+                                className="px-4 py-2 rounded-lg text-sm font-semibold"
                                 style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
                               >
                                 Save
@@ -561,7 +561,7 @@ export default function StudyPage() {
                           {asking && !needsAnswer(o) && (
                             <button
                               onClick={() => complete(o, {})}
-                              className="mt-3 px-4 py-2 rounded-lg font-inter text-sm font-semibold"
+                              className="mt-3 px-4 py-2 rounded-lg text-sm font-semibold"
                               style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
                             >
                               Mark done
@@ -569,7 +569,7 @@ export default function StudyPage() {
                           )}
 
                           {done && o.score !== null && (
-                            <div className="mt-2 font-mono text-sm font-semibold" style={{ color: o.score >= 90 ? READINESS_COLOR.green : 'var(--iven-text)' }}>
+                            <div className="mt-2 tabular-nums text-sm font-semibold" style={{ color: o.score >= 90 ? READINESS_COLOR.green : 'var(--iven-text)' }}>
                               Score: {o.score}%
                             </div>
                           )}
@@ -583,10 +583,10 @@ export default function StudyPage() {
 
             {upcoming.length > 0 && (
               <section className="mt-8">
-                <div className="font-mono text-[11px] font-semibold uppercase mb-2" style={label}>Next up</div>
+                <div className="tabular-nums text-[11px] font-semibold uppercase mb-2" style={label}>Next up</div>
                 {upcoming.map(group => (
                   <div key={group.date} className="mb-4">
-                    <div className="font-inter text-sm font-semibold mb-1.5" style={{ color: 'var(--iven-text)' }}>
+                    <div className="text-sm font-semibold mb-1.5" style={{ color: 'var(--iven-text)' }}>
                       {group.date === addDaysToDateStr(today, 1) ? 'Tomorrow' : shortDate(group.date)}
                     </div>
                     <div style={card}>
@@ -598,11 +598,11 @@ export default function StudyPage() {
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span className="flex-none inline-block w-2 h-2 rounded-full" style={{ background: COURSE_BY_ID[o.course].color }} />
-                            <span className="font-inter text-sm truncate" style={{ color: 'var(--iven-text)' }}>{o.title}</span>
+                            <span className="text-sm truncate" style={{ color: 'var(--iven-text)' }}>{o.title}</span>
                           </div>
                           <button
                             onClick={() => patchObjective(o.id, { plan_date: today })}
-                            className="flex-none inline-flex items-center gap-0.5 font-inter text-xs font-semibold"
+                            className="flex-none inline-flex items-center gap-0.5 text-xs font-semibold"
                             style={{ color: 'var(--iven-muted)' }}
                           >
                             Do today <ChevronRight size={14} />
@@ -619,7 +619,7 @@ export default function StudyPage() {
 
         {tab === 'topics' && (
           <div>
-            <p className="font-inter text-sm mt-0 mb-5" style={{ color: 'var(--iven-muted)' }}>
+            <p className="text-sm mt-0 mb-5" style={{ color: 'var(--iven-muted)' }}>
               A topic is ready after {READY_DAYS} different days where you solved it clean from a blank page.
               Tap &ldquo;Clean today&rdquo; when a mixed set or practice exam proves it.
             </p>
@@ -630,9 +630,9 @@ export default function StudyPage() {
                 <section key={course.id} className="mb-6">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="inline-block w-2.5 h-2.5 rounded-full" style={{ background: course.color }} />
-                    <span className="font-mono text-[11px] font-semibold uppercase" style={label}>{course.code}</span>
+                    <span className="tabular-nums text-[11px] font-semibold uppercase" style={label}>{course.code}</span>
                     {course.rules && (
-                      <span className="font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>· {course.rules}</span>
+                      <span className="text-xs" style={{ color: 'var(--iven-muted)' }}>· {course.rules}</span>
                     )}
                   </div>
                   <div style={card}>
@@ -647,8 +647,8 @@ export default function StudyPage() {
                           style={{ borderTop: i ? '1px solid var(--iven-grid)' : 'none' }}
                         >
                           <div className="min-w-0">
-                            <div className="font-inter text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>{t.title}</div>
-                            <div className="flex flex-wrap items-center gap-x-2 mt-0.5 font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>
+                            <div className="text-sm font-semibold" style={{ color: 'var(--iven-text)' }}>{t.title}</div>
+                            <div className="flex flex-wrap items-center gap-x-2 mt-0.5 text-xs" style={{ color: 'var(--iven-muted)' }}>
                               <span className="inline-flex items-center gap-1.5">
                                 <span className="inline-block w-2 h-2 rounded-full" style={{ background: READINESS_COLOR[r] }} />
                                 {READINESS_LABEL[r]}
@@ -660,7 +660,7 @@ export default function StudyPage() {
                           <button
                             onClick={() => (cleanToday ? removeCheck(t.id) : recordCheck(t.id, true))}
                             aria-pressed={cleanToday}
-                            className="flex-none px-3 py-1.5 rounded-lg font-inter text-xs font-semibold"
+                            className="flex-none px-3 py-1.5 rounded-lg text-xs font-semibold"
                             style={
                               cleanToday
                                 ? { background: READINESS_COLOR.green, color: '#fff' }
@@ -697,7 +697,7 @@ export default function StudyPage() {
                     setErrCourse(ev.target.value as CourseId)
                     setErrTopic('')
                   }}
-                  className="px-2 py-2 rounded-lg font-inter text-sm"
+                  className="px-2 py-2 rounded-lg text-sm"
                   style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                 >
                   {COURSES.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}
@@ -706,7 +706,7 @@ export default function StudyPage() {
                   aria-label="Topic"
                   value={errTopic}
                   onChange={ev => setErrTopic(ev.target.value)}
-                  className="flex-1 min-w-[160px] px-2 py-2 rounded-lg font-inter text-sm"
+                  className="flex-1 min-w-[160px] px-2 py-2 rounded-lg text-sm"
                   style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                 >
                   <option value="">No topic</option>
@@ -721,13 +721,13 @@ export default function StudyPage() {
                   value={errNote}
                   onChange={ev => setErrNote(ev.target.value)}
                   placeholder="What went wrong, in one line"
-                  className="flex-1 px-3 py-2 rounded-lg font-inter text-sm"
+                  className="flex-1 px-3 py-2 rounded-lg text-sm"
                   style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                 />
                 <button
                   type="submit"
                   disabled={!errNote.trim()}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg font-inter text-sm font-semibold disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50"
                   style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
                 >
                   <Plus size={16} /> Log
@@ -736,13 +736,13 @@ export default function StudyPage() {
             </form>
 
             {errFailure && (
-              <div role="alert" className="mb-4 px-4 py-3 font-inter text-sm" style={{ ...card, color: READINESS_COLOR.red }}>
+              <div role="alert" className="mb-4 px-4 py-3 text-sm" style={{ ...card, color: READINESS_COLOR.red }}>
                 {errFailure}
               </div>
             )}
 
             {errors.length === 0 ? (
-              <div className="p-5 font-inter text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
+              <div className="p-5 text-sm" style={{ ...card, color: 'var(--iven-muted)' }}>
                 No errors logged yet. Add one line for every problem you miss; the day before each exam you re-solve this list.
               </div>
             ) : (
@@ -773,7 +773,7 @@ export default function StudyPage() {
                             aria-label="Course"
                             value={draft.course}
                             onChange={ev => setErrDraft({ ...draft, course: ev.target.value as CourseId, topic_id: '' })}
-                            className="px-2 py-2 rounded-lg font-inter text-sm"
+                            className="px-2 py-2 rounded-lg text-sm"
                             style={field}
                           >
                             {COURSES.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}
@@ -782,7 +782,7 @@ export default function StudyPage() {
                             aria-label="Topic"
                             value={draft.topic_id}
                             onChange={ev => setErrDraft({ ...draft, topic_id: ev.target.value })}
-                            className="flex-1 min-w-[160px] px-2 py-2 rounded-lg font-inter text-sm"
+                            className="flex-1 min-w-[160px] px-2 py-2 rounded-lg text-sm"
                             style={field}
                           >
                             <option value="">No topic</option>
@@ -803,14 +803,14 @@ export default function StudyPage() {
                               saveErrorEdit()
                             }
                           }}
-                          className="w-full px-3 py-2 rounded-lg font-inter text-sm"
+                          className="w-full px-3 py-2 rounded-lg text-sm"
                           style={field}
                         />
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
                             onClick={() => setErrDraft(null)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-inter text-sm"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm"
                             style={{ border: '1px solid var(--iven-muted)', color: 'var(--iven-text)' }}
                           >
                             <X size={14} /> Cancel
@@ -818,7 +818,7 @@ export default function StudyPage() {
                           <button
                             type="submit"
                             disabled={!draft.note.trim()}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-inter text-sm font-semibold disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold disabled:opacity-50"
                             style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)' }}
                           >
                             <Check size={14} /> Save
@@ -847,7 +847,7 @@ export default function StudyPage() {
                       </button>
                       <div className="flex-1 min-w-0">
                         <div
-                          className="font-inter text-sm whitespace-pre-wrap break-words"
+                          className="text-sm whitespace-pre-wrap break-words"
                           style={{
                             color: e.resolved_at ? 'var(--iven-muted)' : 'var(--iven-text)',
                             textDecoration: e.resolved_at ? 'line-through' : 'none',
@@ -855,7 +855,7 @@ export default function StudyPage() {
                         >
                           {e.note}
                         </div>
-                        <div className="font-inter text-xs mt-0.5" style={{ color: 'var(--iven-muted)' }}>
+                        <div className="text-xs mt-0.5" style={{ color: 'var(--iven-muted)' }}>
                           {COURSE_BY_ID[e.course]?.code ?? e.course}
                           {e.topic_id && topicById.get(e.topic_id) ? ` · ${topicById.get(e.topic_id)!.title}` : ''}
                           {` · ${shortDate(easternDateStr(new Date(e.created_at)))}`}

@@ -54,4 +54,5 @@ export interface DashboardWidgetLayout {
 export interface DashboardLayoutConfig {
   widgets: string[] // enabled widget ids
   layout: DashboardWidgetLayout[]
+  order?: string[] // stacking order on phones and iPads; unset = reading order of `layout`
 }

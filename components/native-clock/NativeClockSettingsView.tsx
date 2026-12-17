@@ -67,22 +67,22 @@ export default function NativeClockSettingsView() {
           className="rounded-2xl p-5 space-y-4 border"
           style={{ backgroundColor: 'var(--nc-surface)', borderColor: 'var(--nc-border)' }}
         >
-          <h2 className="font-playfair text-lg font-bold">Location & weather</h2>
+          <h2 className="text-lg font-bold">Location & weather</h2>
           <label className="block space-y-1">
-            <span className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+            <span className="text-xs" style={{ color: 'var(--nc-muted)' }}>
               Display name
             </span>
             <input
               type="text"
               value={form.locationName}
               onChange={(e) => patch('locationName', e.target.value)}
-              className="w-full rounded-lg border px-3 py-2 font-inter text-sm bg-transparent"
+              className="w-full rounded-lg border px-3 py-2 text-sm bg-transparent"
               style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-text)' }}
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="block space-y-1">
-              <span className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+              <span className="text-xs" style={{ color: 'var(--nc-muted)' }}>
                 Latitude
               </span>
               <input
@@ -91,12 +91,12 @@ export default function NativeClockSettingsView() {
                 value={form.lat}
                 onChange={(e) => patch('lat', parseFloat(e.target.value))}
                 disabled={form.useDeviceLocation}
-                className="w-full rounded-lg border px-3 py-2 font-mono text-sm bg-transparent disabled:opacity-50"
+                className="w-full rounded-lg border px-3 py-2 tabular-nums text-sm bg-transparent disabled:opacity-50"
                 style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-text)' }}
               />
             </label>
             <label className="block space-y-1">
-              <span className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+              <span className="text-xs" style={{ color: 'var(--nc-muted)' }}>
                 Longitude
               </span>
               <input
@@ -105,7 +105,7 @@ export default function NativeClockSettingsView() {
                 value={form.lon}
                 onChange={(e) => patch('lon', parseFloat(e.target.value))}
                 disabled={form.useDeviceLocation}
-                className="w-full rounded-lg border px-3 py-2 font-mono text-sm bg-transparent disabled:opacity-50"
+                className="w-full rounded-lg border px-3 py-2 tabular-nums text-sm bg-transparent disabled:opacity-50"
                 style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-text)' }}
               />
             </label>
@@ -117,7 +117,7 @@ export default function NativeClockSettingsView() {
               onChange={(e) => patch('useDeviceLocation', e.target.checked)}
               className="h-4 w-4 accent-[var(--nc-accent)]"
             />
-            <span className="font-inter text-sm">Use device GPS for weather</span>
+            <span className="text-sm">Use device GPS for weather</span>
           </label>
         </section>
 
@@ -125,45 +125,45 @@ export default function NativeClockSettingsView() {
           className="rounded-2xl p-5 space-y-4 border"
           style={{ backgroundColor: 'var(--nc-surface)', borderColor: 'var(--nc-border)' }}
         >
-          <h2 className="font-playfair text-lg font-bold">Feeds</h2>
+          <h2 className="text-lg font-bold">Feeds</h2>
           <label className="block space-y-1">
-            <span className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+            <span className="text-xs" style={{ color: 'var(--nc-muted)' }}>
               News RSS feed URL
             </span>
             <input
               type="url"
               value={form.newsFeedUrl}
               onChange={(e) => patch('newsFeedUrl', e.target.value)}
-              className="w-full rounded-lg border px-3 py-2 font-mono text-xs bg-transparent"
+              className="w-full rounded-lg border px-3 py-2 tabular-nums text-xs bg-transparent"
               style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-text)' }}
               placeholder="https://feeds.npr.org/1001/rss.xml"
             />
             {feedError && (
-              <p className="font-inter text-xs text-red-600">{feedError}</p>
+              <p className="text-xs text-red-600">{feedError}</p>
             )}
           </label>
           <label className="block space-y-1">
-            <span className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+            <span className="text-xs" style={{ color: 'var(--nc-muted)' }}>
               Stock symbols (comma-separated, max 12)
             </span>
             <input
               type="text"
               value={stockInput}
               onChange={(e) => setStockInput(e.target.value)}
-              className="w-full rounded-lg border px-3 py-2 font-mono text-sm uppercase bg-transparent"
+              className="w-full rounded-lg border px-3 py-2 tabular-nums text-sm uppercase bg-transparent"
               style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-text)' }}
               placeholder="AAPL, MSFT, GOOGL"
             />
           </label>
 
           <div className="space-y-3 pt-2">
-            <p className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+            <p className="text-xs" style={{ color: 'var(--nc-muted)' }}>
               Ticker scroll speed — lower seconds = faster scroll
             </p>
             <label className="block space-y-2">
-              <span className="font-inter text-sm flex justify-between">
+              <span className="text-sm flex justify-between">
                 <span>News headlines</span>
-                <span className="font-mono text-xs tabular-nums">
+                <span className="text-xs tabular-nums">
                   {form.newsTickerScrollSec}s
                 </span>
               </span>
@@ -182,9 +182,9 @@ export default function NativeClockSettingsView() {
               />
             </label>
             <label className="block space-y-2">
-              <span className="font-inter text-sm flex justify-between">
+              <span className="text-sm flex justify-between">
                 <span>Stock quotes</span>
-                <span className="font-mono text-xs tabular-nums">
+                <span className="text-xs tabular-nums">
                   {form.stockTickerScrollSec}s
                 </span>
               </span>
@@ -215,7 +215,7 @@ export default function NativeClockSettingsView() {
                     patch('newsTickerScrollSec', preset.sec)
                     patch('stockTickerScrollSec', preset.sec)
                   }}
-                  className="px-3 py-1 rounded border font-mono text-[10px] uppercase tracking-wider"
+                  className="px-3 py-1 rounded border tabular-nums text-[11px] uppercase tracking-[0.06em]"
                   style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-muted)' }}
                 >
                   {preset.label}
@@ -229,10 +229,10 @@ export default function NativeClockSettingsView() {
           className="rounded-2xl p-5 space-y-4 border"
           style={{ backgroundColor: 'var(--nc-surface)', borderColor: 'var(--nc-border)' }}
         >
-          <h2 className="font-playfair text-lg font-bold">Display</h2>
+          <h2 className="text-lg font-bold">Display</h2>
 
           <div>
-            <p className="font-inter text-xs mb-2" style={{ color: 'var(--nc-muted)' }}>
+            <p className="text-xs mb-2" style={{ color: 'var(--nc-muted)' }}>
               Time format
             </p>
             <div className="flex gap-2">
@@ -241,7 +241,7 @@ export default function NativeClockSettingsView() {
                   key={fmt}
                   type="button"
                   onClick={() => patch('timeFormat', fmt)}
-                  className="flex-1 py-2 rounded-lg border font-mono text-xs uppercase tracking-wider transition-colors"
+                  className="flex-1 py-2 rounded-lg border tabular-nums text-xs uppercase tracking-[0.06em] transition-colors"
                   style={{
                     borderColor: 'var(--nc-border)',
                     backgroundColor:
@@ -262,11 +262,11 @@ export default function NativeClockSettingsView() {
               onChange={(e) => patch('showSeconds', e.target.checked)}
               className="h-4 w-4 accent-[var(--nc-accent)]"
             />
-            <span className="font-inter text-sm">Show seconds on clock</span>
+            <span className="text-sm">Show seconds on clock</span>
           </label>
 
           <div>
-            <p className="font-inter text-xs mb-2" style={{ color: 'var(--nc-muted)' }}>
+            <p className="text-xs mb-2" style={{ color: 'var(--nc-muted)' }}>
               Theme
             </p>
             <div className="flex gap-2">
@@ -275,7 +275,7 @@ export default function NativeClockSettingsView() {
                   key={t}
                   type="button"
                   onClick={() => patch('theme', t)}
-                  className="flex-1 py-2 rounded-lg border font-mono text-xs uppercase tracking-wider transition-colors"
+                  className="flex-1 py-2 rounded-lg border tabular-nums text-xs uppercase tracking-[0.06em] transition-colors"
                   style={{
                     borderColor: 'var(--nc-border)',
                     backgroundColor: form.theme === t ? 'var(--nc-accent)' : 'transparent',
@@ -303,7 +303,7 @@ export default function NativeClockSettingsView() {
                 onChange={(e) => patch(key, e.target.checked)}
                 className="h-4 w-4 accent-[var(--nc-accent)]"
               />
-              <span className="font-inter text-sm">{label}</span>
+              <span className="text-sm">{label}</span>
             </label>
           ))}
         </section>
@@ -311,13 +311,13 @@ export default function NativeClockSettingsView() {
         <button
           type="button"
           onClick={handleSave}
-          className="w-full py-3 rounded-lg font-inter font-medium transition-colors"
+          className="w-full py-3 rounded-lg font-medium transition-colors"
           style={{ backgroundColor: 'var(--nc-accent)', color: 'var(--nc-bg)' }}
         >
           {saved ? 'Saved' : 'Save settings'}
         </button>
 
-        <p className="font-inter text-xs text-center" style={{ color: 'var(--nc-muted)' }}>
+        <p className="text-xs text-center" style={{ color: 'var(--nc-muted)' }}>
           Settings are stored in this browser only.
         </p>
       </div>

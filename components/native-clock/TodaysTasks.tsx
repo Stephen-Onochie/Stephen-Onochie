@@ -77,7 +77,7 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
       }}
     >
       <div
-        className="flex items-center justify-between px-4 pt-3 pb-1.5 font-mono text-[10px] uppercase tracking-[0.25em]"
+        className="flex items-center justify-between px-4 pt-3 pb-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em]"
         style={{ color: 'var(--nc-muted)' }}
       >
         <span>Today</span>
@@ -88,7 +88,7 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
 
       {error ? (
         <p
-          className="px-4 pb-3 font-inter text-xs"
+          className="px-4 pb-3 text-xs"
           style={{ color: 'var(--nc-muted)' }}
         >
           {error}
@@ -101,7 +101,7 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
           >
             {!loading && visible.length === 0 && (
               <li
-                className="px-2 py-3 font-inter text-xs italic"
+                className="px-2 py-3 text-xs italic"
                 style={{ color: 'var(--nc-muted)' }}
               >
                 Nothing due today.
@@ -139,7 +139,7 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
                     )}
                   </button>
                   <span
-                    className="flex-1 truncate font-inter text-sm"
+                    className="flex-1 truncate text-sm"
                     style={{
                       color: todo.completed
                         ? 'var(--nc-muted)'
@@ -177,7 +177,7 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
           >
             <span
               aria-hidden
-              className="font-mono text-sm"
+              className="tabular-nums text-sm"
               style={{ color: 'var(--nc-muted)' }}
             >
               +
@@ -193,7 +193,7 @@ export default function TodaysTasks({ max, onTodosChange }: TodaysTasksProps) {
                 }
               }}
               placeholder="Add to today"
-              className="flex-1 bg-transparent outline-none font-inter text-sm"
+              className="flex-1 bg-transparent outline-none text-sm"
               style={{ color: 'var(--nc-text)' }}
             />
           </div>

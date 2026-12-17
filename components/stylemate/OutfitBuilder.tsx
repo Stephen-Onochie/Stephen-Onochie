@@ -110,8 +110,8 @@ export default function OutfitBuilder({
         >
           <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
             <div>
-              <Dialog.Title className="font-playfair text-2xl font-bold">{outfit ? 'Edit outfit' : 'Build an outfit'}</Dialog.Title>
-              <Dialog.Description className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+              <Dialog.Title className="text-2xl font-bold">{outfit ? 'Edit outfit' : 'Build an outfit'}</Dialog.Title>
+              <Dialog.Description className="text-sm" style={{ color: 'var(--iven-muted)' }}>
                 Tap pieces to add them. Claude writes the notes; the pieces stay exactly as you pick them.
               </Dialog.Description>
             </div>
@@ -128,7 +128,7 @@ export default function OutfitBuilder({
                   value={query}
                   onChange={e => setQuery(e.target.value)}
                   placeholder="Search your closet…"
-                  className="w-full font-inter text-sm rounded-xl pl-9 pr-3 py-2.5 outline-none"
+                  className="w-full text-sm rounded-xl pl-9 pr-3 py-2.5 outline-none"
                   style={inputStyle()}
                 />
               </div>
@@ -159,7 +159,7 @@ export default function OutfitBuilder({
                             <Check size={12} />
                           </span>
                         )}
-                        <p className="font-inter text-[11px] leading-tight px-2 py-1.5 line-clamp-2" style={{ color: 'var(--iven-text)' }}>{item.name}</p>
+                        <p className="text-[11px] leading-tight px-2 py-1.5 line-clamp-2" style={{ color: 'var(--iven-text)' }}>{item.name}</p>
                       </button>
                     )
                   })}
@@ -172,13 +172,13 @@ export default function OutfitBuilder({
                 <div>
                   <SectionLabel>Your outfit · {pieces.length}</SectionLabel>
                   {pieces.length === 0 ? (
-                    <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>Nothing picked yet.</p>
+                    <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>Nothing picked yet.</p>
                   ) : (
                     <ul className="flex flex-col gap-1.5">
                       {pieces.map(p => (
                         <li key={p.id} className="flex items-center gap-2 rounded-lg p-1.5" style={{ background: 'var(--iven-bg)' }}>
                           <ItemImage item={p} className="w-10 h-10 rounded-md shrink-0" />
-                          <span className="flex-1 font-inter text-[13px] truncate">{p.name}</span>
+                          <span className="flex-1 text-[13px] truncate">{p.name}</span>
                           <button type="button" onClick={() => toggle(p.id)} aria-label={`Remove ${p.name}`} style={{ color: 'var(--iven-muted)' }}>
                             <X size={14} />
                           </button>
@@ -189,7 +189,7 @@ export default function OutfitBuilder({
                   {pieces.length > 0 && notes.length > 0 && (
                     <ul className="mt-2 flex flex-col gap-0.5">
                       {notes.map(n => (
-                        <li key={n} className="font-inter text-[11px]" style={{ color: n.startsWith('Your rule') ? '#B4452F' : 'var(--iven-muted)' }}>· {n}</li>
+                        <li key={n} className="text-[11px]" style={{ color: n.startsWith('Your rule') ? '#B4452F' : 'var(--iven-muted)' }}>· {n}</li>
                       ))}
                     </ul>
                   )}
@@ -201,7 +201,7 @@ export default function OutfitBuilder({
                     value={title}
                     onChange={e => setTitle(e.target.value)}
                     placeholder="Leave blank and Claude names it"
-                    className="w-full font-inter text-sm rounded-lg px-3 py-2 outline-none"
+                    className="w-full text-sm rounded-lg px-3 py-2 outline-none"
                     style={inputStyle()}
                   />
                 </div>
@@ -221,7 +221,7 @@ export default function OutfitBuilder({
                       type="date"
                       value={planDate ?? ''}
                       onChange={e => setPlanDate(e.target.value || null)}
-                      className="font-mono text-[11px] rounded-full px-3 py-1.5 outline-none"
+                      className="tabular-nums text-[11px] rounded-full px-3 py-1.5 outline-none"
                       style={inputStyle()}
                       aria-label="Plan for a day"
                     />

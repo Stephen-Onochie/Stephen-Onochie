@@ -30,7 +30,7 @@ const textToList = (text: string) => text.split(',').map(s => s.trim().toLowerCa
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="font-mono text-[10px] uppercase tracking-[1.5px]" style={{ color: 'var(--iven-muted)' }}>{label}</span>
+      <span className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>{label}</span>
       {children}
     </label>
   )
@@ -42,7 +42,7 @@ function TextInput({ value, onChange, placeholder }: { value: string; onChange: 
       value={value}
       placeholder={placeholder}
       onChange={e => onChange(e.target.value)}
-      className="font-inter text-sm rounded-lg px-3 py-2 w-full outline-none"
+      className="text-sm rounded-lg px-3 py-2 w-full outline-none"
       style={inputStyle()}
     />
   )
@@ -57,14 +57,14 @@ function Scale({ value, onChange, low, high }: { value: number; onChange: (v: nu
             key={n}
             type="button"
             onClick={() => onChange(n)}
-            className="flex-1 h-8 rounded-md font-mono text-xs"
+            className="flex-1 h-8 rounded-md tabular-nums text-xs"
             style={n <= value ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { border: '1px solid var(--iven-grid)', color: 'var(--iven-muted)' }}
           >
             {n}
           </button>
         ))}
       </div>
-      <div className="flex justify-between font-inter text-[10px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+      <div className="flex justify-between text-[10px] mt-1" style={{ color: 'var(--iven-muted)' }}>
         <span>{low}</span>
         <span>{high}</span>
       </div>
@@ -153,17 +153,17 @@ export default function ItemDialog({
                 </Button>
               </div>
               {item.render_status === 'failed' && (
-                <p className="font-inter text-xs mt-2" style={{ color: '#B4452F' }}>{renderError ? `Render failed: ${renderError}` : 'Last render failed. Try again.'}</p>
+                <p className="text-xs mt-2" style={{ color: '#B4452F' }}>{renderError ? `Render failed: ${renderError}` : 'Last render failed. Try again.'}</p>
               )}
 
-              <div className="mt-5 grid grid-cols-2 gap-3 font-inter text-xs" style={{ color: 'var(--iven-muted)' }}>
+              <div className="mt-5 grid grid-cols-2 gap-3 text-xs" style={{ color: 'var(--iven-muted)' }}>
                 <div><SectionLabel>Source</SectionLabel>{item.source === 'gmail' ? `Gmail · ${item.retailer ?? 'order'}` : item.source === 'scan' ? 'Photo scan' : 'Manual'}</div>
                 <div><SectionLabel>Worn</SectionLabel>{item.wear_count}x{item.last_worn_on ? ` · last ${item.last_worn_on}` : ''}</div>
                 {item.price != null && <div><SectionLabel>Price</SectionLabel>${Number(item.price).toFixed(2)}</div>}
                 {item.ordered_at && <div><SectionLabel>Ordered</SectionLabel>{item.ordered_at.slice(0, 10)}</div>}
               </div>
               {item.product_url && (
-                <a href={item.product_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 font-inter text-xs underline" style={{ color: 'var(--iven-accent)' }}>
+                <a href={item.product_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-xs underline" style={{ color: 'var(--iven-accent)' }}>
                   Product page <ExternalLink size={12} />
                 </a>
               )}
@@ -175,7 +175,7 @@ export default function ItemDialog({
                   <input
                     value={draft.name}
                     onChange={e => set('name', e.target.value)}
-                    className="flex-1 font-playfair text-2xl font-bold bg-transparent outline-none"
+                    className="flex-1 text-2xl font-bold bg-transparent outline-none"
                     style={{ color: 'var(--iven-text)' }}
                   />
                 </Dialog.Title>
@@ -187,7 +187,7 @@ export default function ItemDialog({
 
               {item.is_incoming && (
                 <div className="rounded-xl p-3 flex items-center justify-between gap-3" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}>
-                  <span className="font-inter text-sm">Found in a Gmail order. Approve it once it arrives.</span>
+                  <span className="text-sm">Found in a Gmail order. Approve it once it arrives.</span>
                   <Button onClick={() => run('approve', () => onApprove(item))} disabled={busy !== null}>
                     {busy === 'approve' ? <Loader2 size={13} className="animate-spin" /> : <PackageCheck size={13} />} Approve
                   </Button>
@@ -241,10 +241,10 @@ export default function ItemDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Min °F">
-                  <input type="number" value={draft.min_temp_threshold} onChange={e => set('min_temp_threshold', Number(e.target.value))} className="font-inter text-sm rounded-lg px-3 py-2 outline-none" style={inputStyle()} />
+                  <input type="number" value={draft.min_temp_threshold} onChange={e => set('min_temp_threshold', Number(e.target.value))} className="text-sm rounded-lg px-3 py-2 outline-none" style={inputStyle()} />
                 </Field>
                 <Field label="Max °F">
-                  <input type="number" value={draft.max_temp_threshold} onChange={e => set('max_temp_threshold', Number(e.target.value))} className="font-inter text-sm rounded-lg px-3 py-2 outline-none" style={inputStyle()} />
+                  <input type="number" value={draft.max_temp_threshold} onChange={e => set('max_temp_threshold', Number(e.target.value))} className="text-sm rounded-lg px-3 py-2 outline-none" style={inputStyle()} />
                 </Field>
               </div>
 
@@ -275,7 +275,7 @@ export default function ItemDialog({
                   value={draft.description ?? ''}
                   onChange={e => set('description', e.target.value || null)}
                   rows={2}
-                  className="font-inter text-sm rounded-lg px-3 py-2 outline-none resize-none"
+                  className="text-sm rounded-lg px-3 py-2 outline-none resize-none"
                   style={inputStyle()}
                 />
               </Field>

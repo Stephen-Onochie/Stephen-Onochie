@@ -41,7 +41,7 @@ function ItemTag({ item, onOpen }: { item: WardrobeItemView; onOpen: (item: Ward
     <button
       type="button"
       onClick={() => onOpen(item)}
-      className="inline-flex items-center gap-1.5 align-middle rounded-full pl-0.5 pr-2 py-0.5 mx-0.5 font-inter text-[12px]"
+      className="inline-flex items-center gap-1.5 align-middle rounded-full pl-0.5 pr-2 py-0.5 mx-0.5 text-[12px]"
       style={{ border: '1px solid var(--iven-border)', background: 'var(--iven-bg)', color: 'var(--iven-text)' }}
     >
       <ItemImage item={item} className="w-5 h-5 rounded-full" />
@@ -75,7 +75,7 @@ function MessageBody({ text, items, onOpen }: { text: string; items: Map<string,
         if (!line.trim()) return null
         const heading = line.match(/^#{1,4}\s+(.*)$/)
         if (heading) {
-          return <p key={i} className="font-playfair font-bold text-[15px] mt-1"><RichLine line={heading[1]} items={items} onOpen={onOpen} /></p>
+          return <p key={i} className="font-bold text-[15px] mt-1"><RichLine line={heading[1]} items={items} onOpen={onOpen} /></p>
         }
         const bullet = line.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)$/)
         if (bullet) {
@@ -192,14 +192,14 @@ export default function StylistView({
         <button
           type="button"
           onClick={newChat}
-          className="flex items-center gap-2 rounded-lg px-3 py-2 font-mono text-[11px] uppercase tracking-[1.5px] mb-2"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 tabular-nums text-[11px] uppercase tracking-[0.06em] mb-2"
           style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
         >
           <Plus size={13} /> New chat
         </button>
         {threads.map(t => (
           <div key={t.id} className="group flex items-center rounded-lg" style={t.id === threadId ? { background: 'var(--iven-surface)' } : undefined}>
-            <button type="button" onClick={() => openThread(t)} className="flex-1 text-left px-3 py-2 font-inter text-[13px] truncate" style={{ color: 'var(--iven-text)' }}>
+            <button type="button" onClick={() => openThread(t)} className="flex-1 text-left px-3 py-2 text-[13px] truncate" style={{ color: 'var(--iven-text)' }}>
               {t.title}
             </button>
             <button type="button" onClick={() => removeThread(t.id)} aria-label="Delete chat" className="px-2 opacity-0 group-hover:opacity-100" style={{ color: 'var(--iven-muted)' }}>
@@ -213,13 +213,13 @@ export default function StylistView({
         <div className="flex-1 p-5 flex flex-col gap-4 overflow-y-auto max-h-[68vh]">
           {messages.length === 0 ? (
             <div className="m-auto text-center max-w-md">
-              <p className="font-playfair text-2xl font-bold mb-2" style={{ color: 'var(--iven-text)' }}>Ask your stylist</p>
-              <p className="font-inter text-sm mb-5" style={{ color: 'var(--iven-muted)' }}>
+              <p className="text-2xl font-bold mb-2" style={{ color: 'var(--iven-text)' }}>Ask your stylist</p>
+              <p className="text-sm mb-5" style={{ color: 'var(--iven-muted)' }}>
                 Knows every piece in your closet, your planned fits and the forecast, and can search the web for trends and drops.
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 {STARTERS.map(s => (
-                  <button key={s} type="button" onClick={() => send(s)} className="rounded-full px-3 py-1.5 font-inter text-[12px]" style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}>
+                  <button key={s} type="button" onClick={() => send(s)} className="rounded-full px-3 py-1.5 text-[12px]" style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}>
                     {s}
                   </button>
                 ))}
@@ -229,7 +229,7 @@ export default function StylistView({
             messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div
-                  className="max-w-[88%] rounded-2xl px-4 py-3 font-inter text-[14px] leading-relaxed"
+                  className="max-w-[88%] rounded-2xl px-4 py-3 text-[14px] leading-relaxed"
                   style={m.role === 'user' ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { background: 'var(--iven-bg)', color: 'var(--iven-text)' }}
                 >
                   {m.role === 'assistant' && !m.text && streaming ? (
@@ -262,7 +262,7 @@ export default function StylistView({
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input) } }}
             rows={1}
             placeholder="Ask about fits, what to buy, trends…"
-            className="flex-1 font-inter text-sm rounded-xl px-3 py-2.5 outline-none resize-none max-h-40"
+            className="flex-1 text-sm rounded-xl px-3 py-2.5 outline-none resize-none max-h-40"
             style={inputStyle()}
           />
           <button

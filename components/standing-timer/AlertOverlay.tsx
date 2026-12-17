@@ -23,10 +23,10 @@ export default function AlertOverlay({ alert, onDismiss }: AlertOverlayProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 bg-black/40 z-[60]" />
         <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-beige border border-gold rounded-2xl p-6 z-[70] w-[min(90vw,360px)] shadow-xl">
-          <Dialog.Title className="font-playfair text-2xl font-bold text-textPrimary mb-2">
+          <Dialog.Title className="text-2xl font-bold text-textPrimary mb-2">
             {MODE_ICONS[alert.completedMode]} {MODE_LABELS[alert.completedMode]} complete
           </Dialog.Title>
-          <Dialog.Description className="text-textMuted font-inter text-sm leading-relaxed mb-6">
+          <Dialog.Description className="text-textMuted text-sm leading-relaxed mb-6">
             {message}
             <span className="block mt-2 text-textPrimary">
               Up next: {MODE_LABELS[alert.nextMode]} · {alert.nextDurationMinutes}m
@@ -34,7 +34,7 @@ export default function AlertOverlay({ alert, onDismiss }: AlertOverlayProps) {
           </Dialog.Description>
           <button
             onClick={onDismiss}
-            className="w-full py-3 bg-gold text-white rounded-xl font-inter font-medium hover:bg-brownAccent transition-colors"
+            className="w-full py-3 bg-gold text-white rounded-xl font-medium hover:bg-brownAccent transition-colors"
           >
             Got it
           </button>

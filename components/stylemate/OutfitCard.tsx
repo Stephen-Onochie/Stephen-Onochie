@@ -39,7 +39,7 @@ function MoveMenu({ outfit, onPick, onClose }: { outfit: OutfitView; onPick: (da
           type="button"
           role="menuitem"
           onClick={() => onPick(null)}
-          className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 font-inter text-[13px] text-left"
+          className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-left"
           style={outfit.plan_date === null ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { color: 'var(--iven-text)' }}
         >
           <Library size={13} /> Library only (no day)
@@ -51,7 +51,7 @@ function MoveMenu({ outfit, onPick, onClose }: { outfit: OutfitView; onPick: (da
               type="button"
               role="menuitem"
               onClick={() => onPick(d)}
-              className="rounded-lg px-2 py-1.5 font-mono text-[10px] uppercase tracking-[0.5px] text-left"
+              className="rounded-lg px-2 py-1.5 tabular-nums text-[11px] uppercase tracking-[0.5px] text-left"
               style={outfit.plan_date === d ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { color: 'var(--iven-text)', border: '1px solid var(--iven-grid)' }}
             >
               {d === today ? 'Today' : shortDate(d)}
@@ -83,7 +83,7 @@ function IconButton({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className="h-8 px-2.5 rounded-lg flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[1px] disabled:opacity-50"
+      className="h-8 px-2.5 rounded-lg flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] disabled:opacity-50"
       style={active ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
     >
       {children}
@@ -150,29 +150,29 @@ export default function OutfitCard({
         {generatingShown && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2" style={{ background: 'rgba(20,16,12,0.55)', color: '#F5F0E8' }}>
             <Loader2 size={22} className="animate-spin" />
-            <span className="font-mono text-[10px] uppercase tracking-[1.5px]">{shown === 'model' ? 'Dressing the mannequin' : 'Styling the flat lay'}</span>
+            <span className="tabular-nums text-[11px] uppercase tracking-[0.06em]">{shown === 'model' ? 'Dressing the mannequin' : 'Styling the flat lay'}</span>
           </div>
         )}
-        <span className="absolute top-2 left-2 rounded-full px-2.5 py-1 font-mono text-[9px] uppercase tracking-[1.5px] font-semibold" style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}>
+        <span className="absolute top-2 left-2 rounded-full px-2.5 py-1 tabular-nums text-[11px] uppercase tracking-[0.06em] font-semibold" style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}>
           {SLOT_LABELS[outfit.slot]}
         </span>
         {showDate && (
-          <span className="absolute bottom-2 left-2 rounded-full px-2.5 py-1 font-mono text-[9px] uppercase tracking-[1.5px]" style={{ background: 'rgba(20,16,12,0.75)', color: '#F5F0E8' }}>
+          <span className="absolute bottom-2 left-2 rounded-full px-2.5 py-1 tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ background: 'rgba(20,16,12,0.75)', color: '#F5F0E8' }}>
             {outfit.plan_date ? shortDate(outfit.plan_date) : 'No day'}
           </span>
         )}
         {outfit.worn_on && (
-          <span className="absolute top-2 right-2 rounded-full px-2.5 py-1 font-mono text-[9px] uppercase tracking-[1.5px]" style={{ background: 'rgba(20,16,12,0.75)', color: '#F5F0E8' }}>
+          <span className="absolute top-2 right-2 rounded-full px-2.5 py-1 tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ background: 'rgba(20,16,12,0.75)', color: '#F5F0E8' }}>
             Worn {outfit.worn_on.slice(5)}
           </span>
         )}
       </div>
 
       <div className="p-4 flex flex-col gap-2 flex-1">
-        <h3 className="font-playfair text-lg font-bold leading-tight" style={{ color: 'var(--iven-text)' }}>{outfit.title}</h3>
-        {outfit.reasoning && <p className="font-inter text-[13px] leading-snug" style={{ color: 'var(--iven-text)' }}>{outfit.reasoning}</p>}
+        <h3 className="text-lg font-bold leading-tight" style={{ color: 'var(--iven-text)' }}>{outfit.title}</h3>
+        {outfit.reasoning && <p className="text-[13px] leading-snug" style={{ color: 'var(--iven-text)' }}>{outfit.reasoning}</p>}
         {outfit.styling_tip && (
-          <p className="font-inter text-[12px] leading-snug" style={{ color: 'var(--iven-muted)' }}>
+          <p className="text-[12px] leading-snug" style={{ color: 'var(--iven-muted)' }}>
             <span style={{ color: 'var(--iven-accent)' }}>Tip · </span>{outfit.styling_tip}
           </p>
         )}
@@ -182,7 +182,7 @@ export default function OutfitCard({
               key={p.id}
               type="button"
               onClick={() => actions.openItem(p)}
-              className="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 font-inter text-[11px]"
+              className="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 text-[11px]"
               style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
             >
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: p.color_hex ?? '#888' }} />

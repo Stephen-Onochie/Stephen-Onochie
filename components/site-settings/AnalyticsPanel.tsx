@@ -46,13 +46,13 @@ function StatCard({ label, value, caption }: { label: string; value: string; cap
       className="rounded-2xl px-[22px] py-5"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
-      <div className="font-mono text-[10px] tracking-[2.6px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
-      <div className="font-inter font-extrabold text-[34px] tracking-[-0.02em] mt-3.5" style={{ color: 'var(--iven-text)' }}>
+      <div className="font-extrabold text-[34px] tracking-[-0.02em] mt-3.5" style={{ color: 'var(--iven-text)' }}>
         {value}
       </div>
-      <div className="font-mono text-[10px] mt-2" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] mt-2" style={{ color: 'var(--iven-muted)' }}>
         {caption}
       </div>
     </div>
@@ -80,7 +80,7 @@ export default function AnalyticsPanel() {
   return (
       <div className="flex flex-col gap-[18px] pb-8" style={{ opacity: loading && report ? 0.55 : 1, transition: 'opacity 150ms' }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="font-playfair italic text-lg" style={{ color: 'var(--iven-muted)' }}>
+          <div className="text-lg" style={{ color: 'var(--iven-muted)' }}>
             stephenonochie.com · public site only · {RANGE_CAPTION[range]}
           </div>
           <RangeToggle value={range} onChange={setRange} options={RANGE_OPTIONS} />
@@ -119,7 +119,7 @@ export default function AnalyticsPanel() {
                 {report.trend.length > 0 ? (
                   <TrafficChart data={report.trend} unit={report.trendUnit} />
                 ) : (
-                  <div className="font-mono text-[11px] py-16 text-center" style={{ color: 'var(--iven-muted)' }}>
+                  <div className="tabular-nums text-[11px] py-16 text-center" style={{ color: 'var(--iven-muted)' }}>
                     {report.source === 'snapshot'
                       ? 'No snapshots yet. The nightly job fills these in.'
                       : 'No views in this range.'}
@@ -148,7 +148,7 @@ export default function AnalyticsPanel() {
                 </ChartCard>
               </div>
 
-              <p className="font-mono text-[10px] leading-relaxed m-0" style={{ color: 'var(--iven-muted)' }}>
+              <p className="tabular-nums text-[11px] leading-relaxed m-0" style={{ color: 'var(--iven-muted)' }}>
                 Page views come from Vercel Web Analytics (refreshed every 10 minutes). Your own browsing is
                 excluded from Oct 17, 2026 onward; private /apps pages never count. Clicks are recorded by the
                 site itself.
@@ -163,7 +163,7 @@ export default function AnalyticsPanel() {
 function Notice({ message }: { message: string }) {
   return (
     <div
-      className="flex items-start gap-3 rounded-2xl px-5 py-4 font-mono text-[11px] leading-relaxed"
+      className="flex items-start gap-3 rounded-2xl px-5 py-4 tabular-nums text-[11px] leading-relaxed"
       style={{
         background: 'color-mix(in srgb, #B5532E 10%, var(--iven-surface))',
         border: '1px solid color-mix(in srgb, #B5532E 45%, var(--iven-border))',

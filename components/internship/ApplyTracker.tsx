@@ -17,18 +17,18 @@ export default function ApplyTracker({ pace, bumpKey }: { pace: ApplyPace; bumpK
       <Stat label="Today" value={pace.today} bumpKey={bumpKey} />
       <div style={{ width: 1, background: 'var(--iven-grid)' }} />
       <div className="flex flex-col justify-center px-4 py-2 min-w-[120px]">
-        <div className="font-mono text-[9px] font-semibold tracking-[2px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
           This week
         </div>
         <div className="flex items-baseline gap-1 leading-none mt-1">
           <span
             key={`w-${bumpKey}`}
-            className={`font-mono font-bold text-[22px] ${bumpKey ? 'iven-count-pop' : ''}`}
+            className={`tabular-nums font-bold text-[22px] ${bumpKey ? 'iven-count-pop' : ''}`}
             style={{ color: 'var(--iven-text)' }}
           >
             {pace.week}
           </span>
-          <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>
+          <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
             / {pace.weekTarget}
           </span>
         </div>
@@ -50,12 +50,12 @@ export default function ApplyTracker({ pace, bumpKey }: { pace: ApplyPace; bumpK
 function Stat({ label, value, bumpKey }: { label: string; value: number; bumpKey: number }) {
   return (
     <div className="flex flex-col justify-center px-4 py-2">
-      <div className="font-mono text-[9px] font-semibold tracking-[2px] uppercase" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
       <span
         key={`t-${bumpKey}`}
-        className={`font-mono font-bold text-[22px] leading-none mt-1 ${bumpKey ? 'iven-count-pop' : ''}`}
+        className={`tabular-nums font-bold text-[22px] leading-none mt-1 ${bumpKey ? 'iven-count-pop' : ''}`}
         style={{ color: 'var(--iven-text)' }}
       >
         {value}

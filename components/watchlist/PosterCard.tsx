@@ -27,7 +27,7 @@ export default function PosterCard({
         <Poster url={item.poster_url} title={item.title} />
         <div className="absolute top-2 left-2 flex gap-1">
           <span
-            className="font-mono text-[9px] uppercase tracking-[1.5px] px-1.5 py-0.5 rounded"
+            className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded"
             style={{ background: 'rgba(20,16,12,0.78)', color: '#E2C97E' }}
           >
             {KIND_LABELS[item.kind]}
@@ -40,7 +40,7 @@ export default function PosterCard({
         </div>
         {item.rating != null && (
           <span
-            className="absolute top-2 right-2 flex items-center gap-0.5 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded"
+            className="absolute top-2 right-2 flex items-center gap-0.5 tabular-nums text-[11px] font-semibold px-1.5 py-0.5 rounded"
             style={{ background: '#C9A84C', color: '#2C1F0E' }}
           >
             <Star size={9} fill="currentColor" /> {item.rating}
@@ -50,11 +50,11 @@ export default function PosterCard({
 
       <div className="min-w-0 px-0.5">
         <button onClick={onOpen} className="block text-left w-full">
-          <div className="font-inter text-[13px] font-semibold leading-snug line-clamp-2" style={{ color: 'var(--iven-text)' }}>
+          <div className="text-[13px] font-semibold leading-snug line-clamp-2" style={{ color: 'var(--iven-text)' }}>
             {item.title}
           </div>
         </button>
-        <div className="font-mono text-[11px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>
           {[item.year, item.details?.genres[0]].filter(Boolean).join(' · ') || '\u00A0'}
         </div>
 
@@ -62,7 +62,7 @@ export default function PosterCard({
           <div className="mt-2 flex items-center gap-2">
             <div className="flex-1 min-w-0">
               {progress.pct != null && <ProgressBar pct={progress.pct} />}
-              <div className="font-mono text-[10px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+              <div className="tabular-nums text-[11px] mt-1" style={{ color: 'var(--iven-muted)' }}>
                 {progress.label}
                 {progress.total ? ` · ${progress.watched}/${progress.total}` : ''}
               </div>
@@ -70,7 +70,7 @@ export default function PosterCard({
             {showEpisodeAction && (
               <button
                 onClick={onNextEpisode}
-                className="flex items-center gap-0.5 font-mono text-[10px] px-1.5 py-1 rounded-md flex-shrink-0"
+                className="flex items-center gap-0.5 tabular-nums text-[11px] px-1.5 py-1 rounded-md flex-shrink-0"
                 style={{ color: 'var(--iven-text)', border: '1px solid var(--iven-grid)' }}
                 title={progress.atEnd ? 'Finished: mark as watched' : 'Log the next episode'}
               >

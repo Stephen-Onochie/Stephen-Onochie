@@ -347,30 +347,30 @@ export default function WavesPage() {
           <div className="flex items-center gap-2">
             <span className="text-xl">🔥</span>
             <div>
-              <div className="font-playfair text-xl font-bold text-textPrimary leading-none">{streak}</div>
-              <div className="font-inter text-[11px] text-textMuted">day streak</div>
+              <div className="text-xl font-bold text-textPrimary leading-none">{streak}</div>
+              <div className="text-[11px] text-textMuted">day streak</div>
             </div>
           </div>
           <div className="w-px h-10 bg-grid" />
           <div className="text-center">
-            <div className="font-playfair text-xl font-bold text-textPrimary leading-none">
+            <div className="text-xl font-bold text-textPrimary leading-none">
               {totalBrushingMins}
-              <span className="text-xs font-inter font-normal text-textMuted"> min</span>
+              <span className="text-xs font-normal text-textMuted"> min</span>
             </div>
-            <div className="font-inter text-[11px] text-textMuted">brushing today</div>
+            <div className="text-[11px] text-textMuted">brushing today</div>
           </div>
           <div className="w-px h-10 bg-grid" />
           <div className="text-center">
-            <div className="font-playfair text-xl font-bold text-textPrimary leading-none">
+            <div className="text-xl font-bold text-textPrimary leading-none">
               {completedTypes.size}
             </div>
-            <div className="font-inter text-[11px] text-textMuted">sessions today</div>
+            <div className="text-[11px] text-textMuted">sessions today</div>
           </div>
         </div>
 
         {/* ── Today's Routine ── */}
         <section>
-          <h2 className="font-playfair text-xl font-bold text-textPrimary mb-3">Today's Routine</h2>
+          <h2 className="text-xl font-bold text-textPrimary mb-3">Today's Routine</h2>
           <div className="space-y-2.5">
             {(['morning', 'afternoon', 'evening'] as const).map(type => {
               const done = completedTypes.has(type)
@@ -385,21 +385,21 @@ export default function WavesPage() {
                 >
                   <span className="text-2xl">{c.emoji}</span>
                   <div className="flex-1">
-                    <div className="font-inter font-semibold text-textPrimary text-sm">{c.label}</div>
-                    <div className="font-inter text-xs text-textMuted">
+                    <div className="font-semibold text-textPrimary text-sm">{c.label}</div>
+                    <div className="text-xs text-textMuted">
                       {type === 'afternoon' ? 'Let it rest' : `~${mins} min`}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {done && (
-                      <span className="flex items-center gap-1 text-gold font-inter text-xs font-medium">
+                      <span className="flex items-center gap-1 text-gold text-xs font-medium">
                         <Check className="w-4 h-4" />
                         Done
                       </span>
                     )}
                     <button
                       onClick={() => setActiveSession(type)}
-                      className="bg-gold text-white font-inter text-sm font-medium px-4 py-2 rounded-xl hover:bg-brownAccent transition-colors"
+                      className="bg-gold text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-brownAccent transition-colors"
                     >
                       {done ? 'Again' : 'Start'}
                     </button>
@@ -423,27 +423,27 @@ export default function WavesPage() {
                   <span className="text-2xl">💧</span>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-inter font-semibold text-textPrimary text-sm">Wash & Style</span>
+                      <span className="font-semibold text-textPrimary text-sm">Wash & Style</span>
                       {isWashDay && (
-                        <span className="bg-cyan-500 text-white font-inter text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-cyan-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                           TODAY
                         </span>
                       )}
                     </div>
-                    <div className="font-inter text-xs text-textMuted">
+                    <div className="text-xs text-textMuted">
                       {isWashDay ? 'Full factory reset' : `Every ${washDayName}`}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     {done && (
-                      <span className="flex items-center gap-1 text-gold font-inter text-xs font-medium">
+                      <span className="flex items-center gap-1 text-gold text-xs font-medium">
                         <Check className="w-4 h-4" />
                         Done
                       </span>
                     )}
                     <button
                       onClick={() => setActiveSession('wash')}
-                      className={`font-inter text-sm font-medium px-4 py-2 rounded-xl transition-colors ${
+                      className={`text-sm font-medium px-4 py-2 rounded-xl transition-colors ${
                         isWashDay
                           ? 'bg-cyan-500 text-white hover:bg-cyan-600'
                           : 'bg-gold text-white hover:bg-brownAccent'
@@ -466,8 +466,8 @@ export default function WavesPage() {
               className="w-full flex items-center justify-between px-4 py-3.5 text-left"
             >
               <div>
-                <div className="font-playfair text-lg font-bold text-textPrimary">Brush Mechanics</div>
-                <div className="font-inter text-xs text-textMuted">Master the stroke — 1 per second, never blind</div>
+                <div className="text-lg font-bold text-textPrimary">Brush Mechanics</div>
+                <div className="text-xs text-textMuted">Master the stroke — 1 per second, never blind</div>
               </div>
               <ChevronDown className={`w-4 h-4 text-textMuted flex-shrink-0 transition-transform duration-200 ${
                 mechanicsOpen ? 'rotate-180' : ''
@@ -478,17 +478,17 @@ export default function WavesPage() {
                 {BRUSH_MECHANICS.map(({ label, pressure, purpose }) => (
                   <div key={label}>
                     <div className="flex items-baseline gap-2">
-                      <span className="font-inter text-sm font-semibold text-textPrimary">{label}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-gold">{pressure}</span>
+                      <span className="text-sm font-semibold text-textPrimary">{label}</span>
+                      <span className="tabular-nums text-[11px] uppercase tracking-[0.06em] text-gold">{pressure}</span>
                     </div>
-                    <p className="font-inter text-xs text-textMuted leading-relaxed">{purpose}</p>
+                    <p className="text-xs text-textMuted leading-relaxed">{purpose}</p>
                   </div>
                 ))}
                 <div className="pt-2 border-t border-grid/20 space-y-1.5">
-                  <p className="font-inter text-xs text-textMuted leading-relaxed">
+                  <p className="text-xs text-textMuted leading-relaxed">
                     <span className="font-semibold text-textPrimary">Speed:</span> 1 stroke per second. Slow, rhythmic, and intentional — rushing causes forks.
                   </p>
-                  <p className="font-inter text-xs text-textMuted leading-relaxed">
+                  <p className="text-xs text-textMuted leading-relaxed">
                     <span className="font-semibold text-textPrimary">Mirror:</span> Always use a hand mirror reflecting into your bathroom mirror. Never brush blindly.
                   </p>
                 </div>
@@ -499,7 +499,7 @@ export default function WavesPage() {
 
         {/* ── Hair Calendar ── */}
         <section>
-          <h2 className="font-playfair text-xl font-bold text-textPrimary mb-3">Hair Calendar</h2>
+          <h2 className="text-xl font-bold text-textPrimary mb-3">Hair Calendar</h2>
 
           <div className="bg-surface rounded-2xl p-4">
             {/* Month nav */}
@@ -510,7 +510,7 @@ export default function WavesPage() {
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <span className="font-playfair font-bold text-textPrimary">
+              <span className="font-bold text-textPrimary">
                 {MONTH_NAMES[calMonthIdx]} {calYear}
               </span>
               <button
@@ -524,7 +524,7 @@ export default function WavesPage() {
             {/* Day headers */}
             <div className="grid grid-cols-7 mb-1">
               {DAY_ABBRS.map(d => (
-                <div key={d} className="text-center font-inter text-[11px] text-textMuted py-1">{d}</div>
+                <div key={d} className="text-center text-[11px] text-textMuted py-1">{d}</div>
               ))}
             </div>
 
@@ -541,7 +541,7 @@ export default function WavesPage() {
 
                 return (
                   <div key={dayNum} className="flex flex-col items-center py-1">
-                    <div className={`w-7 h-7 flex items-center justify-center rounded-full font-inter text-xs ${
+                    <div className={`w-7 h-7 flex items-center justify-center rounded-full text-xs ${
                       isToday
                         ? 'bg-textPrimary text-white font-bold'
                         : haircut
@@ -574,11 +574,11 @@ export default function WavesPage() {
               ].map(({ dot, label }) => (
                 <div key={label} className="flex items-center gap-1">
                   <div className={`w-1.5 h-1.5 rounded-full ${dot}`} />
-                  <span className="font-inter text-[10px] text-textMuted">{label}</span>
+                  <span className="text-[10px] text-textMuted">{label}</span>
                 </div>
               ))}
               <div className="flex items-center gap-1">
-                <span className="font-inter text-[10px] text-textMuted">✂ Haircut</span>
+                <span className="text-[10px] text-textMuted">✂ Haircut</span>
               </div>
             </div>
           </div>
@@ -586,23 +586,23 @@ export default function WavesPage() {
           {/* Road to August */}
           {upcomingRoadmap.length > 0 && (
             <div className="mt-4">
-              <h3 className="font-playfair text-lg font-bold text-textPrimary mb-2">Road to August</h3>
+              <h3 className="text-lg font-bold text-textPrimary mb-2">Road to August</h3>
               <div className="space-y-2">
                 {upcomingRoadmap.map((m, i) => (
                   <div key={i} className="bg-surface rounded-xl px-4 py-3 flex items-start justify-between gap-3">
                     <div className="flex-1">
                       <div className="flex items-baseline gap-2">
-                        <span className="font-mono text-[10px] uppercase tracking-wider text-gold">{m.phase}</span>
-                        <span className="font-inter text-sm font-semibold text-textPrimary">{m.title}</span>
+                        <span className="tabular-nums text-[11px] uppercase tracking-[0.06em] text-gold">{m.phase}</span>
+                        <span className="text-sm font-semibold text-textPrimary">{m.title}</span>
                       </div>
-                      <div className="font-inter text-xs text-textMuted leading-relaxed mt-0.5">{m.detail}</div>
+                      <div className="text-xs text-textMuted leading-relaxed mt-0.5">{m.detail}</div>
                     </div>
                     {m.date && (
                       <a
                         href={buildGCalUrl(`${m.title} @ Juve's`, m.detail, m.date)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-gold font-inter text-xs font-medium hover:text-brownAccent transition-colors flex-shrink-0 mt-0.5"
+                        className="flex items-center gap-1.5 text-gold text-xs font-medium hover:text-brownAccent transition-colors flex-shrink-0 mt-0.5"
                       >
                         <Calendar className="w-3.5 h-3.5" />
                         Add
@@ -617,7 +617,7 @@ export default function WavesPage() {
           {/* Upcoming haircuts */}
           {upcomingHaircuts.length > 0 && (
             <div className="mt-4">
-              <h3 className="font-playfair text-lg font-bold text-textPrimary mb-2">Upcoming Cuts</h3>
+              <h3 className="text-lg font-bold text-textPrimary mb-2">Upcoming Cuts</h3>
               <div className="space-y-2">
                 {upcomingHaircuts.map(({ date, includeTrim }, i) => {
                   const label = date.toLocaleDateString('en-US', {
@@ -629,14 +629,14 @@ export default function WavesPage() {
                   return (
                     <div key={i} className="bg-surface rounded-xl px-4 py-3 flex items-center justify-between">
                       <div>
-                        <div className="font-inter text-sm font-medium text-textPrimary">✂ {label}</div>
-                        <div className="font-inter text-xs text-textMuted">{cutType} · Juve's</div>
+                        <div className="text-sm font-medium text-textPrimary">✂ {label}</div>
+                        <div className="text-xs text-textMuted">{cutType} · Juve's</div>
                       </div>
                       <a
                         href={getGCalUrl(date, includeTrim)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-gold font-inter text-xs font-medium hover:text-brownAccent transition-colors"
+                        className="flex items-center gap-1.5 text-gold text-xs font-medium hover:text-brownAccent transition-colors"
                       >
                         <Calendar className="w-3.5 h-3.5" />
                         Add
@@ -651,7 +651,7 @@ export default function WavesPage() {
 
         {/* ── FAQs ── */}
         <section>
-          <h2 className="font-playfair text-xl font-bold text-textPrimary mb-3">Wave FAQs</h2>
+          <h2 className="text-xl font-bold text-textPrimary mb-3">Wave FAQs</h2>
           <div className="space-y-2">
             {FAQ_ITEMS.map((item, i) => (
               <div key={i} className="bg-surface rounded-xl overflow-hidden">
@@ -659,13 +659,13 @@ export default function WavesPage() {
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between px-4 py-3.5 text-left"
                 >
-                  <span className="font-inter text-sm font-medium text-textPrimary pr-4">{item.q}</span>
+                  <span className="text-sm font-medium text-textPrimary pr-4">{item.q}</span>
                   <ChevronDown className={`w-4 h-4 text-textMuted flex-shrink-0 transition-transform duration-200 ${
                     openFaq === i ? 'rotate-180' : ''
                   }`} />
                 </button>
                 {openFaq === i && (
-                  <div className="px-4 pb-4 pt-0 font-inter text-sm text-textMuted leading-relaxed border-t border-grid/20">
+                  <div className="px-4 pb-4 pt-0 text-sm text-textMuted leading-relaxed border-t border-grid/20">
                     <div className="pt-3">{item.a}</div>
                   </div>
                 )}

@@ -57,7 +57,7 @@ function Segmented({
           onClick={option.onClick}
           aria-pressed={option.active}
           className={cn(
-            'rounded-md px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors duration-200',
+            'rounded-md px-3 py-1 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors duration-200',
             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold',
             option.active ? 'bg-gold text-textPrimary' : 'text-textMuted'
           )}
@@ -93,7 +93,7 @@ function ToggleRow({
     >
       <span
         className={cn(
-          'font-mono text-[11px] font-semibold uppercase tracking-[0.2em]',
+          'tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em]',
           night ? 'text-[#F5F0E8]' : 'text-textPrimary'
         )}
       >
@@ -102,7 +102,7 @@ function ToggleRow({
       <div className="flex items-center gap-2.5">
         <span
           className={cn(
-            'font-mono text-[9px] uppercase tracking-[0.18em]',
+            'tabular-nums text-[11px] uppercase tracking-[0.06em]',
             on ? (night ? 'text-[#F5F0E8]' : 'text-textPrimary') : 'text-textMuted'
           )}
         >
@@ -157,7 +157,7 @@ export default function RoomPanel({
     night ? 'border-[#4A3D2A]' : 'border-grid'
   )
   const segmentedLabel = cn(
-    'font-mono text-[11px] font-semibold uppercase tracking-[0.2em]',
+    'tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em]',
     night ? 'text-[#F5F0E8]' : 'text-textPrimary'
   )
 
@@ -195,7 +195,7 @@ export default function RoomPanel({
           night ? 'border-[#4A3D2A] bg-[#221A12]' : 'border-goldLight bg-surface'
         )}
       >
-        <div className="mb-3.5 font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-textMuted">
+        <div className="mb-3.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textMuted">
           Room OS
         </div>
 
@@ -244,7 +244,7 @@ export default function RoomPanel({
           type="button"
           onClick={onResetView}
           className={cn(
-            'mt-4 block w-full rounded-lg bg-gold py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-textPrimary transition-colors duration-200 hover:bg-brownAccent hover:text-beige',
+            'mt-4 block w-full rounded-lg bg-gold py-2.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textPrimary transition-colors duration-200 hover:bg-brownAccent hover:text-beige',
             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
           )}
         >
@@ -256,7 +256,7 @@ export default function RoomPanel({
             type="button"
             onClick={onResetLayout}
             className={cn(
-              'mt-2 block w-full rounded-lg border py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] transition-colors duration-200',
+              'mt-2 block w-full rounded-lg border py-2.5 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors duration-200',
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold',
               night
                 ? 'border-[#4A3D2A] text-[#F5F0E8] hover:border-gold hover:text-gold'

@@ -38,19 +38,19 @@ export default function SmallTimer({ visible }: SmallTimerProps) {
       aria-label="Small timer"
     >
       <p
-        className="font-mono text-[9px] uppercase tracking-[0.2em] mb-1"
+        className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-1"
         style={{ color: 'var(--nc-muted)' }}
       >
         Timer
       </p>
-      <p className="font-display text-2xl tabular-nums leading-none mb-2">
+      <p className="font-semibold tracking-[-0.02em] text-2xl tabular-nums leading-[1.02] mb-2">
         {formatElapsed(elapsed)}
       </p>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={() => setRunning((r) => !r)}
-          className="flex-1 font-mono text-[9px] uppercase tracking-[0.15em] py-1 rounded border transition-colors"
+          className="flex-1 tabular-nums text-[11px] uppercase tracking-[0.06em] py-1 rounded border transition-colors"
           style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-text)' }}
         >
           {running ? 'Pause' : 'Start'}
@@ -61,7 +61,7 @@ export default function SmallTimer({ visible }: SmallTimerProps) {
             setRunning(false)
             setElapsed(0)
           }}
-          className="font-mono text-[9px] uppercase tracking-[0.15em] py-1 px-2 rounded border transition-colors"
+          className="tabular-nums text-[11px] uppercase tracking-[0.06em] py-1 px-2 rounded border transition-colors"
           style={{ borderColor: 'var(--nc-border)', color: 'var(--nc-muted)' }}
         >
           Reset

@@ -13,7 +13,7 @@ export default function NoticeToast() {
   return (
     <div
       role={error ? 'alert' : 'status'}
-      className="fixed left-1/2 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:bottom-5 sm:top-auto z-[95] flex w-max max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl py-2 pl-4 pr-2 font-ui text-[14px]"
+      className="fixed left-1/2 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:bottom-5 sm:top-auto z-[95] flex w-max max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-xl py-2 pl-4 pr-2 text-[14px]"
       style={{ background: 'var(--iven-text)', color: 'var(--iven-bg)', boxShadow: '0 12px 32px rgba(0,0,0,0.28)' }}
     >
       <span className="min-w-0">{notice.message}</span>

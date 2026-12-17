@@ -76,8 +76,8 @@ export default function SettingsView({
   return (
     <div className="px-4 pt-4 pb-4 max-w-lg mx-auto space-y-6">
       <section className="bg-surface rounded-2xl p-5 space-y-4">
-        <h2 className="font-playfair text-lg font-bold text-textPrimary">Interval durations</h2>
-        <p className="text-textMuted font-inter text-xs">
+        <h2 className="text-lg font-bold text-textPrimary">Interval durations</h2>
+        <p className="text-textMuted text-xs">
           Changes apply to the next interval. Idle timer preview updates immediately.
         </p>
         <DurationField label="Standing (minutes)" value={standing} onChange={setStanding} min={1} max={180} />
@@ -86,7 +86,7 @@ export default function SettingsView({
       </section>
 
       <section className="bg-surface rounded-2xl p-5 space-y-4">
-        <h2 className="font-playfair text-lg font-bold text-textPrimary">Alerts</h2>
+        <h2 className="text-lg font-bold text-textPrimary">Alerts</h2>
         <ToggleRow
           label="Sound chime"
           description="Play a tone when an interval ends"
@@ -103,13 +103,13 @@ export default function SettingsView({
           <button
             type="button"
             onClick={handleEnableNotifications}
-            className="w-full py-2.5 text-sm font-inter text-gold border border-gold rounded-xl hover:bg-beige transition-colors"
+            className="w-full py-2.5 text-sm text-gold border border-gold rounded-xl hover:bg-beige transition-colors"
           >
             Enable browser notifications
           </button>
         )}
         {notificationPermission === 'denied' && (
-          <p className="text-textMuted font-inter text-xs">
+          <p className="text-textMuted text-xs">
             Notifications are blocked in your browser settings.
           </p>
         )}
@@ -119,7 +119,7 @@ export default function SettingsView({
         type="button"
         onClick={handleSave}
         disabled={saving}
-        className="w-full py-3 bg-gold text-white rounded-xl font-inter font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
+        className="w-full py-3 bg-gold text-white rounded-xl font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
       >
         {saving ? 'Saving…' : saved ? 'Saved!' : 'Save settings'}
       </button>
@@ -142,14 +142,14 @@ function DurationField({
 }) {
   return (
     <label className="block">
-      <span className="text-textPrimary font-inter text-sm font-medium">{label}</span>
+      <span className="text-textPrimary text-sm font-medium">{label}</span>
       <input
         type="number"
         min={min}
         max={max}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full px-4 py-3 rounded-xl border border-goldLight bg-beige font-inter text-textPrimary focus:outline-none focus:border-gold"
+        className="mt-1 w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary focus:outline-none focus:border-gold"
       />
     </label>
   )
@@ -169,8 +169,8 @@ function ToggleRow({
   return (
     <label className="flex items-start justify-between gap-4 cursor-pointer">
       <div>
-        <p className="text-textPrimary font-inter text-sm font-medium">{label}</p>
-        <p className="text-textMuted font-inter text-xs mt-0.5">{description}</p>
+        <p className="text-textPrimary text-sm font-medium">{label}</p>
+        <p className="text-textMuted text-xs mt-0.5">{description}</p>
       </div>
       <input
         type="checkbox"

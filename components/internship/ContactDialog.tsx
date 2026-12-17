@@ -130,7 +130,7 @@ export default function ContactDialog({
           }}
         >
           <div className="flex items-center justify-between mb-5">
-            <Dialog.Title className="font-playfair font-bold text-[22px]" style={{ color: 'var(--iven-text)' }}>
+            <Dialog.Title className="font-bold text-[22px]" style={{ color: 'var(--iven-text)' }}>
               {contact ? 'Edit Contact' : 'Add Contact'}
             </Dialog.Title>
             <Dialog.Close asChild>

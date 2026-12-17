@@ -73,7 +73,7 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
       }`}
     >
       <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className={`font-inter font-semibold text-base leading-snug flex-1 ${isGraveyard ? 'text-textMuted line-through' : 'text-textPrimary'}`}>
+        <h3 className={`font-semibold text-base leading-snug flex-1 ${isGraveyard ? 'text-textMuted line-through' : 'text-textPrimary'}`}>
           {bubble.title}
         </h3>
         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium flex-shrink-0 ${config.color}`}>
@@ -88,7 +88,7 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
       )}
 
       {view === 'active' && (
-        <p className="text-xs text-textMuted font-inter mb-4">
+        <p className="text-xs text-textMuted mb-4">
           ⏱ expires in {countdown}
         </p>
       )}
@@ -97,7 +97,7 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
         {view === 'active' && onSave && (
           <button
             onClick={() => onSave(bubble.id)}
-            className="flex-1 min-h-[40px] px-3 py-2 bg-gold text-white text-sm font-inter font-medium rounded-lg hover:bg-brownAccent transition-colors"
+            className="flex-1 min-h-[40px] px-3 py-2 bg-gold text-white text-sm font-medium rounded-lg hover:bg-brownAccent transition-colors"
           >
             Save
           </button>
@@ -105,7 +105,7 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
         {view === 'saved' && onUnsave && (
           <button
             onClick={() => onUnsave(bubble.id)}
-            className="flex-1 min-h-[40px] px-3 py-2 border border-gold text-gold text-sm font-inter font-medium rounded-lg hover:bg-surface transition-colors"
+            className="flex-1 min-h-[40px] px-3 py-2 border border-gold text-gold text-sm font-medium rounded-lg hover:bg-surface transition-colors"
           >
             Unsave
           </button>
@@ -113,14 +113,14 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
         {view === 'graveyard' && onRescue && (
           <button
             onClick={() => onRescue(bubble.id)}
-            className="flex-1 min-h-[40px] px-3 py-2 bg-gold text-white text-sm font-inter font-medium rounded-lg hover:bg-brownAccent transition-colors"
+            className="flex-1 min-h-[40px] px-3 py-2 bg-gold text-white text-sm font-medium rounded-lg hover:bg-brownAccent transition-colors"
           >
             Rescue
           </button>
         )}
         <button
           onClick={() => onMakeTask(bubble)}
-          className="min-h-[40px] px-3 py-2 border border-gold text-textPrimary text-sm font-inter font-medium rounded-lg hover:bg-beige transition-colors"
+          className="min-h-[40px] px-3 py-2 border border-gold text-textPrimary text-sm font-medium rounded-lg hover:bg-beige transition-colors"
         >
           Make it a to-do
         </button>
@@ -128,7 +128,7 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
           <Dialog.Trigger asChild>
             <button
               type="button"
-              className="min-h-[40px] px-3 py-2 border border-red-200 text-red-400 text-sm font-inter font-medium rounded-lg hover:bg-red-50 transition-colors"
+              className="min-h-[40px] px-3 py-2 border border-red-200 text-red-400 text-sm font-medium rounded-lg hover:bg-red-50 transition-colors"
             >
               Delete
             </button>
@@ -137,17 +137,17 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
             <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-2rem)] max-w-sm bg-beige rounded-2xl p-6 z-50 shadow-lg border border-goldLight">
-              <Dialog.Title className="font-playfair text-xl font-bold text-textPrimary mb-2">
+              <Dialog.Title className="text-xl font-bold text-textPrimary mb-2">
                 Delete bubble?
               </Dialog.Title>
-              <Dialog.Description className="font-inter text-sm text-textMuted leading-relaxed mb-6">
+              <Dialog.Description className="text-sm text-textMuted leading-relaxed mb-6">
                 &ldquo;{bubble.title}&rdquo; will be permanently deleted. This cannot be undone.
               </Dialog.Description>
               <div className="flex gap-3">
                 <Dialog.Close asChild>
                   <button
                     type="button"
-                    className="flex-1 min-h-[44px] px-4 py-2 border border-gold text-gold text-sm font-inter font-medium rounded-lg hover:bg-surface transition-colors"
+                    className="flex-1 min-h-[44px] px-4 py-2 border border-gold text-gold text-sm font-medium rounded-lg hover:bg-surface transition-colors"
                   >
                     Cancel
                   </button>
@@ -158,7 +158,7 @@ export default function BubbleCard({ bubble, view, onSave, onDelete, onUnsave, o
                     onDelete(bubble.id)
                     setDeleteOpen(false)
                   }}
-                  className="flex-1 min-h-[44px] px-4 py-2 bg-red-500 text-white text-sm font-inter font-medium rounded-lg hover:bg-red-600 transition-colors"
+                  className="flex-1 min-h-[44px] px-4 py-2 bg-red-500 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition-colors"
                 >
                   Delete
                 </button>

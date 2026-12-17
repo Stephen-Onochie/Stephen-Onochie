@@ -24,7 +24,7 @@ export default function StandingTimerPage() {
     <IvenModule
       title="Standing Timer"
       right={
-        <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
           {statusLabel}
         </span>
       }
@@ -39,7 +39,7 @@ export default function StandingTimerPage() {
 
         {timer.error && (
           <div className="text-center py-16 px-4">
-            <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>{timer.error}</p>
+            <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>{timer.error}</p>
           </div>
         )}
 

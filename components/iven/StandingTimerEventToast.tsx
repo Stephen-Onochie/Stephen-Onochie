@@ -33,13 +33,13 @@ export default function StandingTimerEventToast() {
         </span>
         <div className="min-w-0 flex-1">
           <p
-            className="font-mono text-[10px] uppercase tracking-[1.5px]"
+            className="tabular-nums text-[11px] uppercase tracking-[0.06em]"
             style={{ color: 'var(--iven-muted)' }}
           >
             Standing Timer
           </p>
-          <p className="mt-1 font-inter text-sm leading-snug">{toast.message}</p>
-          <p className="mt-1.5 font-inter text-sm font-semibold" style={{ color: 'var(--iven-accent)' }}>
+          <p className="mt-1 text-sm leading-snug">{toast.message}</p>
+          <p className="mt-1.5 text-sm font-semibold" style={{ color: 'var(--iven-accent)' }}>
             Up next: {MODE_LABELS[toast.nextMode]}
           </p>
         </div>

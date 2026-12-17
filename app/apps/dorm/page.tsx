@@ -6,7 +6,7 @@ export default function DormPage() {
     <IvenModule
       title="Dorm OS"
       right={
-        <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
           WILEY HALL · 3D
         </span>
       }

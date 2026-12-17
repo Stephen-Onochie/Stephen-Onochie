@@ -232,7 +232,7 @@ export default function TodoApp() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1320px] font-ui" style={{ color: 'var(--iven-text)' }}>
+    <div className="mx-auto flex w-full max-w-[1320px]" style={{ color: 'var(--iven-text)' }}>
       <div className="hidden w-[232px] flex-shrink-0 px-4 pb-8 pt-9 lg:block">
         <div className="sticky top-9">
           <Rail {...rail} onEditProject={project => setProjectDialog({ project })} />

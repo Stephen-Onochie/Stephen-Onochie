@@ -74,7 +74,7 @@ function ReminderBanners({
         >
           <CalendarCheck size={18} style={{ color: 'var(--iven-accent)', marginTop: 1 }} />
           <div className="flex-1">
-            <div className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mb-1" style={{ color: 'var(--iven-accent)' }}>
+            <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-1" style={{ color: 'var(--iven-accent)' }}>
               Sunday Review
             </div>
             <div className="text-[13px]" style={{ color: 'var(--iven-text)' }}>

@@ -22,7 +22,7 @@ export default function RemoteButton({
   return (
     <button
       type="button"
-      className={`flex items-center justify-center gap-2 rounded-xl border font-inter text-sm font-medium px-4 py-3 transition-all duration-150 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`flex items-center justify-center gap-2 rounded-xl border text-sm font-medium px-4 py-3 transition-all duration-150 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
       {...props}
     >
       {children}

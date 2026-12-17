@@ -72,7 +72,7 @@ export default function MetricsPanel({
   return (
     <div className="flex flex-col gap-5" style={{ opacity: online ? 1 : 0.62 }}>
       {!online && (
-        <div className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
           Showing the last values received. The PC isn’t reporting right now.
         </div>
       )}
@@ -95,7 +95,7 @@ export default function MetricsPanel({
         style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div className="font-mono text-[10px] uppercase tracking-[2px]" style={{ color: 'var(--iven-accent)' }}>
+          <div className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-accent)' }}>
             History
           </div>
           <RangeToggle<HistoryRange> value={range} onChange={setRange} options={RANGES} />
@@ -134,7 +134,7 @@ export default function MetricsPanel({
 
       {p.disks && p.disks.length > 0 && (
         <div className="rounded-2xl p-5" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}>
-          <div className="font-mono text-[10px] uppercase tracking-[2px] mb-4" style={{ color: 'var(--iven-accent)' }}>
+          <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-4" style={{ color: 'var(--iven-accent)' }}>
             Storage
           </div>
           <div className="flex flex-col gap-4">
@@ -145,11 +145,11 @@ export default function MetricsPanel({
                   <div className="flex items-baseline justify-between gap-3 mb-1.5">
                     <span className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--iven-text)' }}>
                       <HardDrive size={14} style={{ color: 'var(--iven-muted)' }} />
-                      <span className="font-mono font-semibold">{d.letter}:</span>
+                      <span className="tabular-nums font-semibold">{d.letter}:</span>
                       {d.label && <span style={{ color: 'var(--iven-muted)' }}>{d.label}</span>}
-                      {d.temp_c != null && <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>{Math.round(d.temp_c)}°C</span>}
+                      {d.temp_c != null && <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>{Math.round(d.temp_c)}°C</span>}
                     </span>
-                    <span className="font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>
+                    <span className="tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>
                       {(d.total_gb - d.used_gb).toFixed(0)} GB free of {d.total_gb.toFixed(0)} GB
                     </span>
                   </div>
@@ -177,10 +177,10 @@ function Kpi({ label, value, sub, tone, bar }: { label: string; value: string; s
   const color = tone === 'hot' ? '#B5532E' : tone === 'warm' ? 'var(--iven-warn)' : 'var(--iven-text)'
   return (
     <div className="rounded-xl p-4 flex flex-col gap-1.5" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}>
-      <div className="font-mono text-[10px] uppercase tracking-[1.6px]" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
-      <div className="font-mono text-[24px] font-semibold leading-none" style={{ color }}>
+      <div className="tabular-nums text-[24px] font-semibold leading-none" style={{ color }}>
         {value}
       </div>
       {sub && <div className="text-[11px] truncate" style={{ color: 'var(--iven-muted)' }}>{sub}</div>}

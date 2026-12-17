@@ -44,9 +44,12 @@ const config: Config = {
       },
       fontFamily: {
         ui: ['var(--font-ui)', 'system-ui', 'sans-serif'],
+        // Public side only (lib/fonts-public.ts).
         inter: ['var(--font-inter)', 'sans-serif'],
         playfair: ['var(--font-playfair)', 'serif'],
-        mono: ['var(--font-mono)', 'monospace'],
+        // The portfolio sets --font-mono. In the private apps this is the device's
+        // code font, for code and pasted commands; never labels or numbers.
+        mono: ['var(--font-mono, ui-monospace)', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
     },
   },

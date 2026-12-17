@@ -23,15 +23,15 @@ export default function SettingsPanel({ config, onSave, onClose }: SettingsPanel
   return (
     <div className="space-y-5 rounded-2xl border border-goldLight bg-beige p-6">
       <div>
-        <h2 className="font-playfair text-lg font-bold text-textPrimary">Connection</h2>
-        <p className="mt-1 text-xs text-textMuted font-inter">
+        <h2 className="text-lg font-bold text-textPrimary">Connection</h2>
+        <p className="mt-1 text-xs text-textMuted">
           Point this at the Cloudflare tunnel URL printed by{' '}
           <code className="rounded bg-surface px-1">tunnel.sh</code> on your laptop.
         </p>
       </div>
 
       <label className="block">
-        <span className="text-sm font-medium text-textPrimary font-inter">Proxy URL</span>
+        <span className="text-sm font-medium text-textPrimary">Proxy URL</span>
         <input
           type="url"
           inputMode="url"
@@ -41,12 +41,12 @@ export default function SettingsPanel({ config, onSave, onClose }: SettingsPanel
           value={proxyUrl}
           onChange={(e) => setProxyUrl(e.target.value)}
           placeholder="https://your-tunnel.trycloudflare.com"
-          className="mt-1 w-full rounded-xl border border-goldLight bg-surface px-3 py-2 text-sm text-textPrimary font-inter outline-none focus:border-gold"
+          className="mt-1 w-full rounded-xl border border-goldLight bg-surface px-3 py-2 text-sm text-textPrimary outline-none focus:border-gold"
         />
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium text-textPrimary font-inter">API token</span>
+        <span className="text-sm font-medium text-textPrimary">API token</span>
         <input
           type="password"
           autoCapitalize="off"
@@ -55,7 +55,7 @@ export default function SettingsPanel({ config, onSave, onClose }: SettingsPanel
           value={token}
           onChange={(e) => setToken(e.target.value)}
           placeholder="matches API_TOKEN in the proxy .env"
-          className="mt-1 w-full rounded-xl border border-goldLight bg-surface px-3 py-2 text-sm text-textPrimary font-inter outline-none focus:border-gold"
+          className="mt-1 w-full rounded-xl border border-goldLight bg-surface px-3 py-2 text-sm text-textPrimary outline-none focus:border-gold"
         />
       </label>
 

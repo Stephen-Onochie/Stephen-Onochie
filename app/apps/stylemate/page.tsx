@@ -146,7 +146,7 @@ export default function StyleMatePage() {
     <IvenModule
       title="StyleMate"
       right={
-        <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
           {owned} PIECE{owned === 1 ? '' : 'S'}{incoming ? ` · ${incoming} INCOMING` : ''}
         </span>
       }
@@ -158,7 +158,7 @@ export default function StyleMatePage() {
           {[1, 2, 3, 4].map(i => <div key={i} className="rounded-2xl aspect-square animate-pulse" style={{ background: 'var(--iven-surface)' }} />)}
         </div>
       ) : loadError || !userId ? (
-        <p className="font-inter text-sm text-center py-16" style={{ color: 'var(--iven-muted)' }}>{loadError ?? 'Sign in to see your closet.'}</p>
+        <p className="text-sm text-center py-16" style={{ color: 'var(--iven-muted)' }}>{loadError ?? 'Sign in to see your closet.'}</p>
       ) : (
         <>
           {tab === 'closet' && <ClosetView items={items} onOpenItem={i => setOpenItemId(i.id)} onScan={() => setScanOpen(true)} />}

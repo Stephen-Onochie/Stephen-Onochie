@@ -53,24 +53,24 @@ export default function ClockHeroWidget() {
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
       <div>
-        <div className="font-mono text-[10px] font-semibold tracking-[3px] uppercase mb-3" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-3" style={{ color: 'var(--iven-accent)' }}>
           OPERATOR · S. ONOCHIE
         </div>
-        <div className="font-playfair italic text-[26px] mb-2" style={{ color: 'var(--iven-muted)' }}>
+        <div className="text-[26px] mb-2" style={{ color: 'var(--iven-muted)' }}>
           {greeting(hr)}.
         </div>
         <div className="flex items-baseline gap-3">
-          <span className="font-mono font-semibold leading-[0.9]" style={{ fontSize: 76, letterSpacing: -3, color: 'var(--iven-text)' }}>
+          <span className="tabular-nums font-semibold leading-[0.9]" style={{ fontSize: 76, letterSpacing: -3, color: 'var(--iven-text)' }}>
             {pad(h12)}:{pad(now.getMinutes())}
           </span>
-          <span className="font-mono font-medium text-2xl" style={{ color: 'var(--iven-accent)' }}>
+          <span className="tabular-nums font-medium text-2xl" style={{ color: 'var(--iven-accent)' }}>
             {pad(now.getSeconds())}
           </span>
-          <span className="font-mono font-medium text-base tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+          <span className="tabular-nums font-medium text-base tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
             {ampm}
           </span>
         </div>
-        <div className="font-mono text-xs tracking-[2px] mt-3" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-xs tracking-[0.06em] mt-3" style={{ color: 'var(--iven-muted)' }}>
           {dateStr}
         </div>
       </div>
@@ -81,20 +81,20 @@ export default function ClockHeroWidget() {
           style={{ border: '1px solid var(--iven-border)', background: 'var(--iven-bg)' }}
         >
           <span className="w-[7px] h-[7px] rounded-full" style={{ background: 'var(--iven-accent)' }} />
-          <span className="font-mono text-[10px] tracking-[2px]" style={{ color: 'var(--iven-muted)' }}>
+          <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
             ALL SYSTEMS NOMINAL
           </span>
         </div>
         <div className="flex gap-6">
           <div className="text-right">
-            <div className="font-mono text-[9px] tracking-[2px] mb-1" style={{ color: 'var(--iven-muted)' }}>DAY PROGRESS</div>
-            <div className="font-mono text-xl font-semibold" style={{ color: 'var(--iven-text)' }}>
+            <div className="tabular-nums text-[11px] tracking-[0.06em] mb-1" style={{ color: 'var(--iven-muted)' }}>DAY PROGRESS</div>
+            <div className="tabular-nums text-xl font-semibold" style={{ color: 'var(--iven-text)' }}>
               {dayPct}<span className="text-xs" style={{ color: 'var(--iven-muted)' }}>%</span>
             </div>
           </div>
           <div className="text-right pl-6" style={{ borderLeft: '1px solid var(--iven-grid)' }}>
-            <div className="font-mono text-[9px] tracking-[2px] mb-1" style={{ color: 'var(--iven-muted)' }}>SESSION</div>
-            <div className="font-mono text-xl font-semibold" style={{ color: 'var(--iven-text)' }}>
+            <div className="tabular-nums text-[11px] tracking-[0.06em] mb-1" style={{ color: 'var(--iven-muted)' }}>SESSION</div>
+            <div className="tabular-nums text-xl font-semibold" style={{ color: 'var(--iven-text)' }}>
               {uptime}
             </div>
           </div>

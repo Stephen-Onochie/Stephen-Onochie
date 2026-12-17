@@ -22,7 +22,7 @@ export function Poster({ url, title, className = '' }: { url: string | null; tit
       ) : (
         <div className="flex flex-col items-center gap-2 px-3 text-center">
           <Film size={20} style={{ color: 'var(--iven-muted)' }} />
-          <span className="font-playfair text-[13px] font-bold leading-tight" style={{ color: 'var(--iven-text)' }}>
+          <span className="text-[13px] font-bold leading-tight" style={{ color: 'var(--iven-text)' }}>
             {title}
           </span>
         </div>
@@ -45,7 +45,7 @@ export function Chip({
   return (
     <button
       onClick={onClick}
-      className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.5px] px-3 py-1.5 rounded-full transition-colors"
+      className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-1.5 rounded-full transition-colors"
       style={
         active
           ? { background: 'var(--iven-accent)', color: '#2C1F0E', border: '1px solid var(--iven-accent)' }
@@ -68,7 +68,7 @@ export function ProgressBar({ pct }: { pct: number }) {
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-mono text-[10px] uppercase tracking-[2px] mb-2.5" style={{ color: 'var(--iven-accent)' }}>
+    <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-2.5" style={{ color: 'var(--iven-accent)' }}>
       {children}
     </div>
   )

@@ -119,7 +119,7 @@ export default function OjisAdminPage() {
       right={
         <button
           onClick={load}
-          className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[1.5px] font-semibold uppercase"
+          className="inline-flex items-center gap-2 tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase"
           style={{ color: 'var(--iven-muted)', background: 'none', border: 'none', cursor: 'pointer' }}
         >
           <RefreshCw size={13} className={refreshing ? 'animate-spin' : undefined} />
@@ -129,7 +129,7 @@ export default function OjisAdminPage() {
     >
       {toast && (
         <div
-          className="mb-4 px-3 py-2 rounded-lg font-inter text-xs inline-flex items-center gap-2"
+          className="mb-4 px-3 py-2 rounded-lg text-xs inline-flex items-center gap-2"
           style={{
             background: toast.ok ? 'color-mix(in srgb, #2e7d32 14%, transparent)' : 'color-mix(in srgb, #c0392b 14%, transparent)',
             color: toast.ok ? '#2e7d32' : '#c0392b',
@@ -141,7 +141,7 @@ export default function OjisAdminPage() {
       )}
 
       {loadErr && (
-        <div className="mb-4 font-inter text-sm" style={{ color: '#c0392b' }}>
+        <div className="mb-4 text-sm" style={{ color: '#c0392b' }}>
           {loadErr}
         </div>
       )}
@@ -151,7 +151,7 @@ export default function OjisAdminPage() {
           <button
             key={t}
             onClick={() => setTab(t)}
-            className="px-3 py-[6px] rounded-lg font-mono text-[10px] tracking-[1.5px] font-semibold uppercase transition-colors"
+            className="px-3 py-[6px] rounded-lg tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase transition-colors"
             style={{
               background: tab === t ? 'var(--iven-accent)' : 'transparent',
               color: tab === t ? '#2C1F0E' : 'var(--iven-muted)',
@@ -165,7 +165,7 @@ export default function OjisAdminPage() {
       </div>
 
       {loading ? (
-        <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>Loading…</p>
+        <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>Loading…</p>
       ) : (
         <>
           {tab === 'live' && <LiveTab status={status} pct={pct} tables={tables} recent={recent} />}
@@ -182,13 +182,13 @@ export default function OjisAdminPage() {
 function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div className="rounded-xl p-4" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}>
-      <div className="font-mono text-[9px] tracking-[2px] font-semibold uppercase mb-1" style={{ color: 'var(--iven-muted)' }}>
+      <div className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase mb-1" style={{ color: 'var(--iven-muted)' }}>
         {label}
       </div>
-      <div className="font-playfair font-bold text-[30px] leading-none" style={{ color: 'var(--iven-text)' }}>
+      <div className="font-bold text-[30px] leading-none" style={{ color: 'var(--iven-text)' }}>
         {value}
       </div>
-      {sub && <div className="font-inter text-[11px] mt-1" style={{ color: 'var(--iven-muted)' }}>{sub}</div>}
+      {sub && <div className="text-[11px] mt-1" style={{ color: 'var(--iven-muted)' }}>{sub}</div>}
     </div>
   )
 }
@@ -213,7 +213,7 @@ function LiveTab({
       </div>
 
       <div>
-        <h2 className="font-mono text-[10px] tracking-[2px] font-semibold uppercase mb-3" style={{ color: 'var(--iven-muted)' }}>
+        <h2 className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase mb-3" style={{ color: 'var(--iven-muted)' }}>
           Table fill
         </h2>
         <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))' }}>
@@ -229,10 +229,10 @@ function LiveTab({
                 }}
                 title={t.table_side}
               >
-                <div className="font-mono text-[9px] tracking-[1.5px] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>
+                <div className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>
                   {t.table_number === 'VIP' ? 'VIP' : `Table ${t.table_number}`}
                 </div>
-                <div className="font-playfair font-bold text-[18px]" style={{ color: 'var(--iven-text)' }}>
+                <div className="font-bold text-[18px]" style={{ color: 'var(--iven-text)' }}>
                   {t.arrived}<span style={{ color: 'var(--iven-muted)', fontSize: 13 }}>/{t.seats}</span>
                 </div>
               </div>
@@ -242,23 +242,23 @@ function LiveTab({
       </div>
 
       <div>
-        <h2 className="font-mono text-[10px] tracking-[2px] font-semibold uppercase mb-3" style={{ color: 'var(--iven-muted)' }}>
+        <h2 className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase mb-3" style={{ color: 'var(--iven-muted)' }}>
           Latest arrivals
         </h2>
         {recent.length === 0 ? (
-          <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>Nobody has checked in yet.</p>
+          <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>Nobody has checked in yet.</p>
         ) : (
           <div className="flex flex-col">
             {recent.map((r, i) => (
               <div key={`${r.guest_name}-${i}`} className="flex items-center justify-between py-2" style={{ borderBottom: '1px solid var(--iven-grid)' }}>
                 <div>
-                  <div className="font-inter text-sm" style={{ color: 'var(--iven-text)' }}>{r.guest_name}</div>
-                  <div className="font-mono text-[10px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+                  <div className="text-sm" style={{ color: 'var(--iven-text)' }}>{r.guest_name}</div>
+                  <div className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
                     {r.table_number === 'VIP' ? 'VIP' : `Table ${r.table_number}`}
                     {r.checked_in_by ? ` · ${r.checked_in_by}` : ''}
                   </div>
                 </div>
-                <div className="font-mono text-[10px]" style={{ color: 'var(--iven-muted)' }}>{timeAgo(r.checked_in_at)}</div>
+                <div className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>{timeAgo(r.checked_in_at)}</div>
               </div>
             ))}
           </div>
@@ -311,37 +311,37 @@ function GuardsTab({ guards, mutate }: { guards: Guard[]; mutate: Mutate }) {
 
   return (
     <div className="flex flex-col gap-6 max-w-3xl">
-      <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+      <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>
         Each guard gets their own password for the scanner at{' '}
-        <span className="font-mono text-[12px]">/checkin.html</span>. The shared door password keeps
+        <span className="tabular-nums text-[12px]">/checkin.html</span>. The shared door password keeps
         working alongside these, so removing one guard never locks out the rest.
       </p>
 
       <form onSubmit={add} className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1">
-          <span className="font-mono text-[9px] tracking-[2px] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>Name</span>
+          <span className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>Name</span>
           <input value={name} onChange={e => setName(e.target.value)} placeholder="Emeka O."
-            className="px-3 py-2 rounded-lg font-inter text-sm outline-none" style={inputStyle} />
+            className="px-3 py-2 rounded-lg text-sm outline-none" style={inputStyle} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-mono text-[9px] tracking-[2px] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>Post</span>
+          <span className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>Post</span>
           <input value={post} onChange={e => setPost(e.target.value)} placeholder="Main door"
-            className="px-3 py-2 rounded-lg font-inter text-sm outline-none" style={inputStyle} />
+            className="px-3 py-2 rounded-lg text-sm outline-none" style={inputStyle} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-mono text-[9px] tracking-[2px] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>Password</span>
+          <span className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase" style={{ color: 'var(--iven-muted)' }}>Password</span>
           <input value={pw} onChange={e => setPw(e.target.value)} autoComplete="new-password"
-            className="px-3 py-2 rounded-lg font-inter text-sm outline-none" style={inputStyle} />
+            className="px-3 py-2 rounded-lg text-sm outline-none" style={inputStyle} />
         </label>
         <button type="submit" disabled={busy}
-          className="px-4 py-2 rounded-lg font-mono text-[10px] tracking-[2px] font-semibold uppercase inline-flex items-center gap-2 disabled:opacity-50"
+          className="px-4 py-2 rounded-lg tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase inline-flex items-center gap-2 disabled:opacity-50"
           style={{ background: 'var(--iven-accent)', color: '#2C1F0E', border: 'none', cursor: 'pointer' }}>
           <Plus size={13} /> Add
         </button>
       </form>
 
       {guards.length === 0 ? (
-        <p className="font-inter text-sm inline-flex items-center gap-2" style={{ color: 'var(--iven-muted)' }}>
+        <p className="text-sm inline-flex items-center gap-2" style={{ color: 'var(--iven-muted)' }}>
           <Users size={15} /> No guards yet — everyone shares the door password.
         </p>
       ) : (
@@ -371,23 +371,23 @@ function GuardRow({ g, mutate, onRemove }: { g: Guard; mutate: Mutate; onRemove:
   return (
     <div className="flex flex-wrap items-center gap-3 py-3" style={{ borderBottom: '1px solid var(--iven-grid)' }}>
       <div className="flex-1 min-w-[180px]">
-        <div className="font-inter text-sm" style={{ color: 'var(--iven-text)' }}>
+        <div className="text-sm" style={{ color: 'var(--iven-text)' }}>
           {g.guard_name}
           {!g.active && (
-            <span className="ml-2 font-mono text-[9px] tracking-[1.5px] uppercase" style={{ color: '#c0392b' }}>disabled</span>
+            <span className="ml-2 tabular-nums text-[11px] tracking-[0.06em] uppercase" style={{ color: '#c0392b' }}>disabled</span>
           )}
         </div>
-        <div className="font-mono text-[10px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
           {g.post || 'no post'} · last used {timeAgo(g.last_used_at)}
         </div>
       </div>
 
       <input value={newPw} onChange={e => setNewPw(e.target.value)} placeholder="New password" autoComplete="new-password"
-        className="px-2 py-[6px] rounded-lg font-inter text-xs outline-none" style={{ ...inputStyle, width: 150 }} />
+        className="px-2 py-[6px] rounded-lg text-xs outline-none" style={{ ...inputStyle, width: 150 }} />
       <button
         disabled={busy || !newPw}
         onClick={async () => { if (await save(newPw, g.active, `${g.guard_name}'s password changed.`)) setNewPw('') }}
-        className="px-3 py-[6px] rounded-lg font-mono text-[9px] tracking-[1.5px] font-semibold uppercase disabled:opacity-40"
+        className="px-3 py-[6px] rounded-lg tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase disabled:opacity-40"
         style={{ background: 'transparent', border: '1px solid var(--iven-border)', color: 'var(--iven-text)', cursor: 'pointer' }}
       >
         Set
@@ -395,7 +395,7 @@ function GuardRow({ g, mutate, onRemove }: { g: Guard; mutate: Mutate; onRemove:
       <button
         disabled={busy}
         onClick={() => save('', !g.active, `${g.guard_name} ${g.active ? 'disabled' : 're-enabled'}.`)}
-        className="px-3 py-[6px] rounded-lg font-mono text-[9px] tracking-[1.5px] font-semibold uppercase disabled:opacity-40"
+        className="px-3 py-[6px] rounded-lg tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase disabled:opacity-40"
         style={{ background: 'transparent', border: '1px solid var(--iven-border)', color: 'var(--iven-muted)', cursor: 'pointer' }}
       >
         {g.active ? 'Disable' : 'Enable'}
@@ -430,39 +430,39 @@ function SecurityTab({ status, mutate }: { status: Status | null; mutate: Mutate
   return (
     <div className="flex flex-col gap-7 max-w-lg">
       <div>
-        <h2 className="font-mono text-[10px] tracking-[2px] font-semibold uppercase mb-1" style={{ color: 'var(--iven-muted)' }}>
+        <h2 className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase mb-1" style={{ color: 'var(--iven-muted)' }}>
           Door password
         </h2>
-        <p className="font-inter text-xs mb-2" style={{ color: 'var(--iven-muted)' }}>
+        <p className="text-xs mb-2" style={{ color: 'var(--iven-muted)' }}>
           Opens both the guard scanner and Mom&apos;s dashboard. Changing it here changes it for both —
           last changed {status?.password_updated_at ? timeAgo(status.password_updated_at) : '—'}.
         </p>
         <div className="flex gap-2">
           <input type="password" value={doorPw} onChange={e => setDoorPw(e.target.value)} autoComplete="new-password"
             placeholder="At least 6 characters"
-            className="flex-1 px-3 py-2 rounded-lg font-inter text-sm outline-none" style={inputStyle} />
+            className="flex-1 px-3 py-2 rounded-lg text-sm outline-none" style={inputStyle} />
           <button disabled={busy || doorPw.length < 6}
             onClick={() => run({ action: 'set_password', password: doorPw }, 'Door password changed.', () => setDoorPw(''))}
-            className="px-4 py-2 rounded-lg font-mono text-[10px] tracking-[2px] font-semibold uppercase disabled:opacity-50" style={btn}>
+            className="px-4 py-2 rounded-lg tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase disabled:opacity-50" style={btn}>
             Change
           </button>
         </div>
       </div>
 
       <div>
-        <h2 className="font-mono text-[10px] tracking-[2px] font-semibold uppercase mb-1" style={{ color: 'var(--iven-muted)' }}>
+        <h2 className="tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase mb-1" style={{ color: 'var(--iven-muted)' }}>
           Event code
         </h2>
-        <p className="font-inter text-xs mb-2" style={{ color: 'var(--iven-muted)' }}>
+        <p className="text-xs mb-2" style={{ color: 'var(--iven-muted)' }}>
           Internal only — fetched after unlock, never typed by hand. Rotating it signs out every open
-          scanner, so avoid doing it once doors are open. Current: <span className="font-mono">{status?.event_code}</span>
+          scanner, so avoid doing it once doors are open. Current: <span className="tabular-nums">{status?.event_code}</span>
         </p>
         <div className="flex gap-2">
           <input value={code} onChange={e => setCode(e.target.value)} inputMode="numeric" placeholder="6 digits"
-            className="flex-1 px-3 py-2 rounded-lg font-inter text-sm outline-none" style={inputStyle} />
+            className="flex-1 px-3 py-2 rounded-lg text-sm outline-none" style={inputStyle} />
           <button disabled={busy || !/^\d{4,8}$/.test(code)}
             onClick={() => run({ action: 'set_event_code', code }, 'Event code rotated.', () => setCode(''))}
-            className="px-4 py-2 rounded-lg font-mono text-[10px] tracking-[2px] font-semibold uppercase disabled:opacity-50" style={btn}>
+            className="px-4 py-2 rounded-lg tabular-nums text-[11px] tracking-[0.06em] font-semibold uppercase disabled:opacity-50" style={btn}>
             Rotate
           </button>
         </div>

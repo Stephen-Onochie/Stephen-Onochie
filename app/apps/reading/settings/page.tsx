@@ -10,7 +10,7 @@ import type { ReadingSettings } from '@/types/reading'
 const BackButton = (
   <Link
     href="/apps/reading"
-    className="flex items-center gap-1 font-inter text-sm transition-opacity hover:opacity-80"
+    className="flex items-center gap-1 text-sm transition-opacity hover:opacity-80"
     style={{ color: 'var(--iven-muted)' }}
   >
     <ArrowLeft className="w-4 h-4" />
@@ -62,7 +62,7 @@ export default function ReadingSettingsPage() {
   if (!settings) {
     return (
       <IvenModule title="Reading Settings" right={BackButton}>
-        <div className="max-w-lg px-4 pt-8 space-y-3">
+        <div className="mx-auto max-w-lg px-4 pt-8 space-y-3">
           {[1, 2].map(i => (
             <div key={i} className="rounded-2xl h-16 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
           ))}
@@ -73,14 +73,14 @@ export default function ReadingSettingsPage() {
 
   return (
     <IvenModule title="Reading Settings" right={BackButton}>
-      <div className="max-w-lg px-4 py-6 space-y-6">
+      <div className="mx-auto max-w-lg px-4 py-6 space-y-6">
         <section>
-          <h2 className="font-playfair text-lg font-bold text-textPrimary mb-3">Daily Goal</h2>
+          <h2 className="text-lg font-bold text-textPrimary mb-3">Daily Goal</h2>
           <div className="bg-surface rounded-2xl">
             <div className="flex items-center justify-between px-4 py-3.5">
               <div>
-                <div className="font-inter text-sm text-textPrimary">Reading Goal</div>
-                <div className="font-inter text-xs text-textMuted">Minutes to read each day</div>
+                <div className="text-sm text-textPrimary">Reading Goal</div>
+                <div className="text-xs text-textMuted">Minutes to read each day</div>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -89,7 +89,7 @@ export default function ReadingSettingsPage() {
                 >
                   −
                 </button>
-                <span className="font-inter text-sm font-medium text-textPrimary w-16 text-center">
+                <span className="text-sm font-medium text-textPrimary w-16 text-center">
                   {settings.daily_goal_minutes} min
                 </span>
                 <button
@@ -106,7 +106,7 @@ export default function ReadingSettingsPage() {
         <button
           onClick={save}
           disabled={saving}
-          className="w-full bg-gold text-white font-inter font-semibold py-4 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
+          className="w-full bg-gold text-white font-semibold py-4 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
         >
           {saving ? 'Saving…' : saved ? '✓ Saved' : 'Save Changes'}
         </button>

@@ -133,14 +133,14 @@ export default function ResumePanel({ supabase }: { supabase: SupabaseClient }) 
       <Section title="Public link">
         <div className="flex flex-wrap items-center gap-2">
           <code
-            className="font-mono text-[13px] px-3 py-2 rounded flex-1 min-w-[220px]"
+            className="tabular-nums text-[13px] px-3 py-2 rounded flex-1 min-w-[220px]"
             style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
           >
             stephenonochie.com/resume
           </code>
           <button
             onClick={copyLink}
-            className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] px-3 py-2 rounded"
+            className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-2 rounded"
             style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
           >
             {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}
@@ -149,7 +149,7 @@ export default function ResumePanel({ supabase }: { supabase: SupabaseClient }) 
             href="/resume"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] px-3 py-2 rounded"
+            className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-2 rounded"
             style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
           >
             <ExternalLink size={13} /> Open
@@ -172,7 +172,7 @@ export default function ResumePanel({ supabase }: { supabase: SupabaseClient }) 
               <div className="text-[13px] truncate" style={{ color: 'var(--iven-text)' }}>
                 {current.fileName}
               </div>
-              <div className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>
+              <div className="tabular-nums text-[11px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>
                 Live PDF · {formatSize(current.size)} · updated {formatWhen(current.uploadedAt)}
               </div>
             </div>
@@ -229,7 +229,7 @@ export default function ResumePanel({ supabase }: { supabase: SupabaseClient }) 
               <div className="text-[13px]" style={{ color: 'var(--iven-text)' }}>
                 {current ? 'Drop a new version to replace it' : 'Drop your résumé here'}
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+              <div className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
                 .pdf or .docx · up to 10 MB · or click to choose
               </div>
             </>

@@ -43,7 +43,7 @@ export default function BubbleForm({ onSubmit, onCancel }: BubbleFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div>
-        <label className="block text-sm font-inter font-medium text-textPrimary mb-1.5">
+        <label className="block text-sm font-medium text-textPrimary mb-1.5">
           Title <span className="text-red-400">*</span>
         </label>
         <input
@@ -52,12 +52,12 @@ export default function BubbleForm({ onSubmit, onCancel }: BubbleFormProps) {
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What's on your mind?"
           required
-          className="w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary font-inter placeholder:text-textMuted focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold min-h-[44px]"
+          className="w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary placeholder:text-textMuted focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold min-h-[44px]"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-inter font-medium text-textPrimary mb-1.5">
+        <label className="block text-sm font-medium text-textPrimary mb-1.5">
           Details (optional)
         </label>
         <textarea
@@ -65,12 +65,12 @@ export default function BubbleForm({ onSubmit, onCancel }: BubbleFormProps) {
           onChange={(e) => setBody(e.target.value)}
           placeholder="Add any context..."
           rows={3}
-          className="w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary font-inter placeholder:text-textMuted focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold resize-none"
+          className="w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary placeholder:text-textMuted focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold resize-none"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-inter font-medium text-textPrimary mb-2">
+        <label className="block text-sm font-medium text-textPrimary mb-2">
           Type
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -79,7 +79,7 @@ export default function BubbleForm({ onSubmit, onCancel }: BubbleFormProps) {
               key={t.value}
               type="button"
               onClick={() => setType(t.value)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-xl border font-inter text-sm font-medium transition-colors min-h-[44px] ${
+              className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium transition-colors min-h-[44px] ${
                 type === t.value
                   ? 'border-gold bg-gold text-white'
                   : 'border-goldLight bg-beige text-textMuted hover:border-gold'
@@ -93,13 +93,13 @@ export default function BubbleForm({ onSubmit, onCancel }: BubbleFormProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-inter font-medium text-textPrimary mb-1.5">
+        <label className="block text-sm font-medium text-textPrimary mb-1.5">
           Expires in
         </label>
         <select
           value={expiryHours}
           onChange={(e) => setExpiryHours(Number(e.target.value))}
-          className="w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary font-inter focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold min-h-[44px]"
+          className="w-full px-4 py-3 rounded-xl border border-goldLight bg-beige text-textPrimary focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold min-h-[44px]"
         >
           {expiryOptions.map((o) => (
             <option key={o.value} value={o.value}>
@@ -113,14 +113,14 @@ export default function BubbleForm({ onSubmit, onCancel }: BubbleFormProps) {
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 min-h-[48px] border border-goldLight text-textMuted font-inter font-medium rounded-xl hover:border-gold hover:text-textPrimary transition-colors"
+          className="flex-1 min-h-[48px] border border-goldLight text-textMuted font-medium rounded-xl hover:border-gold hover:text-textPrimary transition-colors"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={loading || !title.trim()}
-          className="flex-1 min-h-[48px] bg-gold text-white font-inter font-semibold rounded-xl hover:bg-brownAccent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 min-h-[48px] bg-gold text-white font-semibold rounded-xl hover:bg-brownAccent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? 'Saving...' : 'Add Bubble'}
         </button>

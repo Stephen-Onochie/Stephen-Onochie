@@ -309,8 +309,8 @@
 
       var tip = document.createElement('div');
       tip.style.cssText = 'position:absolute;pointer-events:none;display:none;padding:4px 9px;' +
-        'background:#2C1F0E;color:#F5F0E8;font:600 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;' +
-        'letter-spacing:0.22em;text-transform:uppercase;border-radius:6px;white-space:nowrap;z-index:5;' +
+        'background:#2C1F0E;color:#F5F0E8;font:600 11px/1.4 var(--font-ui),system-ui,sans-serif;' +
+        'letter-spacing:0.06em;text-transform:uppercase;border-radius:6px;white-space:nowrap;z-index:5;' +
         'transform:translate(-50%,-130%);border:1px solid #C9A84C';
       this.appendChild(tip);
       this.tip = tip;
@@ -1183,8 +1183,8 @@
     _overlayEl(text) {
       var d = document.createElement('div');
       d.style.cssText = 'position:absolute;pointer-events:none;display:none;padding:2px 7px;' +
-        'background:rgba(44,31,14,0.82);color:#F5F0E8;font:600 9px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;' +
-        'letter-spacing:0.18em;text-transform:uppercase;border-radius:5px;white-space:nowrap;z-index:4;' +
+        'background:rgba(44,31,14,0.82);color:#F5F0E8;font:600 10.5px/1.5 var(--font-ui),system-ui,sans-serif;' +
+        'letter-spacing:0.06em;text-transform:uppercase;border-radius:5px;white-space:nowrap;z-index:4;' +
         'transform:translate(-50%,-100%);border:1px solid rgba(201,168,76,0.55)';
       d.textContent = text;
       this.appendChild(d);

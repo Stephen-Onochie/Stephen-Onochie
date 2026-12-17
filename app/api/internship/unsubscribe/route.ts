@@ -44,10 +44,10 @@ function htmlResponse(heading: string, body: string, status: number) {
   const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${heading}</title></head>
-<body style="margin:0;background:#F5F0E8;font-family:Inter,Helvetica,Arial,sans-serif;">
+<body style="margin:0;background:#F5F0E8;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;">
   <div style="max-width:480px;margin:80px auto;padding:32px 24px;text-align:center;">
     <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#C9A84C;font-weight:700;">Internship Tracker</div>
-    <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#2C1F0E;margin:10px 0 14px;">${heading}</h1>
+    <h1 style="font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em;color:#2C1F0E;margin:10px 0 14px;">${heading}</h1>
     <p style="color:#8C7355;font-size:14px;line-height:1.6;margin:0 0 24px;">${body}</p>
     <a href="https://stephenonochie.com/apps/internship" style="display:inline-block;background:#C9A84C;color:#2C1F0E;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:10px 20px;border-radius:8px;">Open Tracker</a>
   </div>

@@ -191,7 +191,7 @@ export default function VaultView({ onOpenSettings }: { onOpenSettings: () => vo
                       <span style={{ width: 8, height: 8, borderRadius: 99, flexShrink: 0, background: m.ghost ? 'transparent' : colorFor(m), border: m.ghost ? '1px dashed var(--iven-muted)' : 'none' }} />
                       <span className="truncate">{m.title}</span>
                     </span>
-                    <span className="font-mono text-[10px] shrink-0" style={{ color: 'var(--iven-muted)' }}>
+                    <span className="tabular-nums text-[11px] shrink-0" style={{ color: 'var(--iven-muted)' }}>
                       {m.ghost ? 'unwritten' : m.folder === 'root' ? 'vault' : m.folder}
                     </span>
                   </button>
@@ -252,7 +252,7 @@ export default function VaultView({ onOpenSettings }: { onOpenSettings: () => vo
             }}
           />
         )}
-        <div className="absolute left-3 bottom-3 font-mono text-[10px] px-2 py-1 rounded-md pointer-events-none" style={{ background: 'color-mix(in srgb, var(--iven-bg) 80%, transparent)', color: 'var(--iven-muted)' }}>
+        <div className="absolute left-3 bottom-3 tabular-nums text-[11px] px-2 py-1 rounded-md pointer-events-none" style={{ background: 'color-mix(in srgb, var(--iven-bg) 80%, transparent)', color: 'var(--iven-muted)' }}>
           {noteCount} notes · {graph.edges.length} links · synced {formatAgo(graph.updatedAt, Date.now())}
           {graph.commitSha ? ` · ${graph.commitSha.slice(0, 7)}` : ''}
         </div>
@@ -271,7 +271,7 @@ function Chip({ on, onClick, label, swatch, dashed }: { on: boolean; onClick: ()
     <button
       onClick={onClick}
       aria-pressed={on}
-      className="flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.5px] px-2.5 py-1.5 rounded-full transition-opacity"
+      className="flex items-center gap-1.5 tabular-nums text-[11px] tracking-[0.5px] px-2.5 py-1.5 rounded-full transition-opacity"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)', opacity: on ? 1 : 0.45 }}
     >
       <span style={{ width: 8, height: 8, borderRadius: 99, background: dashed ? 'transparent' : swatch, border: dashed ? '1px dashed var(--iven-muted)' : 'none' }} />

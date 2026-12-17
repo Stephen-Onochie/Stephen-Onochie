@@ -73,7 +73,7 @@ function Card({
       </div>
       {dl !== null && (
         <div
-          className="flex items-center gap-1 mt-2 font-mono text-[10px] font-semibold"
+          className="flex items-center gap-1 mt-2 tabular-nums text-[11px] font-semibold"
           style={{ color: dl <= 7 ? '#A8743B' : 'var(--iven-muted)' }}
         >
           <Calendar size={10} />
@@ -82,7 +82,7 @@ function Card({
       )}
       {scraped !== null && (
         <div
-          className="flex items-center gap-1 mt-1.5 font-mono text-[10px] font-semibold"
+          className="flex items-center gap-1 mt-1.5 tabular-nums text-[11px] font-semibold"
           style={{ color: expiringSoon ? '#A8743B' : 'var(--iven-muted)' }}
           title={`${app.posted_at ? `Posted ${formatShortDate(app.posted_at)} · ` : ''}Found by the scan on ${formatShortDate(app.scraped_at!)}${
             app.stage === 'wishlist' && !app.expiry_kept ? ` · expires after ${expiryDays} days unapplied` : ''
@@ -107,7 +107,7 @@ function ShowMore({ hidden, step, onClick }: { hidden: number; step: number; onC
   return (
     <button
       onClick={onClick}
-      className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-3 py-2 w-full"
+      className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-3 py-2 w-full"
       style={{ border: '1px dashed var(--iven-border)', color: 'var(--iven-muted)' }}
     >
       Show {Math.min(step, hidden)} more · {hidden} hidden
@@ -158,10 +158,10 @@ function Column({
   return (
     <div className="flex flex-col flex-shrink-0" style={{ width: 268 }}>
       <div className="flex items-center justify-between mb-2 px-1">
-        <span className="font-mono text-[10px] font-semibold tracking-[2px] uppercase" style={{ color: 'var(--iven-text)' }}>
+        <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-text)' }}>
           {STAGE_LABELS[stage]}
         </span>
-        <span className="font-mono text-[10px] font-semibold" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] font-semibold" style={{ color: 'var(--iven-muted)' }}>
           {apps.length}
         </span>
       </div>
@@ -326,7 +326,7 @@ function TableView({
           if (sortKey === key) setAsc(a => !a)
           else { setSortKey(key); setAsc(true) }
         }}
-        className="text-left font-mono text-[10px] font-semibold tracking-[1px] uppercase px-3 py-2 cursor-pointer whitespace-nowrap"
+        className="text-left tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase px-3 py-2 cursor-pointer whitespace-nowrap"
         style={{ color: 'var(--iven-muted)' }}
       >
         {label}{sortKey === key ? (asc ? ' ↑' : ' ↓') : ''}
@@ -370,10 +370,10 @@ function TableView({
                 <td className="px-3 py-2.5"><span className="text-[12px]" style={{ color: 'var(--iven-text)' }}>{STAGE_LABELS[a.stage]}</span></td>
                 <td className="px-3 py-2.5"><LaneBadge lane={a.lane} /></td>
                 <td className="px-3 py-2.5"><PriorityDot priority={a.priority} /></td>
-                <td className="px-3 py-2.5 text-[12px] font-mono whitespace-nowrap" style={{ color: 'var(--iven-muted)' }}>
+                <td className="px-3 py-2.5 text-[12px] tabular-nums whitespace-nowrap" style={{ color: 'var(--iven-muted)' }}>
                   {a.applied_at ? formatShortDate(a.applied_at) : '—'}
                 </td>
-                <td className="px-3 py-2.5 text-[12px] font-mono" style={{ color: 'var(--iven-muted)' }}>
+                <td className="px-3 py-2.5 text-[12px] tabular-nums" style={{ color: 'var(--iven-muted)' }}>
                   {a.deadline ? `${daysUntil(a.deadline)}d` : '—'}
                 </td>
                 <td className="px-3 py-2.5">
@@ -383,7 +383,7 @@ function TableView({
                       target="_blank"
                       rel="noreferrer"
                       onClick={e => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-md px-2.5 py-1.5 whitespace-nowrap transition-colors"
+                      className="inline-flex items-center gap-1.5 tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-md px-2.5 py-1.5 whitespace-nowrap transition-colors"
                       style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
                       title="Open the application link"
                     >

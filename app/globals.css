@@ -216,6 +216,12 @@ html[data-pf-theme='dark'] .pf-when-dark { display: inline-flex; }
 }
 
 /* Internship apply tracker + celebration */
+/* Dashboard widgets fill the box they were given, whatever their own markup. */
+.dash-fill > * { height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.dash-fill > *::-webkit-scrollbar { display: none; }
+.dash-glide { transition: left 200ms ease-out, top 200ms ease-out, width 200ms ease-out, height 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .dash-glide { transition: none; } }
+
 @keyframes iven-count-pop {
   0% { transform: scale(1); }
   35% { transform: scale(1.45); color: var(--iven-accent); }
@@ -270,7 +276,6 @@ html[data-pf-theme='dark'] .pf-when-dark { display: inline-flex; }
 /* Compute Node note preview (react-markdown output) */
 .cn-md > :first-child { margin-top: 0; }
 .cn-md h1, .cn-md h2, .cn-md h3, .cn-md h4 {
-  font-family: var(--font-playfair, 'Playfair Display'), serif;
   font-weight: 700;
   line-height: 1.25;
   margin: 1.3em 0 0.5em;
@@ -292,7 +297,7 @@ html[data-pf-theme='dark'] .pf-when-dark { display: inline-flex; }
 }
 .cn-md .cn-wikilink { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .cn-md code {
-  font-family: var(--font-mono, 'JetBrains Mono'), monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88em;
   background: var(--iven-surface);
   border: 1px solid var(--iven-grid);
@@ -319,7 +324,7 @@ html[data-pf-theme='dark'] .pf-when-dark { display: inline-flex; }
 }
 /* iOS Safari zooms the page when a focused field is under 16px. */
 @media (hover: none) and (pointer: coarse) {
-  .font-ui input, .font-ui textarea, .font-ui select { font-size: 16px; }
+  [data-iven-theme] :is(input, textarea), .td-field { font-size: 16px; }
 }
 .td-field {
   height: 40px;
@@ -349,4 +354,4 @@ html[data-pf-theme='dark'] .pf-when-dark { display: inline-flex; }
 .td-chip[data-on='true'] { color: var(--iven-text); font-weight: 500; }
 @media (hover: none) { .td-chip { min-height: 44px; } }
 
-.font-ui input::placeholder, .font-ui textarea::placeholder { color: var(--iven-soft); opacity: 0.85; }
+[data-iven-theme] :is(input, textarea)::placeholder { color: var(--iven-soft); opacity: 0.85; }

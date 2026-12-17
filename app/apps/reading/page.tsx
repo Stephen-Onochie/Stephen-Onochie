@@ -292,20 +292,20 @@ export default function ReadingPage() {
         </Link>
       }
     >
-      <div className="max-w-2xl px-4 py-6 space-y-8">
+      <div className="mx-auto max-w-2xl px-4 py-6 space-y-8">
 
         {/* ── Session timer (hero) ── */}
         <section className="bg-surface rounded-2xl px-6 py-8 flex flex-col items-center">
           {activeSession ? (
             <>
-              <div className="font-inter text-xs uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
+              <div className="text-xs uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
                 Reading
               </div>
-              <div className="font-mono text-5xl sm:text-6xl font-bold text-textPrimary tracking-tight tabular-nums">
+              <div className="text-5xl sm:text-6xl font-bold text-textPrimary tracking-tight tabular-nums">
                 {formatElapsed(elapsedSeconds)}
               </div>
-              <div className="font-playfair text-lg font-bold text-textPrimary mt-3 text-center">
+              <div className="text-lg font-bold text-textPrimary mt-3 text-center">
                 {activeBook?.title ?? 'Reading session'}
               </div>
               <div className="w-full bg-beige rounded-full h-2 mt-5">
@@ -314,12 +314,12 @@ export default function ReadingPage() {
                   style={{ width: `${Math.min((elapsedSeconds / 60 / goal) * 100, 100)}%` }}
                 />
               </div>
-              <div className="font-inter text-[11px] text-textMuted mt-1.5 self-end">
+              <div className="text-[11px] text-textMuted mt-1.5 self-end">
                 {Math.round(elapsedSeconds / 60)} / {goal} min goal
               </div>
               <button
                 onClick={() => { setNotesDraft(''); setEndPageDraft(activeBook?.current_page ? String(activeBook.current_page) : ''); setStopOpen(true) }}
-                className="mt-6 w-full bg-gold text-white font-inter font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors"
+                className="mt-6 w-full bg-gold text-white font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors"
               >
                 End Session
               </button>
@@ -327,41 +327,41 @@ export default function ReadingPage() {
           ) : books.length === 0 ? (
             <>
               <BookOpen className="w-8 h-8 text-gold mb-3" />
-              <div className="font-playfair text-xl font-bold text-textPrimary text-center">Add your first book</div>
-              <div className="font-inter text-sm text-textMuted mt-1 text-center">
+              <div className="text-xl font-bold text-textPrimary text-center">Add your first book</div>
+              <div className="text-sm text-textMuted mt-1 text-center">
                 Search for a title to start tracking your reading.
               </div>
               <button
                 onClick={() => setAddOpen(true)}
-                className="mt-6 w-full bg-gold text-white font-inter font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors"
+                className="mt-6 w-full bg-gold text-white font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors"
               >
                 Add a Book
               </button>
             </>
           ) : (
             <>
-              <div className="font-inter text-xs uppercase tracking-widest text-textMuted mb-3">Ready to read</div>
+              <div className="text-xs uppercase tracking-widest text-textMuted mb-3">Ready to read</div>
               <select
                 value={startBookId}
                 onChange={e => setStartBookId(e.target.value)}
-                className="w-full font-inter text-sm text-textPrimary bg-beige rounded-xl px-3 py-2.5 border border-grid/30 focus:outline-none focus:border-gold mb-1"
+                className="w-full text-sm text-textPrimary bg-beige rounded-xl px-3 py-2.5 border border-grid/30 focus:outline-none focus:border-gold mb-1"
               >
                 {books.map(b => (
                   <option key={b.id} value={b.id}>{b.title}</option>
                 ))}
               </select>
-              <div className="font-inter text-xs text-textMuted mt-1 text-center">
+              <div className="text-xs text-textMuted mt-1 text-center">
                 {goal}-minute daily goal
               </div>
               <button
                 onClick={startSession}
                 disabled={starting || !startBookId}
-                className="mt-6 w-full bg-gold text-white font-inter font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
+                className="mt-6 w-full bg-gold text-white font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
               >
                 {starting ? 'Starting…' : 'Start Reading Session'}
               </button>
               {startError && (
-                <div className="font-inter text-xs text-red-600 mt-3 text-center">{startError}</div>
+                <div className="text-xs text-red-600 mt-3 text-center">{startError}</div>
               )}
             </>
           )}
@@ -375,9 +375,9 @@ export default function ReadingPage() {
             { value: `${Math.round(totalMinutes / 60)}h`, sub: `${totalMinutes} min`, label: 'all time' },
           ].map(({ value, sub, label }) => (
             <div key={label} className="bg-surface rounded-2xl px-4 py-3.5">
-              <div className="font-playfair text-2xl font-bold text-textPrimary leading-none">{value}</div>
-              <div className="font-inter text-[11px] text-textMuted mt-1">{sub}</div>
-              <div className="font-inter text-[10px] uppercase tracking-widest text-gold mt-2">{label}</div>
+              <div className="text-2xl font-bold text-textPrimary leading-none">{value}</div>
+              <div className="text-[11px] text-textMuted mt-1">{sub}</div>
+              <div className="text-[10px] uppercase tracking-widest text-gold mt-2">{label}</div>
             </div>
           ))}
         </section>
@@ -385,10 +385,10 @@ export default function ReadingPage() {
         {/* ── Shelves ── */}
         <section className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-playfair text-xl font-bold text-textPrimary">My Books</h2>
+            <h2 className="text-xl font-bold text-textPrimary">My Books</h2>
             <button
               onClick={() => setAddOpen(true)}
-              className="flex items-center gap-1.5 font-inter text-sm text-gold hover:text-brownAccent transition-colors"
+              className="flex items-center gap-1.5 text-sm text-gold hover:text-brownAccent transition-colors"
             >
               <Plus className="w-4 h-4" /> Add book
             </button>
@@ -398,11 +398,11 @@ export default function ReadingPage() {
             const shelfBooks = books.filter(b => b.shelf === key)
             return (
               <div key={key}>
-                <div className="font-inter text-[11px] uppercase tracking-widest text-textMuted mb-2">
+                <div className="text-[11px] uppercase tracking-widest text-textMuted mb-2">
                   {label} · {shelfBooks.length}
                 </div>
                 {shelfBooks.length === 0 ? (
-                  <div className="font-inter text-sm text-textMuted/70 italic px-1 py-2">Nothing here yet.</div>
+                  <div className="text-sm text-textMuted/70 italic px-1 py-2">Nothing here yet.</div>
                 ) : (
                   <div className="space-y-2">
                     {shelfBooks.map(book => (
@@ -421,14 +421,14 @@ export default function ReadingPage() {
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
           <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-beige border border-gold rounded-2xl p-6 z-[70] w-[min(92vw,440px)] shadow-xl">
-            <Dialog.Title className="font-playfair text-2xl font-bold text-textPrimary mb-1">
+            <Dialog.Title className="text-2xl font-bold text-textPrimary mb-1">
               End Session
             </Dialog.Title>
-            <Dialog.Description className="font-inter text-sm text-textMuted mb-4">
+            <Dialog.Description className="text-sm text-textMuted mb-4">
               {Math.round(elapsedSeconds / 60)} min · {activeBook?.title}
             </Dialog.Description>
 
-            <label className="font-inter text-sm font-medium text-textPrimary block mb-2">
+            <label className="text-sm font-medium text-textPrimary block mb-2">
               What did you read about? <span className="text-gold">*</span>
             </label>
             <textarea
@@ -436,20 +436,20 @@ export default function ReadingPage() {
               onChange={e => setNotesDraft(e.target.value)}
               rows={4}
               autoFocus
-              className="w-full font-inter text-sm text-textPrimary bg-surface rounded-xl px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold resize-none"
+              className="w-full text-sm text-textPrimary bg-surface rounded-xl px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold resize-none"
               placeholder="Interesting stories, facts, characters, reflections…"
             />
 
             {activeBook?.total_pages != null && (
               <div className="mt-3">
-                <label className="font-inter text-sm text-textPrimary block mb-1.5">
+                <label className="text-sm text-textPrimary block mb-1.5">
                   Current page <span className="text-textMuted">(of {activeBook.total_pages})</span>
                 </label>
                 <input
                   type="number"
                   value={endPageDraft}
                   onChange={e => setEndPageDraft(e.target.value)}
-                  className="w-32 font-inter text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
+                  className="w-32 text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
                   placeholder="Page"
                 />
               </div>
@@ -457,14 +457,14 @@ export default function ReadingPage() {
 
             <div className="flex gap-2 mt-5">
               <Dialog.Close asChild>
-                <button className="flex-1 py-3 rounded-xl border border-grid/40 text-textMuted font-inter font-medium hover:bg-surface transition-colors">
+                <button className="flex-1 py-3 rounded-xl border border-grid/40 text-textMuted font-medium hover:bg-surface transition-colors">
                   Cancel
                 </button>
               </Dialog.Close>
               <button
                 onClick={confirmStop}
                 disabled={savingStop || !notesDraft.trim()}
-                className="flex-1 py-3 bg-gold text-white rounded-xl font-inter font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
+                className="flex-1 py-3 bg-gold text-white rounded-xl font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
               >
                 {savingStop ? 'Saving…' : 'Save Session'}
               </button>
@@ -516,16 +516,16 @@ function BookRow({ book, onOpen }: { book: ReadingBook; onOpen: () => void }) {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <div className="font-inter text-sm font-medium text-textPrimary truncate">{book.title}</div>
+          <div className="text-sm font-medium text-textPrimary truncate">{book.title}</div>
           {book.is_public_current && <Globe className="w-3 h-3 text-gold flex-shrink-0" />}
         </div>
-        {book.author && <div className="font-inter text-xs text-textMuted truncate">{book.author}</div>}
+        {book.author && <div className="text-xs text-textMuted truncate">{book.author}</div>}
         {book.total_pages != null && (
           <div className="mt-1.5 flex items-center gap-2">
             <div className="flex-1 bg-beige rounded-full h-1">
               <div className="bg-gold h-1 rounded-full" style={{ width: `${pct}%` }} />
             </div>
-            <span className="font-inter text-[10px] text-textMuted tabular-nums">{pct}%</span>
+            <span className="text-[10px] text-textMuted tabular-nums">{pct}%</span>
           </div>
         )}
       </div>
@@ -609,7 +609,7 @@ function AddBookDialog({
         <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
         <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-beige border border-gold rounded-2xl p-6 z-[70] w-[min(92vw,480px)] max-h-[85vh] overflow-y-auto shadow-xl">
           <div className="flex items-center justify-between mb-4">
-            <Dialog.Title className="font-playfair text-2xl font-bold text-textPrimary">Add a Book</Dialog.Title>
+            <Dialog.Title className="text-2xl font-bold text-textPrimary">Add a Book</Dialog.Title>
             <Dialog.Close asChild>
               <button className="text-textMuted hover:text-textPrimary transition-colors"><X className="w-5 h-5" /></button>
             </Dialog.Close>
@@ -622,12 +622,12 @@ function AddBookDialog({
               onKeyDown={e => e.key === 'Enter' && runSearch()}
               autoFocus
               placeholder="Search by title…"
-              className="flex-1 font-inter text-sm text-textPrimary bg-surface rounded-xl px-3 py-2.5 border border-grid/30 focus:outline-none focus:border-gold"
+              className="flex-1 text-sm text-textPrimary bg-surface rounded-xl px-3 py-2.5 border border-grid/30 focus:outline-none focus:border-gold"
             />
             <button
               onClick={runSearch}
               disabled={searching || !query.trim()}
-              className="px-4 bg-gold text-white rounded-xl font-inter text-sm font-medium hover:bg-brownAccent transition-colors disabled:opacity-60 flex items-center gap-1.5"
+              className="px-4 bg-gold text-white rounded-xl text-sm font-medium hover:bg-brownAccent transition-colors disabled:opacity-60 flex items-center gap-1.5"
             >
               {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             </button>
@@ -649,22 +649,22 @@ function AddBookDialog({
                     ) : <BookOpen className="w-4 h-4 text-textMuted" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="font-inter text-sm font-medium text-textPrimary truncate">{r.title}</div>
-                    {r.author && <div className="font-inter text-xs text-textMuted truncate">{r.author}</div>}
-                    {r.totalPages && <div className="font-inter text-[10px] text-textMuted">{r.totalPages} pages</div>}
+                    <div className="text-sm font-medium text-textPrimary truncate">{r.title}</div>
+                    {r.author && <div className="text-xs text-textMuted truncate">{r.author}</div>}
+                    {r.totalPages && <div className="text-[10px] text-textMuted">{r.totalPages} pages</div>}
                   </div>
                   <div className="flex flex-col gap-1">
                     <button
                       onClick={() => addBook(r, 'reading')}
                       disabled={saving}
-                      className="font-inter text-[11px] text-white bg-gold rounded-md px-2 py-1 hover:bg-brownAccent transition-colors disabled:opacity-60"
+                      className="text-[11px] text-white bg-gold rounded-md px-2 py-1 hover:bg-brownAccent transition-colors disabled:opacity-60"
                     >
                       Reading
                     </button>
                     <button
                       onClick={() => addBook(r, 'want')}
                       disabled={saving}
-                      className="font-inter text-[11px] text-textMuted border border-grid/40 rounded-md px-2 py-1 hover:bg-beige transition-colors disabled:opacity-60"
+                      className="text-[11px] text-textMuted border border-grid/40 rounded-md px-2 py-1 hover:bg-beige transition-colors disabled:opacity-60"
                     >
                       Want
                     </button>
@@ -676,7 +676,7 @@ function AddBookDialog({
 
           {/* Manual fallback */}
           <details className="mt-2">
-            <summary className="font-inter text-xs text-textMuted cursor-pointer hover:text-textPrimary">
+            <summary className="text-xs text-textMuted cursor-pointer hover:text-textPrimary">
               Can&apos;t find it? Add manually
             </summary>
             <div className="mt-3 space-y-2">
@@ -684,33 +684,33 @@ function AddBookDialog({
                 value={manualTitle}
                 onChange={e => setManualTitle(e.target.value)}
                 placeholder="Title"
-                className="w-full font-inter text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
+                className="w-full text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
               />
               <input
                 value={manualAuthor}
                 onChange={e => setManualAuthor(e.target.value)}
                 placeholder="Author (optional)"
-                className="w-full font-inter text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
+                className="w-full text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
               />
               <input
                 value={manualPages}
                 onChange={e => setManualPages(e.target.value)}
                 type="number"
                 placeholder="Total pages (optional)"
-                className="w-full font-inter text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
+                className="w-full text-sm text-textPrimary bg-surface rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
               />
               <div className="flex gap-2">
                 <button
                   onClick={() => addManual('reading')}
                   disabled={saving || !manualTitle.trim()}
-                  className="flex-1 font-inter text-sm text-white bg-gold rounded-lg py-2 hover:bg-brownAccent transition-colors disabled:opacity-50"
+                  className="flex-1 text-sm text-white bg-gold rounded-lg py-2 hover:bg-brownAccent transition-colors disabled:opacity-50"
                 >
                   Add to Reading
                 </button>
                 <button
                   onClick={() => addManual('want')}
                   disabled={saving || !manualTitle.trim()}
-                  className="flex-1 font-inter text-sm text-textMuted border border-grid/40 rounded-lg py-2 hover:bg-surface transition-colors disabled:opacity-50"
+                  className="flex-1 text-sm text-textMuted border border-grid/40 rounded-lg py-2 hover:bg-surface transition-colors disabled:opacity-50"
                 >
                   Want to Read
                 </button>
@@ -808,10 +808,10 @@ function BookDetailDrawer({
                 ) : <BookOpen className="w-5 h-5 text-textMuted" />}
               </div>
               <div className="min-w-0">
-                <Dialog.Title className="font-playfair text-xl font-bold text-textPrimary leading-tight">{book.title}</Dialog.Title>
-                {book.author && <div className="font-inter text-sm text-textMuted mt-0.5">{book.author}</div>}
+                <Dialog.Title className="text-xl font-bold text-textPrimary leading-tight">{book.title}</Dialog.Title>
+                {book.author && <div className="text-sm text-textMuted mt-0.5">{book.author}</div>}
                 {book.total_pages != null && (
-                  <div className="font-inter text-xs text-textMuted mt-1">
+                  <div className="text-xs text-textMuted mt-1">
                     Page {book.current_page} of {book.total_pages}
                   </div>
                 )}
@@ -828,7 +828,7 @@ function BookDetailDrawer({
               <button
                 key={key}
                 onClick={() => onMove(book, key)}
-                className={`font-inter text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                   book.shelf === key
                     ? 'bg-gold text-white border-gold'
                     : 'text-textMuted border-grid/40 hover:bg-surface'
@@ -839,7 +839,7 @@ function BookDetailDrawer({
             ))}
             <button
               onClick={() => onTogglePublic(book)}
-              className={`font-inter text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1.5 ${
+              className={`text-xs px-3 py-1.5 rounded-full border transition-colors flex items-center gap-1.5 ${
                 book.is_public_current
                   ? 'bg-textPrimary text-white border-textPrimary'
                   : 'text-textMuted border-grid/40 hover:bg-surface'
@@ -853,22 +853,22 @@ function BookDetailDrawer({
           {/* Reflection */}
           <div className="mb-5">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="font-playfair text-lg font-bold text-textPrimary">Reflection</h3>
+              <h3 className="text-lg font-bold text-textPrimary">Reflection</h3>
               <button
                 onClick={generate}
                 disabled={generating || noteCount === 0}
-                className="flex items-center gap-1.5 font-inter text-xs text-white bg-gold rounded-lg px-3 py-1.5 hover:bg-brownAccent transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 text-xs text-white bg-gold rounded-lg px-3 py-1.5 hover:bg-brownAccent transition-colors disabled:opacity-50"
               >
                 {generating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                 {generating ? 'Generating…' : 'Generate'}
               </button>
             </div>
             {noteCount === 0 && (
-              <div className="font-inter text-sm text-textMuted/70 italic">Take session notes first, then generate a reflection.</div>
+              <div className="text-sm text-textMuted/70 italic">Take session notes first, then generate a reflection.</div>
             )}
-            {error && <div className="font-inter text-sm text-red-600">{error}</div>}
+            {error && <div className="text-sm text-red-600">{error}</div>}
             {reflection && (
-              <div data-no-drag className="bg-surface rounded-xl p-4 font-inter text-sm text-textPrimary leading-relaxed whitespace-pre-wrap select-text">
+              <div data-no-drag className="bg-surface rounded-xl p-4 text-sm text-textPrimary leading-relaxed whitespace-pre-wrap select-text">
                 {reflection}
               </div>
             )}
@@ -876,20 +876,20 @@ function BookDetailDrawer({
 
           {/* Session notes */}
           <div className="mb-5">
-            <h3 className="font-playfair text-lg font-bold text-textPrimary mb-2">Session Notes · {noteCount}</h3>
+            <h3 className="text-lg font-bold text-textPrimary mb-2">Session Notes · {noteCount}</h3>
             {noteCount === 0 ? (
-              <div className="font-inter text-sm text-textMuted/70 italic">No notes yet.</div>
+              <div className="text-sm text-textMuted/70 italic">No notes yet.</div>
             ) : (
               <div data-no-drag className="space-y-2 select-text">
                 {sessions.filter(s => s.notes?.trim()).map(s => (
                   <div key={s.id} className="bg-surface rounded-xl p-3">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-inter text-[11px] text-gold">{formatDate(s.started_at)}</span>
-                      <span className="font-inter text-[11px] text-textMuted">
+                      <span className="text-[11px] text-gold">{formatDate(s.started_at)}</span>
+                      <span className="text-[11px] text-textMuted">
                         {s.minutes} min{s.start_page != null && s.end_page != null ? ` · pp. ${s.start_page}–${s.end_page}` : ''}
                       </span>
                     </div>
-                    <div className="font-inter text-sm text-textPrimary leading-relaxed whitespace-pre-wrap">{s.notes}</div>
+                    <div className="text-sm text-textPrimary leading-relaxed whitespace-pre-wrap">{s.notes}</div>
                   </div>
                 ))}
               </div>
@@ -898,7 +898,7 @@ function BookDetailDrawer({
 
           <button
             onClick={() => onDelete(book)}
-            className="flex items-center gap-1.5 font-inter text-xs text-textMuted hover:text-red-600 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-textMuted hover:text-red-600 transition-colors"
           >
             <ArrowRight className="w-3 h-3" /> Remove book
           </button>

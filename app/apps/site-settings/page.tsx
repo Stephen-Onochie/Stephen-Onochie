@@ -34,7 +34,7 @@ function SiteSettings() {
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-[12px] font-mono uppercase tracking-[1px]"
+          className="flex items-center gap-1.5 text-[12px] tabular-nums uppercase tracking-[0.06em]"
           style={{ color: 'var(--iven-muted)' }}
         >
           <ExternalLink size={13} /> View site
@@ -48,7 +48,7 @@ function SiteSettings() {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => router.replace(`/apps/site-settings?tab=${t.key}`, { scroll: false })}
-            className="font-mono text-[11px] font-semibold tracking-[1.5px] uppercase whitespace-nowrap flex-shrink-0 px-4 py-2.5 transition-colors"
+            className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase whitespace-nowrap flex-shrink-0 px-4 py-2.5 transition-colors"
             style={{
               color: tab === t.key ? 'var(--iven-text)' : 'var(--iven-muted)',
               borderBottom: `2px solid ${tab === t.key ? 'var(--iven-accent)' : 'transparent'}`,

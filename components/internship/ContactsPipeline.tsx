@@ -57,7 +57,7 @@ function ContactCard({ contact, onOpen, dragging }: { contact: Contact; onOpen: 
           {overdue && <AlertCircle size={11} />}
           <span className="truncate">{contact.next_action}</span>
           {contact.next_action_date && (
-            <span className="font-mono whitespace-nowrap">· {formatShortDate(contact.next_action_date)}</span>
+            <span className="tabular-nums whitespace-nowrap">· {formatShortDate(contact.next_action_date)}</span>
           )}
         </div>
       )}
@@ -79,10 +79,10 @@ function Column({ state, contacts, onOpen }: { state: PipelineState; contacts: C
   return (
     <div className="flex flex-col flex-shrink-0" style={{ width: 268 }}>
       <div className="flex items-center justify-between mb-2 px-1">
-        <span className="font-mono text-[10px] font-semibold tracking-[2px] uppercase" style={{ color: 'var(--iven-text)' }}>
+        <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-text)' }}>
           {PIPELINE_LABELS[state]}
         </span>
-        <span className="font-mono text-[10px] font-semibold" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] font-semibold" style={{ color: 'var(--iven-muted)' }}>
           {contacts.length}
         </span>
       </div>

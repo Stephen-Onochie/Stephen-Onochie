@@ -99,7 +99,7 @@ export default function ExpiredView({
                   {a.role_title}
                 </div>
               </div>
-              <div className="font-mono text-[10px] font-semibold text-right whitespace-nowrap" style={{ color: 'var(--iven-muted)' }}>
+              <div className="tabular-nums text-[11px] font-semibold text-right whitespace-nowrap" style={{ color: 'var(--iven-muted)' }}>
                 {a.posted_at && (
                   <>
                     Posted {formatShortDate(a.posted_at)}
@@ -137,7 +137,7 @@ export default function ExpiredView({
           {sorted.length > limit && (
             <button
               onClick={() => setLimit(l => l + LIST_PAGE)}
-              className="font-mono text-[10px] font-semibold tracking-[1px] uppercase px-4 py-3 w-full"
+              className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase px-4 py-3 w-full"
               style={{ background: 'var(--iven-surface)', color: 'var(--iven-muted)' }}
             >
               Show {Math.min(LIST_PAGE, sorted.length - limit)} more · {sorted.length - limit} hidden

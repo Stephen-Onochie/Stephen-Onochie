@@ -196,7 +196,7 @@ export default function NativeClockView() {
   if (!hydrated || !settings) {
     return (
       <main className="min-h-screen bg-beige flex items-center justify-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-textMuted animate-pulse">
+        <p className="tabular-nums text-xs uppercase tracking-[0.06em] text-textMuted animate-pulse">
           Loading…
         </p>
       </main>
@@ -210,7 +210,7 @@ export default function NativeClockView() {
           <div className="flex flex-col gap-2">
             <Link
               href="/apps"
-              className="font-mono text-[10px] uppercase tracking-[0.25em] transition-colors duration-200"
+              className="tabular-nums text-[11px] uppercase tracking-[0.06em] transition-colors duration-200"
               style={{ color: 'var(--nc-muted)' }}
             >
               ← My Apps
@@ -229,7 +229,7 @@ export default function NativeClockView() {
 
         <div className="flex-1 flex flex-col items-center justify-center py-8 md:py-12">
           <p
-            className="mb-6 md:mb-10 font-mono text-[10px] md:text-xs uppercase tracking-[0.4em]"
+            className="mb-6 md:mb-10 tabular-nums text-[11px] md:text-xs uppercase tracking-[0.06em]"
             style={{ color: 'var(--nc-accent)' }}
           >
             Native Clock

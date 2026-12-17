@@ -27,14 +27,14 @@ export default function HealthStepsWidget() {
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
       <div className="flex justify-between items-center mb-4">
-        <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-accent)' }}>
           STEPS
         </div>
         <div className="flex items-baseline gap-1">
-          <span className="font-mono text-xl font-bold" style={{ color: 'var(--iven-accent)' }}>
+          <span className="tabular-nums text-xl font-bold" style={{ color: 'var(--iven-accent)' }}>
             {loading ? '–' : today.toLocaleString()}
           </span>
-          <span className="font-mono text-[9px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+          <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
             TODAY
           </span>
         </div>
@@ -57,7 +57,7 @@ export default function HealthStepsWidget() {
         </div>
       )}
 
-      <Link href="/apps/health" className="font-mono text-[9px] tracking-[1.5px] uppercase mt-3 self-end" style={{ color: 'var(--iven-muted)' }}>
+      <Link href="/apps/health" className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-3 self-end" style={{ color: 'var(--iven-muted)' }}>
         VIEW HEALTH →
       </Link>
     </div>

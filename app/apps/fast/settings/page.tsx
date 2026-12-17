@@ -10,7 +10,7 @@ import type { FastSettings } from '@/types/fast'
 const BackButton = (
   <Link
     href="/apps/fast"
-    className="flex items-center gap-1 font-inter text-sm transition-opacity hover:opacity-80"
+    className="flex items-center gap-1 text-sm transition-opacity hover:opacity-80"
     style={{ color: 'var(--iven-muted)' }}
   >
     <ArrowLeft className="w-4 h-4" />
@@ -71,7 +71,7 @@ export default function FastSettingsPage() {
   if (!settings) {
     return (
       <IvenModule title="FastTrack Settings" right={BackButton}>
-        <div className="max-w-lg px-4 pt-8 space-y-3">
+        <div className="mx-auto max-w-lg px-4 pt-8 space-y-3">
           {[1, 2, 3].map(i => (
             <div key={i} className="rounded-2xl h-16 animate-pulse" style={{ background: 'var(--iven-surface)' }} />
           ))}
@@ -82,16 +82,16 @@ export default function FastSettingsPage() {
 
   return (
     <IvenModule title="FastTrack Settings" right={BackButton}>
-      <div className="max-w-lg px-4 py-6 space-y-6">
+      <div className="mx-auto max-w-lg px-4 py-6 space-y-6">
 
         {/* Rules */}
         <section>
-          <h2 className="font-playfair text-lg font-bold text-textPrimary mb-3">Rules</h2>
+          <h2 className="text-lg font-bold text-textPrimary mb-3">Rules</h2>
           <div className="bg-surface rounded-2xl divide-y divide-grid/20">
             <div className="flex items-center justify-between px-4 py-3.5">
               <div>
-                <div className="font-inter text-sm text-textPrimary">Cooldown Period</div>
-                <div className="font-inter text-xs text-textMuted">Minimum days between fasts</div>
+                <div className="text-sm text-textPrimary">Cooldown Period</div>
+                <div className="text-xs text-textMuted">Minimum days between fasts</div>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -100,7 +100,7 @@ export default function FastSettingsPage() {
                 >
                   −
                 </button>
-                <span className="font-inter text-sm font-medium text-textPrimary w-20 text-center">
+                <span className="text-sm font-medium text-textPrimary w-20 text-center">
                   {settings.cooldown_days} {settings.cooldown_days === 1 ? 'day' : 'days'}
                 </span>
                 <button
@@ -113,8 +113,8 @@ export default function FastSettingsPage() {
             </div>
             <div className="flex items-center justify-between px-4 py-3.5">
               <div>
-                <div className="font-inter text-sm text-textPrimary">Target Fast Duration</div>
-                <div className="font-inter text-xs text-textMuted">For the progress ring — does not block fasting</div>
+                <div className="text-sm text-textPrimary">Target Fast Duration</div>
+                <div className="text-xs text-textMuted">For the progress ring — does not block fasting</div>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -123,7 +123,7 @@ export default function FastSettingsPage() {
                 >
                   −
                 </button>
-                <span className="font-inter text-sm font-medium text-textPrimary w-16 text-center">
+                <span className="text-sm font-medium text-textPrimary w-16 text-center">
                   {settings.target_duration_hrs} hrs
                 </span>
                 <button
@@ -139,24 +139,24 @@ export default function FastSettingsPage() {
 
         {/* Labels */}
         <section>
-          <h2 className="font-playfair text-lg font-bold text-textPrimary mb-3">Labels</h2>
+          <h2 className="text-lg font-bold text-textPrimary mb-3">Labels</h2>
           <div className="bg-surface rounded-2xl divide-y divide-grid/20">
             <div className="px-4 py-3.5">
-              <label className="font-inter text-sm text-textPrimary block mb-1.5">Fast Label</label>
+              <label className="text-sm text-textPrimary block mb-1.5">Fast Label</label>
               <input
                 type="text"
                 value={settings.fast_label}
                 onChange={e => update('fast_label', e.target.value)}
-                className="w-full font-inter text-sm text-textPrimary bg-beige rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
+                className="w-full text-sm text-textPrimary bg-beige rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
               />
             </div>
             <div className="px-4 py-3.5">
-              <label className="font-inter text-sm text-textPrimary block mb-1.5">Notes Prompt</label>
+              <label className="text-sm text-textPrimary block mb-1.5">Notes Prompt</label>
               <input
                 type="text"
                 value={settings.notes_prompt}
                 onChange={e => update('notes_prompt', e.target.value)}
-                className="w-full font-inter text-sm text-textPrimary bg-beige rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
+                className="w-full text-sm text-textPrimary bg-beige rounded-lg px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold"
               />
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function FastSettingsPage() {
         <button
           onClick={save}
           disabled={saving}
-          className="w-full bg-gold text-white font-inter font-semibold py-4 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
+          className="w-full bg-gold text-white font-semibold py-4 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
         >
           {saving ? 'Saving…' : saved ? '✓ Saved' : 'Save Changes'}
         </button>

@@ -79,7 +79,7 @@ const TABS: { key: TabKey; label: string }[] = [
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="font-mono text-[10px] font-semibold tracking-[2px] uppercase mb-3"
+      className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-3"
       style={{ color: 'var(--iven-accent)' }}
     >
       {children}
@@ -166,7 +166,7 @@ export default function ApplicationDetail({
                 {isExpired(local, expiryDays) && <Pill color="#A8743B">Expired</Pill>}
               </div>
               <Dialog.Title
-                className="font-playfair font-bold text-[24px] leading-tight"
+                className="font-bold text-[24px] leading-tight"
                 style={{ color: 'var(--iven-text)' }}
               >
                 {local.company}
@@ -201,7 +201,7 @@ export default function ApplicationDetail({
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
-                className="font-mono text-[10px] font-semibold tracking-[1.5px] uppercase px-3 py-2 transition-colors"
+                className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase px-3 py-2 transition-colors"
                 style={{
                   color: tab === t.key ? 'var(--iven-text)' : 'var(--iven-muted)',
                   borderBottom: `2px solid ${tab === t.key ? 'var(--iven-accent)' : 'transparent'}`,
@@ -430,7 +430,7 @@ function OverviewTab({
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
           <span
-            className="font-mono text-[9px] font-semibold tracking-[1.5px] uppercase"
+            className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase"
             style={{ color: 'var(--iven-muted)' }}
           >
             Notes
@@ -494,7 +494,7 @@ function DuplicatesList({ related, onOpen }: { related: RelatedCard[]; onOpen: (
         ))}
       </div>
       {related.length > RELATED_SHOWN && (
-        <div className="font-mono text-[10px] font-semibold tracking-[1px] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mt-1.5" style={{ color: 'var(--iven-muted)' }}>
           +{related.length - RELATED_SHOWN} more
         </div>
       )}
@@ -526,7 +526,7 @@ function TimelineTab({ applicationId }: { applicationId: string }) {
             <div className="text-[13px]" style={{ color: 'var(--iven-text)' }}>
               {e.description}
             </div>
-            <div className="font-mono text-[10px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>
+            <div className="tabular-nums text-[11px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>
               {formatDateTime(e.created_at)}
             </div>
           </div>
@@ -783,7 +783,7 @@ function DocumentsTab({ applicationId }: { applicationId: string }) {
               onChange={e => e.target.files?.[0] && uploadFile(e.target.files[0])}
             />
             <span
-              className="font-mono text-[11px] font-semibold tracking-[1px] uppercase rounded-lg px-3.5 py-2 cursor-pointer inline-block"
+              className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-3.5 py-2 cursor-pointer inline-block"
               style={{ border: '1px solid var(--iven-border)', color: 'var(--iven-text)' }}
             >
               {uploading ? 'Uploading…' : 'Upload'}

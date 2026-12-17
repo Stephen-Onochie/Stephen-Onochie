@@ -36,7 +36,7 @@ function TooltipBox({ active, payload, label, unit }: TooltipBoxProps) {
   if (!active || !payload?.length) return null
   return (
     <div
-      className="font-mono text-[11px] px-2.5 py-1.5 rounded-lg"
+      className="tabular-nums text-[11px] px-2.5 py-1.5 rounded-lg"
       style={{ background: colors.surface, border: `1px solid ${colors.border}`, color: colors.text }}
     >
       <div style={{ color: colors.muted }}>{label && fmtDate(label)}</div>
@@ -142,8 +142,7 @@ export function MetricBarChart({ data, unit, goal, colorFor, height = 170 }: Bar
               value: `GOAL ${goal.toLocaleString()}`,
               position: 'right',
               fill: colors.muted,
-              fontSize: 9,
-              fontFamily: 'monospace',
+              fontSize: 11,
             }}
           />
         )}

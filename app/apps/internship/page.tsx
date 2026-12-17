@@ -247,7 +247,7 @@ function InternshipTracker() {
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className="font-mono text-[11px] font-semibold tracking-[1.5px] uppercase whitespace-nowrap flex-shrink-0 px-4 py-2.5 transition-colors"
+            className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase whitespace-nowrap flex-shrink-0 px-4 py-2.5 transition-colors"
             style={{
               color: tab === t.key ? 'var(--iven-text)' : 'var(--iven-muted)',
               borderBottom: `2px solid ${tab === t.key ? 'var(--iven-accent)' : 'transparent'}`,

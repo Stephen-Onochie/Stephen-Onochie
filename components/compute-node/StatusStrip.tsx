@@ -25,19 +25,19 @@ export default function StatusStrip({
     >
       <div className="flex items-center gap-2">
         <Server size={15} style={{ color: 'var(--iven-accent)' }} />
-        <span className="font-mono text-[12px] font-semibold tracking-[1.5px]" style={{ color: 'var(--iven-text)' }}>
+        <span className="tabular-nums text-[12px] font-semibold tracking-[0.06em]" style={{ color: 'var(--iven-text)' }}>
           {row?.host_name ?? DEFAULT_HOST}
         </span>
       </div>
 
       {loading ? (
-        <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
           Checking…
         </span>
       ) : row ? (
         <>
           <span
-            className="flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[1.5px] uppercase px-2.5 py-1 rounded-full"
+            className="flex items-center gap-1.5 tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase px-2.5 py-1 rounded-full"
             style={{
               background: online ? 'rgba(94,122,78,0.16)' : 'color-mix(in srgb, var(--iven-muted) 16%, transparent)',
               color: online ? '#5E7A4E' : 'var(--iven-muted)',
@@ -57,7 +57,7 @@ export default function StatusStrip({
       ) : (
         <button
           onClick={onSetup}
-          className="font-mono text-[11px] underline underline-offset-4"
+          className="tabular-nums text-[11px] underline underline-offset-4"
           style={{ color: 'var(--iven-muted)' }}
         >
           No reports yet. Set up the agent in Settings.
@@ -69,7 +69,7 @@ export default function StatusStrip({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <span className="font-mono text-[11px]" style={{ color: 'var(--iven-muted)' }}>
+    <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
       {label} <span style={{ color: 'var(--iven-text)' }}>{value}</span>
     </span>
   )

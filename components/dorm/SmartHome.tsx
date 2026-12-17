@@ -66,13 +66,13 @@ export default function SmartHome({ night }: { night: boolean }) {
 
   const line = night ? 'border-[#4A3D2A]' : 'border-grid'
   const text = night ? 'text-[#F5F0E8]' : 'text-textPrimary'
-  const field = cn('h-11 w-full rounded-lg border bg-transparent px-3 font-ui text-[16px] outline-none focus:border-gold', line, text)
+  const field = cn('h-11 w-full rounded-lg border bg-transparent px-3 text-[16px] outline-none focus:border-gold', line, text)
   const showForm = editing || state?.connected === false
 
   return (
     <section
       aria-label="Smart home"
-      className={cn('mt-3.5 rounded-2xl border p-5 font-ui', night ? 'border-[#4A3D2A] bg-[#221A12]' : 'border-grid bg-surface', text)}
+      className={cn('mt-3.5 rounded-2xl border p-5', night ? 'border-[#4A3D2A] bg-[#221A12]' : 'border-grid bg-surface', text)}
     >
       <div className="mb-1 flex items-center justify-between">
         <h2 className="text-[16px] font-semibold">Smart home</h2>

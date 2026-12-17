@@ -10,7 +10,7 @@ import type { WavesSettings } from '@/types/waves'
 const BackButton = (
   <Link
     href="/apps/waves"
-    className="flex items-center gap-1 transition-colors font-mono text-[10px] tracking-[1.5px]"
+    className="flex items-center gap-1 transition-colors tabular-nums text-[11px] tracking-[0.06em]"
     style={{ color: 'var(--iven-muted)' }}
   >
     <ArrowLeft className="w-4 h-4" />
@@ -88,14 +88,14 @@ export default function WavesSettingsPage() {
 
         {/* Wash Day */}
         <section>
-          <h2 className="font-playfair text-lg font-bold text-textPrimary mb-3">Wash Day</h2>
+          <h2 className="text-lg font-bold text-textPrimary mb-3">Wash Day</h2>
           <div className="bg-surface rounded-2xl p-4">
             <div className="grid grid-cols-7 gap-1">
               {DAY_NAMES.map((name, i) => (
                 <button
                   key={i}
                   onClick={() => update('wash_day', i)}
-                  className={`py-2 rounded-lg font-inter text-xs font-medium transition-colors ${
+                  className={`py-2 rounded-lg text-xs font-medium transition-colors ${
                     settings.wash_day === i
                       ? 'bg-gold text-white'
                       : 'text-textMuted hover:bg-beige'
@@ -105,7 +105,7 @@ export default function WavesSettingsPage() {
                 </button>
               ))}
             </div>
-            <p className="font-inter text-xs text-textMuted text-center mt-3">
+            <p className="text-xs text-textMuted text-center mt-3">
               Wash day: {DAY_NAMES[settings.wash_day]}
             </p>
           </div>
@@ -113,24 +113,24 @@ export default function WavesSettingsPage() {
 
         {/* Haircut Schedule */}
         <section>
-          <h2 className="font-playfair text-lg font-bold text-textPrimary mb-3">Haircut Schedule</h2>
+          <h2 className="text-lg font-bold text-textPrimary mb-3">Haircut Schedule</h2>
           <div className="bg-surface rounded-2xl divide-y divide-grid/20">
             <div className="flex items-center justify-between px-4 py-3.5 gap-4">
               <div>
-                <div className="font-inter text-sm text-textPrimary">Last Haircut</div>
-                <div className="font-inter text-xs text-textMuted">Used to calculate upcoming cuts</div>
+                <div className="text-sm text-textPrimary">Last Haircut</div>
+                <div className="text-xs text-textMuted">Used to calculate upcoming cuts</div>
               </div>
               <input
                 type="date"
                 value={settings.last_haircut_date}
                 onChange={e => update('last_haircut_date', e.target.value)}
-                className="font-inter text-sm text-textPrimary bg-beige rounded-lg px-3 py-1.5 border border-grid/30 focus:outline-none focus:border-gold"
+                className="text-sm text-textPrimary bg-beige rounded-lg px-3 py-1.5 border border-grid/30 focus:outline-none focus:border-gold"
               />
             </div>
             <div className="flex items-center justify-between px-4 py-3.5">
               <div>
-                <div className="font-inter text-sm text-textPrimary">Interval</div>
-                <div className="font-inter text-xs text-textMuted">Weeks between cuts</div>
+                <div className="text-sm text-textPrimary">Interval</div>
+                <div className="text-xs text-textMuted">Weeks between cuts</div>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -139,7 +139,7 @@ export default function WavesSettingsPage() {
                 >
                   −
                 </button>
-                <span className="font-inter text-sm font-medium text-textPrimary w-20 text-center">
+                <span className="text-sm font-medium text-textPrimary w-20 text-center">
                   {settings.haircut_interval_weeks} {settings.haircut_interval_weeks === 1 ? 'week' : 'weeks'}
                 </span>
                 <button
@@ -156,7 +156,7 @@ export default function WavesSettingsPage() {
         <button
           onClick={save}
           disabled={saving}
-          className="w-full bg-gold text-white font-inter font-semibold py-4 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
+          className="w-full bg-gold text-white font-semibold py-4 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
         >
           {saving ? 'Saving…' : saved ? '✓ Saved' : 'Save Changes'}
         </button>

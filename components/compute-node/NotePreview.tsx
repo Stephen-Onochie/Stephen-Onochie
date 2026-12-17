@@ -75,21 +75,21 @@ export default function NotePreview({
     >
       <div className="flex items-start gap-3 px-5 pt-4 pb-3" style={{ borderBottom: '1px solid var(--iven-grid)' }}>
         <div className="min-w-0 flex-1">
-          <div className="font-mono text-[10px] uppercase tracking-[2px] mb-1" style={{ color: 'var(--iven-accent)' }}>
+          <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-1" style={{ color: 'var(--iven-accent)' }}>
             {node.ghost ? 'Not written yet' : node.folder === 'root' ? 'Vault' : node.folder}
           </div>
-          <h2 className="font-playfair text-[22px] font-bold leading-tight m-0" style={{ color: 'var(--iven-text)' }}>
+          <h2 className="text-[22px] font-bold leading-tight m-0" style={{ color: 'var(--iven-text)' }}>
             {node.title}
           </h2>
           {(note?.tags.length || note?.updated) && (
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {note?.tags.map(t => (
-                <span key={t} className="font-mono text-[10px] px-2 py-0.5 rounded-full" style={{ background: 'var(--iven-surface)', color: 'var(--iven-muted)', border: '1px solid var(--iven-grid)' }}>
+                <span key={t} className="tabular-nums text-[11px] px-2 py-0.5 rounded-full" style={{ background: 'var(--iven-surface)', color: 'var(--iven-muted)', border: '1px solid var(--iven-grid)' }}>
                   #{t}
                 </span>
               ))}
               {note?.updated && (
-                <span className="font-mono text-[10px]" style={{ color: 'var(--iven-muted)' }}>
+                <span className="tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
                   updated {note.updated}
                 </span>
               )}
@@ -149,7 +149,7 @@ export default function NotePreview({
 
         {backlinks.length > 0 && (
           <div className="mt-6 pt-4" style={{ borderTop: '1px solid var(--iven-grid)' }}>
-            <div className="font-mono text-[10px] uppercase tracking-[2px] mb-2" style={{ color: 'var(--iven-muted)' }}>
+            <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-2" style={{ color: 'var(--iven-muted)' }}>
               Linked notes · {backlinks.length}
             </div>
             <div className="flex flex-wrap gap-1.5">

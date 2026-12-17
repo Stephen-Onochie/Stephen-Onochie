@@ -1,4 +1,5 @@
 import { Bebas_Neue, IBM_Plex_Mono } from 'next/font/google'
+import { inter } from '@/lib/fonts-public'
 import PublicSettingsProvider from './PublicSettingsProvider'
 import ClickTracker from './ClickTracker'
 
@@ -23,7 +24,7 @@ const themeScript = `try{var t=localStorage.getItem('pf-theme');if(t==='light'||
 export default function PortfolioShell({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className={`pf ${display.variable} ${mono.variable} font-inter bg-pf-bg text-pf-text min-h-screen antialiased`}
+      className={`pf ${inter.variable} ${display.variable} ${mono.variable} font-inter bg-pf-bg text-pf-text min-h-screen antialiased`}
     >
       <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <a

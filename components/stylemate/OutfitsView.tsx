@@ -253,7 +253,7 @@ export default function OutfitsView({
             key={id}
             type="button"
             onClick={() => setSection(id)}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg font-mono text-[11px] uppercase tracking-[1.5px] font-semibold"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg tabular-nums text-[11px] uppercase tracking-[0.06em] font-semibold"
             style={section === id ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { color: 'var(--iven-muted)' }}
           >
             <Icon size={14} /> {label}
@@ -280,10 +280,10 @@ export default function OutfitsView({
         </div>
         {library.length === 0 ? (
           <div className="text-center py-16 rounded-2xl" style={{ border: '1px dashed var(--iven-grid)' }}>
-            <p className="font-playfair text-xl font-bold mb-2" style={{ color: 'var(--iven-text)' }}>
+            <p className="text-xl font-bold mb-2" style={{ color: 'var(--iven-text)' }}>
               {saved.length === 0 ? 'No saved outfits yet' : 'Nothing in this filter'}
             </p>
-            <p className="font-inter text-sm mb-5" style={{ color: 'var(--iven-muted)' }}>
+            <p className="text-sm mb-5" style={{ color: 'var(--iven-muted)' }}>
               Save any outfit with the bookmark, move one off the calendar, or build your own.
             </p>
             <Button onClick={openBuilder} disabled={ownedCount < 2}><Plus size={14} /> Build an outfit</Button>
@@ -304,7 +304,7 @@ export default function OutfitsView({
       <section className="rounded-2xl p-5" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}>
         <div className="flex items-center gap-2 mb-4">
           <Wand2 size={18} style={{ color: 'var(--iven-accent)' }} />
-          <h2 className="font-playfair text-xl font-bold" style={{ color: 'var(--iven-text)' }}>Create an outfit</h2>
+          <h2 className="text-xl font-bold" style={{ color: 'var(--iven-text)' }}>Create an outfit</h2>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-5">
@@ -319,7 +319,7 @@ export default function OutfitsView({
                   value={date}
                   min={today}
                   onChange={e => { if (e.target.value) { setDate(e.target.value); setWeatherOverride(null) } }}
-                  className="font-mono text-[11px] rounded-full px-3 py-1.5 outline-none"
+                  className="tabular-nums text-[11px] rounded-full px-3 py-1.5 outline-none"
                   style={inputStyle()}
                 />
               </div>
@@ -334,7 +334,7 @@ export default function OutfitsView({
                 value={occasion}
                 onChange={e => setOccasion(e.target.value)}
                 placeholder="e.g. rooftop birthday dinner, chill but expensive-looking"
-                className="w-full font-inter text-sm rounded-lg px-3 py-2 outline-none"
+                className="w-full text-sm rounded-lg px-3 py-2 outline-none"
                 style={inputStyle()}
               />
             </div>
@@ -342,27 +342,27 @@ export default function OutfitsView({
             <div>
               <SectionLabel>Weather</SectionLabel>
               {weather ? (
-                <div className="flex items-center gap-3 font-inter text-sm" style={{ color: 'var(--iven-text)' }}>
+                <div className="flex items-center gap-3 text-sm" style={{ color: 'var(--iven-text)' }}>
                   <WeatherLine weather={weather} />
                   <button type="button" onClick={() => setEditingWeather(e => !e)} aria-label="Adjust weather" style={{ color: 'var(--iven-muted)' }}>
                     <Pencil size={13} />
                   </button>
                 </div>
               ) : (
-                <span className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>Loading forecast…</span>
+                <span className="text-sm" style={{ color: 'var(--iven-muted)' }}>Loading forecast…</span>
               )}
               {editingWeather && weather && (
                 <div className="grid grid-cols-3 gap-2 mt-2">
                   {(['highF', 'lowF', 'precipChance'] as const).map(key => (
                     <label key={key} className="flex flex-col gap-1">
-                      <span className="font-mono text-[9px] uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+                      <span className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
                         {key === 'highF' ? 'High °F' : key === 'lowF' ? 'Low °F' : 'Rain %'}
                       </span>
                       <input
                         type="number"
                         value={weather[key]}
                         onChange={e => setWeatherOverride({ ...weather, [key]: Number(e.target.value) })}
-                        className="font-inter text-sm rounded-lg px-2 py-1.5 outline-none"
+                        className="text-sm rounded-lg px-2 py-1.5 outline-none"
                         style={inputStyle()}
                       />
                     </label>
@@ -379,7 +379,7 @@ export default function OutfitsView({
                 <button
                   type="button"
                   onClick={() => setPalette(null)}
-                  className="rounded-xl px-3 py-2 font-mono text-[10px] uppercase tracking-[1px]"
+                  className="rounded-xl px-3 py-2 tabular-nums text-[11px] uppercase tracking-[0.06em]"
                   style={palette === null ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { border: '1px solid var(--iven-grid)', color: 'var(--iven-muted)' }}
                 >
                   Stylist pick
@@ -395,7 +395,7 @@ export default function OutfitsView({
                     <span className="flex">
                       {p.swatches.map(s => <span key={s} className="w-3.5 h-3.5 rounded-full -mr-1 border" style={{ background: s, borderColor: 'var(--iven-surface)' }} />)}
                     </span>
-                    <span className="font-inter text-[11px] ml-1" style={{ color: 'var(--iven-text)' }}>{p.name}</span>
+                    <span className="text-[11px] ml-1" style={{ color: 'var(--iven-text)' }}>{p.name}</span>
                   </button>
                 ))}
               </div>
@@ -403,7 +403,7 @@ export default function OutfitsView({
                 value={palette !== null && !PALETTES.some(p => p.name === palette) ? palette : ''}
                 onChange={e => setPalette(e.target.value || null)}
                 placeholder="or describe one: burgundy + cream, all white…"
-                className="w-full mt-2 font-inter text-sm rounded-lg px-3 py-2 outline-none"
+                className="w-full mt-2 text-sm rounded-lg px-3 py-2 outline-none"
                 style={inputStyle()}
               />
             </div>
@@ -414,7 +414,7 @@ export default function OutfitsView({
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder="e.g. build it around my new boots"
-                className="w-full font-inter text-sm rounded-lg px-3 py-2 outline-none"
+                className="w-full text-sm rounded-lg px-3 py-2 outline-none"
                 style={inputStyle()}
               />
             </div>
@@ -455,7 +455,7 @@ export default function OutfitsView({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             <CalendarDays size={18} style={{ color: 'var(--iven-accent)' }} />
-            <h2 className="font-playfair text-xl font-bold" style={{ color: 'var(--iven-text)' }}>This week</h2>
+            <h2 className="text-xl font-bold" style={{ color: 'var(--iven-text)' }}>This week</h2>
           </div>
           <Button variant="ghost" onClick={planWeek} disabled={planning || ownedCount < 2}>
             {planning ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
@@ -475,7 +475,7 @@ export default function OutfitsView({
               'Saving your week',
             ]}
           />
-        <p className="font-inter text-xs mb-4" style={{ color: 'var(--iven-muted)' }}>
+        <p className="text-xs mb-4" style={{ color: 'var(--iven-muted)' }}>
           Every Sunday at 8am the week plans itself ({WEEKLY_SLOTS.map(s => s.label).join(', ')}) and you get an email. Saved looks are never replaced.
         </p>
 
@@ -492,9 +492,9 @@ export default function OutfitsView({
                 className="rounded-xl py-2 px-1 text-center"
                 style={active ? { background: 'var(--iven-accent)', color: '#2C1F0E' } : { background: 'var(--iven-surface)', color: d < today ? 'var(--iven-muted)' : 'var(--iven-text)', border: '1px solid var(--iven-grid)' }}
               >
-                <div className="font-mono text-[10px] uppercase tracking-[1px]">{dayName(d)}{d === today ? ' ·' : ''}</div>
-                <div className="font-playfair text-lg font-bold leading-none my-0.5">{Number(d.slice(8))}</div>
-                <div className="font-mono text-[9px]">{w ? `${w.highF}°` : '—'}{count ? ` · ${count}` : ''}</div>
+                <div className="tabular-nums text-[11px] uppercase tracking-[0.06em]">{dayName(d)}{d === today ? ' ·' : ''}</div>
+                <div className="text-lg font-bold leading-none my-0.5">{Number(d.slice(8))}</div>
+                <div className="tabular-nums text-[11px]">{w ? `${w.highF}°` : '—'}{count ? ` · ${count}` : ''}</div>
               </button>
             )
           })}
@@ -504,7 +504,7 @@ export default function OutfitsView({
           <div className="flex justify-center py-12"><Loader2 className="animate-spin" style={{ color: 'var(--iven-accent)' }} /></div>
         ) : dayOutfits.length === 0 ? (
           <div className="text-center py-12 rounded-2xl" style={{ border: '1px dashed var(--iven-grid)' }}>
-            <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+            <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>
               Nothing planned for {dayName(selectedDay)} yet. Create one above, build your own, or move one here from your library.
             </p>
           </div>

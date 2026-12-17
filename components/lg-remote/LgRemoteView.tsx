@@ -43,7 +43,7 @@ export default function LgRemoteView() {
       right={
         <div className="flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full ${STATUS_DOT[remote.connection]}`} />
-          <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+          <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
             {STATUS_LABEL[remote.connection]}
           </span>
         </div>
@@ -53,7 +53,7 @@ export default function LgRemoteView() {
       <div className="mx-auto max-w-md px-6 py-6 space-y-6">
         {/* Status / error line */}
         <div className="flex items-center justify-between">
-          <p className="text-sm text-textMuted font-inter">
+          <p className="text-sm text-textMuted">
             {remote.status && remote.status.volume !== null
               ? `Volume ${remote.status.volume}${remote.status.muted ? ' · muted' : ''}`
               : remote.connection === 'online'
@@ -81,7 +81,7 @@ export default function LgRemoteView() {
         </div>
 
         {remote.error && (
-          <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 font-inter">
+          <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
             {remote.error}
           </p>
         )}
@@ -94,7 +94,7 @@ export default function LgRemoteView() {
           />
         ) : !remote.configured ? (
           <div className="rounded-2xl border border-goldLight bg-surface p-6 text-center">
-            <p className="text-sm text-textMuted font-inter mb-4">
+            <p className="text-sm text-textMuted mb-4">
               Add your laptop proxy URL to get started.
             </p>
             <RemoteButton variant="accent" onClick={() => setShowSettings(true)}>
@@ -154,7 +154,7 @@ export default function LgRemoteView() {
 
             {/* Inputs */}
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-textMuted font-inter">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-textMuted">
                 Inputs
               </h3>
               <div className="grid grid-cols-4 gap-2">
@@ -173,7 +173,7 @@ export default function LgRemoteView() {
 
             {/* App shortcuts */}
             <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-textMuted font-inter">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-textMuted">
                 Apps
               </h3>
               <div className="grid grid-cols-3 gap-2">

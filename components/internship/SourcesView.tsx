@@ -175,7 +175,7 @@ export default function SourcesView({
       </div>
 
       {scannedSearches > MAX_AREA_LINKEDIN_SEARCHES && (
-        <div className="font-mono text-[10px]" style={{ color: '#A8743B' }}>
+        <div className="tabular-nums text-[11px]" style={{ color: '#A8743B' }}>
           {scannedSearches} search terms across active areas. Each scan runs {MAX_AREA_LINKEDIN_SEARCHES}, taking
           terms from every area in turn (LinkedIn throttles bursts), so pause an area or trim terms to cover the rest.
         </div>
@@ -391,7 +391,7 @@ function AreaCard({
               const v = e.target.value.trim()
               if (v && v !== area.name) onPatch({ name: v })
             }}
-            className="font-playfair font-bold text-[20px] bg-transparent outline-none w-full"
+            className="font-bold text-[20px] bg-transparent outline-none w-full"
             style={{ color: 'var(--iven-text)' }}
           />
           <div className="flex flex-wrap gap-1.5 mt-1">
@@ -411,7 +411,7 @@ function AreaCard({
           )}
           <button
             onClick={() => onPatch({ active: !area.active })}
-            className="font-mono text-[10px] font-semibold tracking-[1px] uppercase rounded-lg px-2.5 py-2"
+            className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded-lg px-2.5 py-2"
             style={{
               background: area.active ? `color-mix(in srgb, ${GREEN} 16%, var(--iven-bg))` : 'var(--iven-bg)',
               border: '1px solid var(--iven-border)',
@@ -498,7 +498,7 @@ function AreaCard({
                 style={{ background: 'color-mix(in srgb, var(--iven-accent) 7%, var(--iven-bg))', border: '1px solid var(--iven-grid)' }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9px] font-semibold tracking-[1.5px] uppercase" style={{ color: 'var(--iven-accent)' }}>
+                  <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-accent)' }}>
                     Suggestions (verify before applying)
                   </span>
                   <button onClick={() => setSuggestions(null)} style={{ color: 'var(--iven-muted)' }} aria-label="Dismiss">
@@ -716,7 +716,7 @@ function TargetRow({
           <select
             value=""
             onChange={e => e.target.value && onPatch(t.id, { focus_area_id: e.target.value })}
-            className="font-mono text-[10px] rounded-md px-1.5 py-1 cursor-pointer"
+            className="tabular-nums text-[11px] rounded-md px-1.5 py-1 cursor-pointer"
             style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', color: 'var(--iven-muted)' }}
           >
             <option value="">Move to…</option>
@@ -728,7 +728,7 @@ function TargetRow({
         {hasBoard && (
           <button
             onClick={() => onPatch(t.id, { active: !t.active })}
-            className="font-mono text-[9px] font-semibold tracking-[1px] uppercase"
+            className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase"
             style={{ color: 'var(--iven-muted)' }}
           >
             {t.active ? 'Pause' : 'Resume'}
@@ -736,7 +736,7 @@ function TargetRow({
         )}
         <button
           onClick={() => setEditing(e => !e)}
-          className="font-mono text-[9px] font-semibold tracking-[1px] uppercase"
+          className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase"
           style={{ color: 'var(--iven-muted)' }}
         >
           {editing ? 'Cancel' : 'Edit'}
@@ -777,7 +777,7 @@ function SectionHeader({ icon, title, noMargin }: { icon: React.ReactNode; title
   return (
     <div className={`flex items-center gap-1.5 ${noMargin ? '' : 'mb-2'}`}>
       <span style={{ color: 'var(--iven-muted)' }}>{icon}</span>
-      <span className="font-mono text-[10px] font-semibold tracking-[1.5px] uppercase" style={{ color: 'var(--iven-accent)' }}>
+      <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-accent)' }}>
         {title}
       </span>
     </div>

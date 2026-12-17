@@ -36,7 +36,7 @@ export default function ProjectDialog({
         <Dialog.Content
           data-iven-theme={dark ? 'dark' : 'light'}
           aria-describedby={undefined}
-          className="fixed left-1/2 top-[18vh] z-[91] w-[92vw] max-w-sm -translate-x-1/2 rounded-2xl p-5 font-ui"
+          className="fixed left-1/2 top-[18vh] z-[91] w-[92vw] max-w-sm -translate-x-1/2 rounded-2xl p-5"
           style={{ background: 'var(--iven-raised)', color: 'var(--iven-text)' }}
         >
           <Dialog.Title className="mb-4 text-[19px] font-semibold">{project ? 'Edit project' : 'New project'}</Dialog.Title>

@@ -47,14 +47,14 @@ export default function ClockFace({ now, timeFormat, showSeconds }: ClockFacePro
     <div className="text-center select-none">
       <div className="flex items-baseline justify-center gap-3 md:gap-5">
         <span
-          className="font-mono text-[clamp(4.5rem,18vw,12rem)] leading-none tracking-[0.04em] tabular-nums"
+          className="text-[clamp(4.5rem,18vw,12rem)] leading-none tracking-[0.04em] tabular-nums"
           style={{ color: 'var(--nc-text)' }}
         >
           {time}
         </span>
         {period && (
           <span
-            className="font-mono text-[clamp(1.25rem,4vw,2.5rem)] uppercase tracking-[0.2em] pb-2 md:pb-4"
+            className="tabular-nums text-[clamp(1.25rem,4vw,2.5rem)] uppercase tracking-[0.06em] pb-2 md:pb-4"
             style={{ color: 'var(--nc-accent)' }}
           >
             {period}
@@ -62,7 +62,7 @@ export default function ClockFace({ now, timeFormat, showSeconds }: ClockFacePro
         )}
       </div>
       <p
-        className="mt-4 md:mt-6 font-mono text-xs md:text-sm uppercase tracking-[0.35em]"
+        className="mt-4 md:mt-6 tabular-nums text-xs md:text-sm uppercase tracking-[0.06em]"
         style={{ color: 'var(--nc-muted)' }}
       >
         {formatDate(now)}

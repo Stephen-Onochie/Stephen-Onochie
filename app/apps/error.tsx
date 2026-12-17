@@ -11,7 +11,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   }, [error])
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4 px-6 py-20 font-ui">
+    <div className="mx-auto flex max-w-md flex-col gap-4 px-6 py-20">
       <h1 className="text-2xl font-semibold" style={{ color: 'var(--iven-text)' }}>
         This app hit an error
       </h1>
@@ -19,7 +19,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
         Your data is safe, and the rest of the site still works.
       </p>
       <pre
-        className="overflow-x-auto whitespace-pre-wrap rounded-lg p-3 font-mono text-[12px]"
+        className="overflow-x-auto whitespace-pre-wrap rounded-lg p-3 tabular-nums text-[12px]"
         style={{ background: 'var(--iven-surface)', color: 'var(--iven-text)' }}
       >
         {error.message || 'Unknown error'}

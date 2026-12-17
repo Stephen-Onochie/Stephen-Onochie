@@ -109,17 +109,17 @@ export default function DetailDialog({
                 className="w-[104px] sm:w-[140px] flex-shrink-0 rounded-xl shadow-xl"
               />
               <div className="min-w-0 pb-1">
-                <div className="font-mono text-[10px] uppercase tracking-[2.5px] mb-1.5" style={{ color: 'var(--iven-accent)' }}>
+                <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mb-1.5" style={{ color: 'var(--iven-accent)' }}>
                   {KIND_LABELS[item.kind]}
                 </div>
-                <Dialog.Title className="font-playfair font-bold text-[26px] sm:text-[32px] leading-tight m-0">
+                <Dialog.Title className="font-bold text-[26px] sm:text-[32px] leading-tight m-0">
                   {item.title}
                 </Dialog.Title>
                 {d?.originalTitle && (
-                  <div className="font-inter text-[13px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>{d.originalTitle}</div>
+                  <div className="text-[13px] mt-0.5" style={{ color: 'var(--iven-muted)' }}>{d.originalTitle}</div>
                 )}
                 {meta.length > 0 && (
-                  <div className="font-mono text-[12px] mt-1.5" style={{ color: 'var(--iven-muted)' }}>{meta.join(' · ')}</div>
+                  <div className="tabular-nums text-[12px] mt-1.5" style={{ color: 'var(--iven-muted)' }}>{meta.join(' · ')}</div>
                 )}
               </div>
             </div>
@@ -130,7 +130,7 @@ export default function DetailDialog({
                 <button
                   key={s}
                   onClick={() => actions.setStatus(item, s)}
-                  className="font-mono text-[11px] uppercase tracking-[1.5px] px-3 py-1.5 rounded-full transition-colors"
+                  className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-1.5 rounded-full transition-colors"
                   style={
                     item.status === s
                       ? { background: 'var(--iven-accent)', color: '#2C1F0E', border: '1px solid var(--iven-accent)' }
@@ -143,7 +143,7 @@ export default function DetailDialog({
               <div className="flex-1" />
               <button
                 onClick={() => actions.toggleFeatured(item)}
-                className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.5px] px-3 py-1.5 rounded-full"
+                className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] px-3 py-1.5 rounded-full"
                 style={
                   item.is_public_current
                     ? { background: 'var(--iven-text)', color: 'var(--iven-bg)', border: '1px solid var(--iven-text)' }
@@ -159,7 +159,7 @@ export default function DetailDialog({
             {!item.tmdb_id && (
               <div className="mt-6 rounded-xl p-4" style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)' }}>
                 <SectionLabel>Find a match</SectionLabel>
-                <p className="font-inter text-[13px] mb-3" style={{ color: 'var(--iven-muted)' }}>
+                <p className="text-[13px] mb-3" style={{ color: 'var(--iven-muted)' }}>
                   This title isn&apos;t linked to TMDB yet, so it has no poster or details. Search again to link it.
                 </p>
                 <TitleSearch
@@ -176,10 +176,10 @@ export default function DetailDialog({
                 {(d?.tagline || d?.overview) && (
                   <div>
                     {d?.tagline && (
-                      <p className="font-playfair italic text-[16px] mb-2" style={{ color: 'var(--iven-accent)' }}>{d.tagline}</p>
+                      <p className="text-[16px] mb-2" style={{ color: 'var(--iven-accent)' }}>{d.tagline}</p>
                     )}
                     {d?.overview && (
-                      <p className="font-inter text-[14px] leading-relaxed" style={{ color: 'var(--iven-text)' }}>{d.overview}</p>
+                      <p className="text-[14px] leading-relaxed" style={{ color: 'var(--iven-text)' }}>{d.overview}</p>
                     )}
                   </div>
                 )}
@@ -189,7 +189,7 @@ export default function DetailDialog({
                     {d.genres.map(g => (
                       <span
                         key={g}
-                        className="font-mono text-[10px] uppercase tracking-[1.5px] px-2 py-1 rounded"
+                        className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-2 py-1 rounded"
                         style={{ border: '1px solid var(--iven-grid)', color: 'var(--iven-muted)' }}
                       >
                         {g}
@@ -248,14 +248,14 @@ export default function DetailDialog({
                                
                               <img src={c.profileUrl} alt={c.name} loading="lazy" className="w-full h-full object-cover" />
                             ) : (
-                              <span className="font-playfair text-[22px] font-bold" style={{ color: 'var(--iven-muted)' }}>
+                              <span className="text-[22px] font-bold" style={{ color: 'var(--iven-muted)' }}>
                                 {c.name.charAt(0)}
                               </span>
                             )}
                           </div>
-                          <div className="font-inter text-[12px] font-medium leading-tight mt-1.5 line-clamp-2">{c.name}</div>
+                          <div className="text-[12px] font-medium leading-tight mt-1.5 line-clamp-2">{c.name}</div>
                           {c.character && (
-                            <div className="font-inter text-[11px] leading-tight mt-0.5 line-clamp-2" style={{ color: 'var(--iven-muted)' }}>
+                            <div className="text-[11px] leading-tight mt-0.5 line-clamp-2" style={{ color: 'var(--iven-muted)' }}>
                               {c.character}
                             </div>
                           )}
@@ -270,13 +270,13 @@ export default function DetailDialog({
                     {d?.creators.length ? (
                       <div>
                         <SectionLabel>{d.creatorLabel}</SectionLabel>
-                        <div className="font-inter text-[13px]">{d.creators.join(', ')}</div>
+                        <div className="text-[13px]">{d.creators.join(', ')}</div>
                       </div>
                     ) : null}
                     {d?.anime?.studios.length ? (
                       <div>
                         <SectionLabel>Studio</SectionLabel>
-                        <div className="font-inter text-[13px]">{d.anime.studios.join(', ')}</div>
+                        <div className="text-[13px]">{d.anime.studios.join(', ')}</div>
                       </div>
                     ) : null}
                   </div>
@@ -294,7 +294,7 @@ export default function DetailDialog({
                       <button
                         key={n}
                         onClick={() => actions.update(item, { rating: item.rating === n ? null : n })}
-                        className="font-mono text-[12px] py-1.5 rounded-md transition-colors"
+                        className="tabular-nums text-[12px] py-1.5 rounded-md transition-colors"
                         style={
                           item.rating != null && n <= item.rating
                             ? { background: 'var(--iven-accent)', color: '#2C1F0E' }
@@ -319,7 +319,7 @@ export default function DetailDialog({
                     onBlur={saveNotes}
                     rows={4}
                     placeholder="Who recommended it, thoughts, where you left off…"
-                    className="w-full font-inter text-[13px] px-3 py-2 rounded-lg outline-none resize-y"
+                    className="w-full text-[13px] px-3 py-2 rounded-lg outline-none resize-y"
                     style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
                   />
                 </div>
@@ -331,14 +331,14 @@ export default function DetailDialog({
                   <select
                     value={item.kind}
                     onChange={e => actions.update(item, { kind: e.target.value as WatchKind })}
-                    className="w-full font-inter text-[13px] px-3 py-2 rounded-lg outline-none"
+                    className="w-full text-[13px] px-3 py-2 rounded-lg outline-none"
                     style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
                   >
                     {KINDS.map(k => <option key={k} value={k}>{KIND_LABELS[k]}</option>)}
                   </select>
                 </div>
 
-                <div className="font-mono text-[11px] space-y-1" style={{ color: 'var(--iven-muted)' }}>
+                <div className="tabular-nums text-[11px] space-y-1" style={{ color: 'var(--iven-muted)' }}>
                   <div>Added {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
                   {item.started_on && <div>Started {formatDateOnly(item.started_on)}</div>}
                   {item.finished_on && <div>Finished {formatDateOnly(item.finished_on)}</div>}
@@ -349,7 +349,7 @@ export default function DetailDialog({
                     <button
                       onClick={() => actions.refresh(item)}
                       disabled={refreshing}
-                      className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] disabled:opacity-60"
+                      className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] disabled:opacity-60"
                       style={{ color: 'var(--iven-muted)' }}
                     >
                       <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} /> {refreshing ? 'Refreshing' : 'Refresh details'}
@@ -359,14 +359,14 @@ export default function DetailDialog({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => actions.remove(item)}
-                        className="font-mono text-[11px] uppercase tracking-[1px] px-2.5 py-1 rounded-md"
+                        className="tabular-nums text-[11px] uppercase tracking-[0.06em] px-2.5 py-1 rounded-md"
                         style={{ background: '#B4533A', color: '#fff' }}
                       >
                         Remove
                       </button>
                       <button
                         onClick={() => setConfirmDelete(false)}
-                        className="font-mono text-[11px] uppercase tracking-[1px]"
+                        className="tabular-nums text-[11px] uppercase tracking-[0.06em]"
                         style={{ color: 'var(--iven-muted)' }}
                       >
                         Cancel
@@ -375,7 +375,7 @@ export default function DetailDialog({
                   ) : (
                     <button
                       onClick={() => setConfirmDelete(true)}
-                      className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[1px] hover:text-red-600 transition-colors"
+                      className="flex items-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] hover:text-red-600 transition-colors"
                       style={{ color: 'var(--iven-muted)' }}
                     >
                       <Trash2 size={12} /> Remove from list
@@ -386,7 +386,7 @@ export default function DetailDialog({
             </div>
 
             {refreshing && !d && (
-              <div className="flex items-center gap-2 mt-6 font-inter text-[13px]" style={{ color: 'var(--iven-muted)' }}>
+              <div className="flex items-center gap-2 mt-6 text-[13px]" style={{ color: 'var(--iven-muted)' }}>
                 <Loader2 size={14} className="animate-spin" /> Loading details…
               </div>
             )}
@@ -431,26 +431,26 @@ function EpisodeProgress({
           <select
             value={season}
             onChange={e => actions.update(item, { current_season: Number(e.target.value), current_episode: 0 })}
-            className="font-mono text-[12px] px-2 py-1.5 rounded-lg outline-none"
+            className="tabular-nums text-[12px] px-2 py-1.5 rounded-lg outline-none"
             style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-grid)', color: 'var(--iven-text)' }}
           >
             {seasons.map(s => <option key={s.number} value={s.number}>S{s.number}</option>)}
           </select>
         ) : (
-          <span className="font-mono text-[12px]">S{season}</span>
+          <span className="tabular-nums text-[12px]">S{season}</span>
         )}
         <div className="flex items-center rounded-lg overflow-hidden" style={{ border: '1px solid var(--iven-grid)' }}>
-          <button onClick={() => setEpisode(episode - 1)} className="px-2 py-1.5 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>−</button>
-          <span className="px-2 font-mono text-[12px] tabular-nums">
+          <button onClick={() => setEpisode(episode - 1)} className="px-2 py-1.5 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>−</button>
+          <span className="px-2 text-[12px] tabular-nums">
             E{episode}{seasonInfo ? <span style={{ color: 'var(--iven-muted)' }}>/{seasonInfo.episodeCount}</span> : null}
           </span>
-          <button onClick={() => setEpisode(episode + 1)} className="px-2 py-1.5 font-mono text-[12px]" style={{ color: 'var(--iven-muted)' }}>+</button>
+          <button onClick={() => setEpisode(episode + 1)} className="px-2 py-1.5 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>+</button>
         </div>
       </div>
       {pct != null && <div className="mt-3"><ProgressBar pct={pct} /></div>}
       <button
         onClick={() => actions.nextEpisode(item)}
-        className="mt-3 w-full flex items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[1.5px] py-2 rounded-lg"
+        className="mt-3 w-full flex items-center justify-center gap-1.5 tabular-nums text-[11px] uppercase tracking-[0.06em] py-2 rounded-lg"
         style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
       >
         {atEnd ? <><Check size={13} /> Finished: mark watched</> : <><Plus size={13} /> Watched next episode</>}
@@ -477,22 +477,22 @@ function Scores({ item }: { item: WatchItem }) {
       <div className="flex gap-4">
         {d?.tmdbScore != null && (
           <div>
-            <div className="font-mono text-[22px] font-semibold leading-none">{d.tmdbScore.toFixed(1)}</div>
-            <div className="font-mono text-[10px] uppercase tracking-[1px] mt-1" style={{ color: 'var(--iven-muted)' }}>TMDB</div>
+            <div className="tabular-nums text-[22px] font-semibold leading-none">{d.tmdbScore.toFixed(1)}</div>
+            <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mt-1" style={{ color: 'var(--iven-muted)' }}>TMDB</div>
           </div>
         )}
         {anime?.score != null && (
           <div>
-            <div className="font-mono text-[22px] font-semibold leading-none">{anime.score.toFixed(1)}</div>
-            <div className="font-mono text-[10px] uppercase tracking-[1px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+            <div className="tabular-nums text-[22px] font-semibold leading-none">{anime.score.toFixed(1)}</div>
+            <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mt-1" style={{ color: 'var(--iven-muted)' }}>
               {anime.source === 'jikan' ? 'MAL' : 'AniList'}
             </div>
           </div>
         )}
         {anime?.episodes != null && (
           <div>
-            <div className="font-mono text-[22px] font-semibold leading-none">{anime.episodes}</div>
-            <div className="font-mono text-[10px] uppercase tracking-[1px] mt-1" style={{ color: 'var(--iven-muted)' }}>Episodes</div>
+            <div className="tabular-nums text-[22px] font-semibold leading-none">{anime.episodes}</div>
+            <div className="tabular-nums text-[11px] uppercase tracking-[0.06em] mt-1" style={{ color: 'var(--iven-muted)' }}>Episodes</div>
           </div>
         )}
       </div>
@@ -504,7 +504,7 @@ function Scores({ item }: { item: WatchItem }) {
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 font-mono text-[11px] hover:underline"
+              className="flex items-center gap-1 tabular-nums text-[11px] hover:underline"
               style={{ color: 'var(--iven-accent)' }}
             >
               {l.label} <ExternalLink size={10} />
@@ -530,7 +530,7 @@ function Providers({ providers }: { providers: NonNullable<NonNullable<WatchItem
       <div className="space-y-3">
         {groups.map(g => (
           <div key={g.label} className="flex items-start gap-3">
-            <div className="w-12 flex-shrink-0 font-mono text-[10px] uppercase tracking-[1px] pt-2" style={{ color: 'var(--iven-muted)' }}>
+            <div className="w-12 flex-shrink-0 tabular-nums text-[11px] uppercase tracking-[0.06em] pt-2" style={{ color: 'var(--iven-muted)' }}>
               {g.label}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -548,7 +548,7 @@ function Providers({ providers }: { providers: NonNullable<NonNullable<WatchItem
                      
                     <img src={p.logoUrl} alt={p.name} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="font-mono text-[9px]">{p.name.slice(0, 3)}</span>
+                    <span className="tabular-nums text-[11px]">{p.name.slice(0, 3)}</span>
                   )}
                 </a>
               ))}
@@ -556,7 +556,7 @@ function Providers({ providers }: { providers: NonNullable<NonNullable<WatchItem
           </div>
         ))}
       </div>
-      <div className="font-inter text-[11px] mt-3" style={{ color: 'var(--iven-muted)' }}>
+      <div className="text-[11px] mt-3" style={{ color: 'var(--iven-muted)' }}>
         Streaming availability by JustWatch.
       </div>
     </div>

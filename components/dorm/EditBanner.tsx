@@ -44,7 +44,7 @@ function Chip({
       disabled={disabled}
       aria-label={ariaLabel}
       className={cn(
-        'rounded-lg px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] transition-colors duration-200 disabled:opacity-50',
+        'rounded-lg px-2.5 py-1 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors duration-200 disabled:opacity-50',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold',
         tone === 'dark' && 'bg-textPrimary text-beige hover:bg-brownAccent',
         tone === 'light' && 'bg-beige/80 text-textPrimary hover:bg-beige',
@@ -84,11 +84,11 @@ export default function EditBanner({
   return (
     <div className="pointer-events-none absolute left-1/2 top-3 z-20 flex w-[min(94%,640px)] -translate-x-1/2 flex-col items-center gap-2">
       <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-xl border border-goldLight bg-gold px-3.5 py-2 text-textPrimary shadow-[0_2px_12px_rgba(44,31,14,0.25)]">
-        <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em]">
+        <span className="flex items-center gap-2 tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em]">
           <span className="h-2 w-2 animate-pulse rounded-full bg-textPrimary" />
           Editing
         </span>
-        <span className="hidden font-mono text-[10px] uppercase tracking-[0.15em] opacity-80 sm:inline">
+        <span className="hidden tabular-nums text-[11px] uppercase tracking-[0.06em] opacity-80 sm:inline">
           Drag to move · tap an item to rotate
         </span>
         <span className="flex items-center gap-1.5">
@@ -102,11 +102,11 @@ export default function EditBanner({
 
       {storageOpen && (
         <div className={subCardCls}>
-          <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.2em] text-textMuted">
+          <span className="tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em] text-textMuted">
             Furniture Storage
           </span>
           {storedItems.length === 0 ? (
-            <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-textMuted">
+            <span className="tabular-nums text-[11px] uppercase tracking-[0.06em] text-textMuted">
               Empty · select an item and hit Store
             </span>
           ) : (
@@ -121,7 +121,7 @@ export default function EditBanner({
 
       {selected && !preview && (
         <div className={subCardCls}>
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
+          <span className="tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em]">
             {selected.label}
           </span>
           {selected.kind === 'floor' ? (
@@ -134,7 +134,7 @@ export default function EditBanner({
               </Chip>
             </span>
           ) : (
-            <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-textMuted">
+            <span className="tabular-nums text-[11px] uppercase tracking-[0.06em] text-textMuted">
               Drag between walls · red = not on a wall
             </span>
           )}
@@ -160,7 +160,7 @@ export default function EditBanner({
             night ? 'border-[#4A3D2A] bg-[#221A12] text-[#F5F0E8]' : 'border-grid bg-beige text-textPrimary'
           )}
         >
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
+          <span className="tabular-nums text-[11px] font-semibold uppercase tracking-[0.06em]">
             New: {preview.name}
           </span>
           <Chip onClick={onAcceptPreview} disabled={accepting}>

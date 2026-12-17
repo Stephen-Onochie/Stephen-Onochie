@@ -13,7 +13,7 @@ export default function ModeBadge({ mode, size = 'lg' }: ModeBadgeProps) {
 
   return (
     <div
-      className={`inline-flex items-center gap-2 rounded-full border font-inter font-semibold uppercase tracking-[0.15em] ${
+      className={`inline-flex items-center gap-2 rounded-full border font-semibold uppercase tracking-[0.15em] ${
         isLarge ? 'px-5 py-2 text-sm md:text-base' : 'px-3 py-1 text-xs'
       }`}
       style={{

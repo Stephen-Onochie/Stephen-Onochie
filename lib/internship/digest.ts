@@ -98,10 +98,10 @@ export function buildDigest(data: ReminderData, userId: string, now = new Date()
     pounceItems.length > 0
 
   const html = `<!DOCTYPE html>
-<html><body style="margin:0;padding:0;background:#F5F0E8;font-family:Inter,Helvetica,Arial,sans-serif;">
+<html><body style="margin:0;padding:0;background:#F5F0E8;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:32px 24px;">
     <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#C9A84C;font-weight:700;">Internship Tracker</div>
-    <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:28px;color:#2C1F0E;margin:6px 0 20px;">Sunday Review</h1>
+    <h1 style="font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.02em;color:#2C1F0E;margin:6px 0 20px;">Sunday Review</h1>
 
     <div style="background:#EDE8DC;border:1px solid #E2C97E;border-radius:14px;padding:18px;">
       <table style="width:100%;border-collapse:collapse;">

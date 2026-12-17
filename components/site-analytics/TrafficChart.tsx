@@ -17,7 +17,7 @@ function TrafficTooltip({ active, payload, label, unit }: TooltipProps) {
   if (!active || !payload?.length || !label) return null
   return (
     <div
-      className="font-mono text-[11px] px-2.5 py-1.5 rounded-lg"
+      className="tabular-nums text-[11px] px-2.5 py-1.5 rounded-lg"
       style={{ background: colors.surface, border: `1px solid ${colors.border}`, color: colors.text }}
     >
       <div style={{ color: colors.muted }}>{unit === 'hour' ? formatHourLabel(label) : formatDayLabel(label)}</div>
@@ -37,7 +37,7 @@ export default function TrafficChart({ data, unit, height = 200 }: { data: Trend
         <XAxis
           dataKey="label"
           tickFormatter={label => (unit === 'hour' ? formatHourLabel(label) : formatDayLabel(label))}
-          tick={{ fill: colors.muted, fontSize: 10, fontFamily: 'var(--font-mono, monospace)' }}
+          tick={{ fill: colors.muted, fontSize: 11 }}
           axisLine={false}
           tickLine={false}
           minTickGap={24}

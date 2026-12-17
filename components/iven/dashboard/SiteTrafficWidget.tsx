@@ -27,7 +27,7 @@ export default function SiteTrafficWidget() {
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
       <div className="flex justify-between items-start mb-4 gap-4">
-        <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase" style={{ color: 'var(--iven-accent)' }}>
           SITE TRAFFIC · 7D
         </div>
         <div className="flex gap-5">
@@ -37,10 +37,10 @@ export default function SiteTrafficWidget() {
             { label: 'CLICKS', value: report?.totalClicks },
           ].map(stat => (
             <div key={stat.label} className="flex flex-col items-end">
-              <span className="font-mono text-xl font-bold leading-none" style={{ color: 'var(--iven-text)' }}>
+              <span className="tabular-nums text-xl font-bold leading-none" style={{ color: 'var(--iven-text)' }}>
                 {loading || stat.value === undefined ? '–' : stat.value.toLocaleString()}
               </span>
-              <span className="font-mono text-[9px] tracking-[1px] mt-1" style={{ color: 'var(--iven-muted)' }}>
+              <span className="tabular-nums text-[11px] tracking-[0.06em] mt-1" style={{ color: 'var(--iven-muted)' }}>
                 {stat.label}
               </span>
             </div>
@@ -51,7 +51,7 @@ export default function SiteTrafficWidget() {
       {loading ? (
         <div className="flex-1 min-h-12 rounded-lg animate-pulse" style={{ background: 'var(--iven-grid)', opacity: 0.3 }} />
       ) : unavailable ? (
-        <div className="flex-1 flex items-center justify-center font-mono text-[10px] text-center" style={{ color: 'var(--iven-muted)' }}>
+        <div className="flex-1 flex items-center justify-center tabular-nums text-[11px] text-center" style={{ color: 'var(--iven-muted)' }}>
           Traffic data unavailable. Open Site Analytics for details.
         </div>
       ) : (
@@ -71,7 +71,7 @@ export default function SiteTrafficWidget() {
           </div>
           <div className="flex flex-col gap-1 mt-3">
             {report!.topPages.slice(0, 3).map(page => (
-              <div key={page.key} className="flex justify-between font-mono text-[10px]" style={{ color: 'var(--iven-muted)' }}>
+              <div key={page.key} className="flex justify-between tabular-nums text-[11px]" style={{ color: 'var(--iven-muted)' }}>
                 <span className="truncate">{formatPath(page.key)}</span>
                 <span style={{ color: 'var(--iven-text)' }}>{page.views}</span>
               </div>
@@ -80,7 +80,7 @@ export default function SiteTrafficWidget() {
         </>
       )}
 
-      <Link href="/apps/site-settings?tab=analytics" className="font-mono text-[9px] tracking-[1.5px] uppercase mt-3 self-end" style={{ color: 'var(--iven-muted)' }}>
+      <Link href="/apps/site-settings?tab=analytics" className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-3 self-end" style={{ color: 'var(--iven-muted)' }}>
         Open analytics →
       </Link>
     </div>

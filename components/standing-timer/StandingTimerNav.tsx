@@ -26,7 +26,7 @@ export default function StandingTimerNav({ activeTab, onTabChange }: StandingTim
           >
             <span className="text-xl mb-0.5">{tab.icon}</span>
             <span
-              className={`text-xs font-inter font-medium ${
+              className={`text-xs font-medium ${
                 activeTab === tab.id ? 'text-brownAccent' : ''
               }`}
             >

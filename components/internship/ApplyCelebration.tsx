@@ -152,10 +152,10 @@ export default function ApplyCelebration({ event, onDone }: { event: Celebration
             strokeLinejoin="round"
           />
         </svg>
-        <div className="font-mono text-[10px] font-semibold tracking-[3px] uppercase mt-4" style={{ color: 'var(--iven-accent)' }}>
+        <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mt-4" style={{ color: 'var(--iven-accent)' }}>
           Application sent
         </div>
-        <div className="font-playfair font-bold text-[24px] mt-1.5 leading-tight">{event.company}</div>
+        <div className="font-bold text-[24px] mt-1.5 leading-tight">{event.company}</div>
         {event.role && (
           <div className="text-[13px] mt-1" style={{ color: 'var(--iven-muted)' }}>
             {event.role}
@@ -163,19 +163,19 @@ export default function ApplyCelebration({ event, onDone }: { event: Celebration
         )}
         <div className="flex gap-6 mt-5">
           <div>
-            <div className="font-mono font-bold text-[26px] leading-none">{pace.today}</div>
-            <div className="font-mono text-[9px] tracking-[2px] uppercase mt-1" style={{ color: 'var(--iven-muted)' }}>
+            <div className="tabular-nums font-bold text-[26px] leading-none">{pace.today}</div>
+            <div className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-1" style={{ color: 'var(--iven-muted)' }}>
               Today
             </div>
           </div>
           <div>
-            <div className="font-mono font-bold text-[26px] leading-none">{pace.week}</div>
-            <div className="font-mono text-[9px] tracking-[2px] uppercase mt-1" style={{ color: 'var(--iven-muted)' }}>
+            <div className="tabular-nums font-bold text-[26px] leading-none">{pace.week}</div>
+            <div className="tabular-nums text-[11px] tracking-[0.06em] uppercase mt-1" style={{ color: 'var(--iven-muted)' }}>
               This week
             </div>
           </div>
         </div>
-        <div className="font-mono text-[10px] mt-4" style={{ color: 'var(--iven-muted)' }}>
+        <div className="tabular-nums text-[11px] mt-4" style={{ color: 'var(--iven-muted)' }}>
           {line}
         </div>
       </div>

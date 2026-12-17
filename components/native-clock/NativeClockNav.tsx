@@ -27,7 +27,7 @@ export default function NativeClockNav({ compact }: NativeClockNavProps) {
             <Link
               key={link.href}
               href={link.href}
-              className="font-mono text-[10px] uppercase tracking-[0.2em] transition-colors duration-200"
+              className="tabular-nums text-[11px] uppercase tracking-[0.06em] transition-colors duration-200"
               style={{ color: active ? 'var(--nc-accent)' : 'var(--nc-muted)' }}
             >
               {link.label}
@@ -60,7 +60,7 @@ export default function NativeClockNav({ compact }: NativeClockNavProps) {
               style={{ color: active ? 'var(--nc-accent)' : 'var(--nc-muted)' }}
             >
               <span className="text-xl mb-0.5">{link.icon}</span>
-              <span className="text-xs font-inter font-medium">{link.label}</span>
+              <span className="text-xs font-medium">{link.label}</span>
             </Link>
           )
         })}

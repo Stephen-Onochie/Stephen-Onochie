@@ -48,7 +48,7 @@ export default function HealthPage() {
   return (
     <IvenModule title="Health" right={right}>
       <div className="flex flex-col gap-[18px] pb-8">
-        <div className="font-playfair italic text-lg" style={{ color: 'var(--iven-muted)' }}>
+        <div className="text-lg" style={{ color: 'var(--iven-muted)' }}>
           Weekly summary &amp; trends
         </div>
 
@@ -56,7 +56,7 @@ export default function HealthPage() {
 
         {!hasData && !loading && (
           <div
-            className="rounded-2xl p-8 font-mono text-sm text-center"
+            className="rounded-2xl p-8 tabular-nums text-sm text-center"
             style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)', color: 'var(--iven-muted)' }}
           >
             No health data yet. Configure Health Auto Export to POST to <span style={{ color: 'var(--iven-text)' }}>/api/health-ingest</span>.
@@ -138,7 +138,7 @@ export default function HealthPage() {
 
             {/* Search across all 100+ metrics */}
             <div className="mt-2">
-              <div className="font-mono text-[10px] font-semibold tracking-[2.6px] uppercase mb-3" style={{ color: 'var(--iven-muted)' }}>
+              <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-3" style={{ color: 'var(--iven-muted)' }}>
                 Explore All Metrics
               </div>
               <MetricSearch range={range} />

@@ -137,8 +137,10 @@ export default function VaultGraph({ nodes, edges, selectedId, colorFor, onSelec
       }
     }
 
+    // Canvas can't read CSS variables, so take the page's resolved font.
+    const fontFamily = getComputedStyle(ctx.canvas).fontFamily
     const fontPx = 11 / Math.max(0.75, Math.min(t.k, 2.2))
-    ctx.font = `500 ${fontPx}px Inter, ui-sans-serif, system-ui, sans-serif`
+    ctx.font = `500 ${fontPx}px ${fontFamily}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
     for (const n of simNodesRef.current) {

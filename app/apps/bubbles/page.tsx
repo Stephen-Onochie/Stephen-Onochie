@@ -111,7 +111,7 @@ export default function BubblesPage() {
     <IvenModule
       title="Bubbles"
       right={
-        <span className="font-mono text-[11px] tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+        <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
           {visibleBubbles.length} {tab === 'active' ? 'ACTIVE' : tab === 'saved' ? 'SAVED' : 'EXPIRED'}
         </span>
       }
@@ -122,7 +122,7 @@ export default function BubblesPage() {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className="font-mono text-[10px] tracking-[1.5px] px-3 py-[6px] rounded-lg transition-colors"
+            className="tabular-nums text-[11px] tracking-[0.06em] px-3 py-[6px] rounded-lg transition-colors"
             style={{
               background: tab === t.id ? 'var(--iven-accent)' : 'transparent',
               color: tab === t.id ? '#2C1F0E' : 'var(--iven-muted)',
@@ -145,14 +145,14 @@ export default function BubblesPage() {
 
       {error && (
         <div className="text-center py-16">
-          <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>{error}</p>
+          <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>{error}</p>
         </div>
       )}
 
       {!loading && !error && visibleBubbles.length === 0 && (
         <div className="text-center py-20">
           <p className="text-4xl mb-3">{tab === 'active' ? '💭' : tab === 'saved' ? '⭐' : '👻'}</p>
-          <p className="font-inter text-sm" style={{ color: 'var(--iven-muted)' }}>
+          <p className="text-sm" style={{ color: 'var(--iven-muted)' }}>
             {tab === 'active' && 'No active bubbles. Drop one below!'}
             {tab === 'saved' && 'Nothing saved yet.'}
             {tab === 'graveyard' && 'No expired bubbles.'}
@@ -193,7 +193,7 @@ export default function BubblesPage() {
             className="fixed bottom-0 left-0 md:left-[70px] right-0 rounded-t-3xl p-6 z-50 max-h-[90vh] overflow-y-auto"
             style={{ background: 'var(--iven-bg)' }}
           >
-            <Dialog.Title className="font-playfair text-2xl font-bold mb-6" style={{ color: 'var(--iven-text)' }}>
+            <Dialog.Title className="text-2xl font-bold mb-6" style={{ color: 'var(--iven-text)' }}>
               New Bubble
             </Dialog.Title>
             <BubbleForm onSubmit={handleCreate} onCancel={() => setModalOpen(false)} />

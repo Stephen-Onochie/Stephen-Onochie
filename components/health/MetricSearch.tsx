@@ -53,7 +53,7 @@ export default function MetricSearch({ range }: { range: DateRange }) {
             setSelected(null)
           }}
           placeholder="Search any metric — heart rate, weight, VO₂ max…"
-          className="w-full rounded-xl pl-10 pr-4 py-3 font-inter text-sm outline-none"
+          className="w-full rounded-xl pl-10 pr-4 py-3 text-sm outline-none"
           style={{
             background: 'var(--iven-surface)',
             border: '1px solid var(--iven-border)',
@@ -75,8 +75,8 @@ export default function MetricSearch({ range }: { range: DateRange }) {
                 className="w-full text-left px-4 py-2.5 flex items-center justify-between transition-colors hover:opacity-80"
                 style={{ color: 'var(--iven-text)' }}
               >
-                <span className="font-inter text-sm">{m.label}</span>
-                <span className="font-mono text-[10px] uppercase tracking-[1px]" style={{ color: 'var(--iven-muted)' }}>
+                <span className="text-sm">{m.label}</span>
+                <span className="tabular-nums text-[11px] uppercase tracking-[0.06em]" style={{ color: 'var(--iven-muted)' }}>
                   {m.category}
                 </span>
               </button>
@@ -102,7 +102,7 @@ export default function MetricSearch({ range }: { range: DateRange }) {
           fullWidth
         >
           {series.length === 0 ? (
-            <div className="h-[170px] flex items-center justify-center font-mono text-xs" style={{ color: 'var(--iven-muted)' }}>
+            <div className="h-[170px] flex items-center justify-center tabular-nums text-xs" style={{ color: 'var(--iven-muted)' }}>
               {loading ? 'Loading…' : 'No data in this range'}
             </div>
           ) : selected.chart === 'bar' ? (

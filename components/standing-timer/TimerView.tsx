@@ -53,10 +53,10 @@ export default function TimerView({
         modeColor={modeColor}
       >
         <ModeBadge mode={state.current_mode} />
-        <p className="font-playfair text-6xl md:text-7xl font-bold text-textPrimary mt-4 tabular-nums">
+        <p className="text-6xl md:text-7xl font-bold text-textPrimary mt-4 tabular-nums">
           {formatCountdown(remainingSeconds)}
         </p>
-        <p className="text-textMuted font-inter text-sm mt-2 capitalize">
+        <p className="text-textMuted text-sm mt-2 capitalize">
           {isIdle && 'Ready to start'}
           {isRunning && 'In progress'}
           {isPaused && 'Paused'}
@@ -64,10 +64,10 @@ export default function TimerView({
       </ProgressRing>
 
       <div className="mt-8 bg-surface rounded-2xl px-5 py-3 text-center">
-        <p className="text-textMuted font-inter text-xs uppercase tracking-[0.12em] mb-1">
+        <p className="text-textMuted text-xs uppercase tracking-[0.12em] mb-1">
           Up next
         </p>
-        <p className="text-textPrimary font-inter text-sm font-medium">
+        <p className="text-textPrimary text-sm font-medium">
           {MODE_ICONS[nextMode]} {MODE_LABELS[nextMode]} · {nextDurationMinutes}m
         </p>
       </div>
@@ -77,7 +77,7 @@ export default function TimerView({
           <button
             onClick={onStart}
             disabled={actionLoading}
-            className="flex-1 min-w-[120px] py-3 px-6 bg-gold text-white rounded-xl font-inter font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
+            className="flex-1 min-w-[120px] py-3 px-6 bg-gold text-white rounded-xl font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
           >
             Start
           </button>
@@ -86,7 +86,7 @@ export default function TimerView({
           <button
             onClick={onPause}
             disabled={actionLoading}
-            className="flex-1 min-w-[120px] py-3 px-6 bg-surface text-textPrimary border border-goldLight rounded-xl font-inter font-medium hover:border-gold transition-colors disabled:opacity-50"
+            className="flex-1 min-w-[120px] py-3 px-6 bg-surface text-textPrimary border border-goldLight rounded-xl font-medium hover:border-gold transition-colors disabled:opacity-50"
           >
             Pause
           </button>
@@ -95,7 +95,7 @@ export default function TimerView({
           <button
             onClick={onResume}
             disabled={actionLoading}
-            className="flex-1 min-w-[120px] py-3 px-6 bg-gold text-white rounded-xl font-inter font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
+            className="flex-1 min-w-[120px] py-3 px-6 bg-gold text-white rounded-xl font-medium hover:bg-brownAccent transition-colors disabled:opacity-50"
           >
             Resume
           </button>
@@ -104,7 +104,7 @@ export default function TimerView({
           <button
             onClick={onReset}
             disabled={actionLoading}
-            className="flex-1 min-w-[120px] py-3 px-6 bg-transparent text-textMuted border border-goldLight rounded-xl font-inter font-medium hover:text-textPrimary hover:border-gold transition-colors disabled:opacity-50"
+            className="flex-1 min-w-[120px] py-3 px-6 bg-transparent text-textMuted border border-goldLight rounded-xl font-medium hover:text-textPrimary hover:border-gold transition-colors disabled:opacity-50"
           >
             Reset
           </button>
@@ -112,7 +112,7 @@ export default function TimerView({
       </div>
 
       {!isIdle && (
-        <p className="text-textMuted font-inter text-sm mt-6 text-center">
+        <p className="text-textMuted text-sm mt-6 text-center">
           Session: {formatDurationHuman(sessionElapsedSeconds + (plannedSeconds - remainingSeconds))}
           {' · '}
           {sessionIntervalCount} interval{sessionIntervalCount === 1 ? '' : 's'} completed

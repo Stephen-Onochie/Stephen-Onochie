@@ -39,7 +39,7 @@ export function Pill({
   return (
     <span
       title={title}
-      className="inline-flex items-center font-mono text-[9px] font-semibold tracking-[1px] uppercase rounded px-1.5 py-0.5 whitespace-nowrap"
+      className="inline-flex items-center tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase rounded px-1.5 py-0.5 whitespace-nowrap"
       style={{
         color: filled ? '#2C1F0E' : c,
         background: filled ? c : `color-mix(in srgb, ${c} 14%, transparent)`,
@@ -105,10 +105,9 @@ export function Button({
   title?: string
 }) {
   const base: CSSProperties = {
-    fontFamily: 'var(--font-mono, monospace)',
     fontSize: 11,
     fontWeight: 600,
-    letterSpacing: '1px',
+    letterSpacing: '0.04em',
     textTransform: 'uppercase',
     borderRadius: 8,
     padding: '8px 14px',
@@ -153,7 +152,7 @@ export function Field({
   return (
     <label className="flex flex-col gap-1">
       <span
-        className="font-mono text-[9px] font-semibold tracking-[1.5px] uppercase"
+        className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase"
         style={{ color: 'var(--iven-muted)' }}
       >
         {label}

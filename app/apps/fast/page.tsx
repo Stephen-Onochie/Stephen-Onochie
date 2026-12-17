@@ -335,20 +335,20 @@ export default function FastPage() {
         </Link>
       }
     >
-      <div className="max-w-lg px-4 py-6 space-y-8">
+      <div className="mx-auto max-w-lg px-4 py-6 space-y-8">
 
         {/* ── Timer (hero) ── */}
         <section className="bg-surface rounded-2xl px-6 py-8 flex flex-col items-center">
           {activeFast ? (
             <>
-              <div className="font-inter text-xs uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
+              <div className="text-xs uppercase tracking-widest text-gold mb-3 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
                 Fasting
               </div>
-              <div className="font-mono text-5xl sm:text-6xl font-bold text-textPrimary tracking-tight tabular-nums">
+              <div className="text-5xl sm:text-6xl font-bold text-textPrimary tracking-tight tabular-nums">
                 {formatElapsed(elapsedSeconds)}
               </div>
-              <div className="font-inter text-xs text-textMuted mt-2">
+              <div className="text-xs text-textMuted mt-2">
                 Started {formatDateTime(activeFast.started_at)}
               </div>
               <div className="w-full bg-beige rounded-full h-2 mt-5">
@@ -357,45 +357,45 @@ export default function FastPage() {
                   style={{ width: `${progress * 100}%` }}
                 />
               </div>
-              <div className="font-inter text-[11px] text-textMuted mt-1.5 self-end">
+              <div className="text-[11px] text-textMuted mt-1.5 self-end">
                 {Math.round(progress * 100)}% of {formatHrs(targetHrs)} target
               </div>
               <button
                 onClick={() => { setNotesDraft(''); setEndDialogOpen(true) }}
-                className="mt-6 w-full bg-gold text-white font-inter font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors"
+                className="mt-6 w-full bg-gold text-white font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors"
               >
                 End Fast
               </button>
             </>
           ) : cooldownActive ? (
             <>
-              <div className="font-inter text-xs uppercase tracking-widest text-textMuted mb-3">Cooldown</div>
-              <div className="font-mono text-3xl sm:text-4xl font-bold text-textMuted tracking-tight tabular-nums text-center">
+              <div className="text-xs uppercase tracking-widest text-textMuted mb-3">Cooldown</div>
+              <div className="text-3xl sm:text-4xl font-bold text-textMuted tracking-tight tabular-nums text-center">
                 {formatRemaining(nextAllowedStart - now)}
               </div>
-              <div className="font-inter text-sm text-textMuted mt-2 text-center">
+              <div className="text-sm text-textMuted mt-2 text-center">
                 Next fast available {formatDate(new Date(nextAllowedStart).toISOString())}
               </div>
               <button
                 disabled
-                className="mt-6 w-full bg-grid/40 text-textMuted font-inter font-semibold py-3.5 rounded-2xl text-base cursor-not-allowed"
+                className="mt-6 w-full bg-grid/40 text-textMuted font-semibold py-3.5 rounded-2xl text-base cursor-not-allowed"
               >
                 Start Fast
               </button>
             </>
           ) : (
             <>
-              <div className="font-inter text-xs uppercase tracking-widest text-textMuted mb-3">Ready</div>
-              <div className="font-playfair text-2xl font-bold text-textPrimary text-center">
+              <div className="text-xs uppercase tracking-widest text-textMuted mb-3">Ready</div>
+              <div className="text-2xl font-bold text-textPrimary text-center">
                 {settings?.fast_label ?? 'Controlled Fast'}
               </div>
-              <div className="font-inter text-sm text-textMuted mt-1 text-center">
+              <div className="text-sm text-textMuted mt-1 text-center">
                 {formatHrs(targetHrs)} target · {cooldownDays}-day cooldown
               </div>
               <button
                 onClick={startFast}
                 disabled={starting}
-                className="mt-6 w-full bg-gold text-white font-inter font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
+                className="mt-6 w-full bg-gold text-white font-semibold py-3.5 rounded-2xl text-base hover:bg-brownAccent transition-colors disabled:opacity-60"
               >
                 {starting ? 'Starting…' : 'Start Fast'}
               </button>
@@ -412,22 +412,22 @@ export default function FastPage() {
             { value: formatHrs(avgHrs), label: 'avg duration' },
           ].map(({ value, label }) => (
             <div key={label} className="bg-surface rounded-2xl px-4 py-3.5">
-              <div className="font-playfair text-2xl font-bold text-textPrimary leading-none">{value}</div>
-              <div className="font-inter text-[11px] text-textMuted mt-1">{label}</div>
+              <div className="text-2xl font-bold text-textPrimary leading-none">{value}</div>
+              <div className="text-[11px] text-textMuted mt-1">{label}</div>
             </div>
           ))}
           <div className="bg-surface rounded-2xl px-4 py-3.5 col-span-2 flex items-center justify-between">
             <div>
-              <div className="font-inter text-[11px] text-textMuted">last fast</div>
-              <div className="font-inter text-sm font-medium text-textPrimary mt-0.5">
+              <div className="text-[11px] text-textMuted">last fast</div>
+              <div className="text-sm font-medium text-textPrimary mt-0.5">
                 {lastCompleted
                   ? `${formatDate(lastCompleted.ended_at!)} · ${formatHrs(lastCompleted.duration_hrs ?? 0)}`
                   : 'No fasts yet'}
               </div>
             </div>
             <div className="text-right">
-              <div className="font-inter text-[11px] text-textMuted">next available</div>
-              <div className="font-inter text-sm font-medium text-textPrimary mt-0.5">
+              <div className="text-[11px] text-textMuted">next available</div>
+              <div className="text-sm font-medium text-textPrimary mt-0.5">
                 {activeFast ? 'Fasting now' : cooldownActive ? formatRemaining(nextAllowedStart - now) : 'Available now'}
               </div>
             </div>
@@ -436,7 +436,7 @@ export default function FastPage() {
 
         {/* ── Calendar ── */}
         <section>
-          <h2 className="font-playfair text-xl font-bold text-textPrimary mb-3">Fasting Calendar</h2>
+          <h2 className="text-xl font-bold text-textPrimary mb-3">Fasting Calendar</h2>
           <div className="bg-surface rounded-2xl p-4">
             <div className="flex items-center justify-between mb-4">
               <button
@@ -445,7 +445,7 @@ export default function FastPage() {
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <span className="font-playfair font-bold text-textPrimary">
+              <span className="font-bold text-textPrimary">
                 {MONTH_NAMES[calMonthIdx]} {calYear}
               </span>
               <button
@@ -458,7 +458,7 @@ export default function FastPage() {
 
             <div className="grid grid-cols-7 mb-1">
               {DAY_ABBRS.map(d => (
-                <div key={d} className="text-center font-inter text-[11px] text-textMuted py-1">{d}</div>
+                <div key={d} className="text-center text-[11px] text-textMuted py-1">{d}</div>
               ))}
             </div>
 
@@ -477,7 +477,7 @@ export default function FastPage() {
                     <button
                       onClick={() => fast && setDetailFast(fast)}
                       disabled={!fast}
-                      className={`w-7 h-7 flex items-center justify-center rounded-full font-inter text-xs transition-colors ${
+                      className={`w-7 h-7 flex items-center justify-center rounded-full text-xs transition-colors ${
                         isToday
                           ? 'bg-textPrimary text-white font-bold'
                           : fast
@@ -500,11 +500,11 @@ export default function FastPage() {
             <div className="flex flex-wrap gap-x-3 gap-y-1 mt-3 pt-3 border-t border-grid/20">
               <div className="flex items-center gap-1">
                 <div className="w-2 h-2 rounded-full bg-gold" />
-                <span className="font-inter text-[10px] text-textMuted">Completed fast</span>
+                <span className="text-[10px] text-textMuted">Completed fast</span>
               </div>
               <div className="flex items-center gap-1">
                 <div className="w-2 h-2 rounded-full bg-grid/40" />
-                <span className="font-inter text-[10px] text-textMuted">Cooldown</span>
+                <span className="text-[10px] text-textMuted">Cooldown</span>
               </div>
             </div>
           </div>
@@ -512,12 +512,12 @@ export default function FastPage() {
 
         {/* ── Guidelines ── */}
         <section>
-          <h2 className="font-playfair text-xl font-bold text-textPrimary mb-3">Guidelines</h2>
+          <h2 className="text-xl font-bold text-textPrimary mb-3">Guidelines</h2>
           <div className="space-y-2.5">
             {GUIDELINES.map((g, i) => (
               <div key={i} className="bg-surface rounded-xl px-4 py-3.5">
-                <div className="font-inter text-sm font-semibold text-textPrimary">{g.title}</div>
-                <div className="font-inter text-sm text-textMuted leading-relaxed mt-1">{g.body}</div>
+                <div className="text-sm font-semibold text-textPrimary">{g.title}</div>
+                <div className="text-sm text-textMuted leading-relaxed mt-1">{g.body}</div>
               </div>
             ))}
           </div>
@@ -525,7 +525,7 @@ export default function FastPage() {
 
         {/* ── FAQs ── */}
         <section>
-          <h2 className="font-playfair text-xl font-bold text-textPrimary mb-3">FAQ</h2>
+          <h2 className="text-xl font-bold text-textPrimary mb-3">FAQ</h2>
           <div className="space-y-2">
             {FAQ_ITEMS.map((item, i) => (
               <div key={i} className="bg-surface rounded-xl overflow-hidden">
@@ -533,13 +533,13 @@ export default function FastPage() {
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
                   className="w-full flex items-center justify-between px-4 py-3.5 text-left"
                 >
-                  <span className="font-inter text-sm font-medium text-textPrimary pr-4">{item.q}</span>
+                  <span className="text-sm font-medium text-textPrimary pr-4">{item.q}</span>
                   <ChevronDown className={`w-4 h-4 text-textMuted flex-shrink-0 transition-transform duration-200 ${
                     openFaq === i ? 'rotate-180' : ''
                   }`} />
                 </button>
                 {openFaq === i && (
-                  <div className="px-4 pb-4 pt-0 font-inter text-sm text-textMuted leading-relaxed border-t border-grid/20">
+                  <div className="px-4 pb-4 pt-0 text-sm text-textMuted leading-relaxed border-t border-grid/20">
                     <div className="pt-3">{item.a}</div>
                   </div>
                 )}
@@ -555,34 +555,34 @@ export default function FastPage() {
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
           <Dialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-beige border border-gold rounded-2xl p-6 z-[70] w-[min(90vw,400px)] shadow-xl">
-            <Dialog.Title className="font-playfair text-2xl font-bold text-textPrimary mb-1">
+            <Dialog.Title className="text-2xl font-bold text-textPrimary mb-1">
               End Fast
             </Dialog.Title>
             {activeFast && (
-              <Dialog.Description className="font-inter text-sm text-textMuted mb-4">
+              <Dialog.Description className="text-sm text-textMuted mb-4">
                 {formatHrs(elapsedSeconds / 3600)} · started {formatDateTime(activeFast.started_at)}
               </Dialog.Description>
             )}
-            <label className="font-inter text-sm text-textPrimary block mb-2">
+            <label className="text-sm text-textPrimary block mb-2">
               {settings?.notes_prompt ?? 'How did this fast go?'}
             </label>
             <textarea
               value={notesDraft}
               onChange={e => setNotesDraft(e.target.value)}
               rows={3}
-              className="w-full font-inter text-sm text-textPrimary bg-surface rounded-xl px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold resize-none"
+              className="w-full text-sm text-textPrimary bg-surface rounded-xl px-3 py-2 border border-grid/30 focus:outline-none focus:border-gold resize-none"
               placeholder="Optional notes…"
             />
             <div className="flex gap-2 mt-5">
               <Dialog.Close asChild>
-                <button className="flex-1 py-3 rounded-xl border border-grid/40 text-textMuted font-inter font-medium hover:bg-surface transition-colors">
+                <button className="flex-1 py-3 rounded-xl border border-grid/40 text-textMuted font-medium hover:bg-surface transition-colors">
                   Cancel
                 </button>
               </Dialog.Close>
               <button
                 onClick={confirmEndFast}
                 disabled={ending}
-                className="flex-1 py-3 bg-gold text-white rounded-xl font-inter font-medium hover:bg-brownAccent transition-colors disabled:opacity-60"
+                className="flex-1 py-3 bg-gold text-white rounded-xl font-medium hover:bg-brownAccent transition-colors disabled:opacity-60"
               >
                 {ending ? 'Saving…' : 'End Fast'}
               </button>
@@ -597,7 +597,7 @@ export default function FastPage() {
           <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50" />
           <Dialog.Content className="fixed bottom-0 left-0 right-0 bg-beige rounded-t-3xl p-6 z-[70] max-w-lg mx-auto shadow-xl">
             <div className="flex items-center justify-between mb-4">
-              <Dialog.Title className="font-playfair text-2xl font-bold text-textPrimary">
+              <Dialog.Title className="text-2xl font-bold text-textPrimary">
                 {settings?.fast_label ?? 'Controlled Fast'}
               </Dialog.Title>
               <Dialog.Close asChild>
@@ -608,22 +608,22 @@ export default function FastPage() {
             </div>
             {detailFast && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between font-inter text-sm">
+                <div className="flex items-center justify-between text-sm">
                   <span className="text-textMuted">Duration</span>
                   <span className="text-textPrimary font-medium">{formatHrs(detailFast.duration_hrs ?? 0)}</span>
                 </div>
-                <div className="flex items-center justify-between font-inter text-sm">
+                <div className="flex items-center justify-between text-sm">
                   <span className="text-textMuted">Started</span>
                   <span className="text-textPrimary font-medium">{formatDateTime(detailFast.started_at)}</span>
                 </div>
-                <div className="flex items-center justify-between font-inter text-sm">
+                <div className="flex items-center justify-between text-sm">
                   <span className="text-textMuted">Ended</span>
                   <span className="text-textPrimary font-medium">{formatDateTime(detailFast.ended_at!)}</span>
                 </div>
                 {detailFast.notes && (
                   <div className="pt-3 border-t border-grid/20">
-                    <div className="font-inter text-xs text-textMuted mb-1">Notes</div>
-                    <div className="font-inter text-sm text-textPrimary leading-relaxed">{detailFast.notes}</div>
+                    <div className="text-xs text-textMuted mb-1">Notes</div>
+                    <div className="text-sm text-textPrimary leading-relaxed">{detailFast.notes}</div>
                   </div>
                 )}
               </div>

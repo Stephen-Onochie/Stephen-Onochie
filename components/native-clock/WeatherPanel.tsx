@@ -35,7 +35,7 @@ export default function WeatherPanel({ weather, loading, error }: WeatherPanelPr
     >
       {loading && (
         <p
-          className="font-mono text-[10px] uppercase tracking-[0.2em] animate-pulse"
+          className="tabular-nums text-[11px] uppercase tracking-[0.06em] animate-pulse"
           style={{ color: 'var(--nc-muted)' }}
         >
           Loading weather…
@@ -43,7 +43,7 @@ export default function WeatherPanel({ weather, loading, error }: WeatherPanelPr
       )}
 
       {!loading && error && (
-        <p className="font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+        <p className="text-xs" style={{ color: 'var(--nc-muted)' }}>
           {error}
         </p>
       )}
@@ -51,7 +51,7 @@ export default function WeatherPanel({ weather, loading, error }: WeatherPanelPr
       {!loading && weather && (
         <div className="space-y-2">
           <p
-            className="font-mono text-[10px] uppercase tracking-[0.25em] truncate"
+            className="tabular-nums text-[11px] uppercase tracking-[0.06em] truncate"
             style={{ color: 'var(--nc-muted)' }}
           >
             {weather.location}
@@ -59,17 +59,17 @@ export default function WeatherPanel({ weather, loading, error }: WeatherPanelPr
           <div className="flex items-center gap-2">
             <WeatherIcon code={weather.weatherCode} />
             <span
-              className="font-display text-3xl leading-none"
+              className="font-semibold tracking-[-0.02em] text-3xl leading-[1.02]"
               style={{ color: 'var(--nc-text)' }}
             >
               {weather.temperatureF}°
             </span>
           </div>
-          <p className="font-inter text-sm" style={{ color: 'var(--nc-accent)' }}>
+          <p className="text-sm" style={{ color: 'var(--nc-accent)' }}>
             {weather.condition}
           </p>
           <p
-            className="font-mono text-[10px] uppercase tracking-[0.15em]"
+            className="tabular-nums text-[11px] uppercase tracking-[0.06em]"
             style={{ color: 'var(--nc-muted)' }}
           >
             Humidity {weather.humidity}%

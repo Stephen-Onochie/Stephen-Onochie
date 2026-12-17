@@ -41,7 +41,7 @@ export default function StockTicker({ quotes, loading, error, scrollSec }: Stock
           style={{ borderColor: 'var(--nc-grid)' }}
         >
           <span
-            className="font-mono text-[10px] md:text-xs uppercase tracking-[0.25em]"
+            className="tabular-nums text-[11px] md:text-xs uppercase tracking-[0.06em]"
             style={{ color: 'var(--nc-accent)' }}
           >
             {loading ? 'Markets' : 'Stocks'}
@@ -51,7 +51,7 @@ export default function StockTicker({ quotes, loading, error, scrollSec }: Stock
         <div className="relative flex-1 overflow-hidden flex items-center min-w-0">
           {loading && (
             <p
-              className="px-4 font-mono text-[10px] uppercase tracking-[0.2em] animate-pulse"
+              className="px-4 tabular-nums text-[11px] uppercase tracking-[0.06em] animate-pulse"
               style={{ color: 'var(--nc-muted)' }}
             >
               Loading quotes…
@@ -59,14 +59,14 @@ export default function StockTicker({ quotes, loading, error, scrollSec }: Stock
           )}
 
           {!loading && error && (
-            <p className="px-4 font-inter text-xs" style={{ color: 'var(--nc-muted)' }}>
+            <p className="px-4 text-xs" style={{ color: 'var(--nc-muted)' }}>
               {error}
             </p>
           )}
 
           {!loading && !error && ticker && (
             <div
-              className="portfolio-ticker flex whitespace-nowrap text-[10px] md:text-xs uppercase tracking-[0.15em] font-mono tabular-nums"
+              className="portfolio-ticker flex whitespace-nowrap text-[11px] md:text-xs uppercase tracking-[0.06em] tabular-nums"
               style={{ color: 'var(--nc-muted)', ...tickerScrollStyle(scrollSec) }}
               aria-live="polite"
             >

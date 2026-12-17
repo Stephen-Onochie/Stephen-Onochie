@@ -272,7 +272,7 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
             title="Reset to default order"
           >
             <RotateCcw size={15} strokeWidth={1.7} />
-            <span className="font-mono text-[8px] font-semibold tracking-[1.2px]">RESET</span>
+            <span className="tabular-nums text-[11px] font-semibold tracking-[0.06em]">RESET</span>
           </button>
         ) : (
           <>
@@ -294,7 +294,7 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
                   {dark ? <Sun size={15} /> : <Moon size={15} />}
-                  <span className="font-mono text-[10px] tracking-[1.5px] font-semibold">
+                  <span className="tabular-nums text-[11px] tracking-[0.06em] font-semibold">
                     {dark ? 'LIGHT MODE' : 'DARK MODE'}
                   </span>
                 </button>
@@ -307,7 +307,7 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
                   <LogOut size={15} />
-                  <span className="font-mono text-[10px] tracking-[1.5px] font-semibold">SIGN OUT</span>
+                  <span className="tabular-nums text-[11px] tracking-[0.06em] font-semibold">SIGN OUT</span>
                 </button>
               </div>
             )}
@@ -334,7 +334,7 @@ export default function IvenSidebar({ initialOrder }: { initialOrder: string[] }
           can't cut the label off. */}
       {tooltip && (
         <div
-          className="fixed -translate-y-1/2 whitespace-nowrap px-3 py-[7px] rounded-lg font-mono text-[10px] font-semibold tracking-[1.5px] pointer-events-none"
+          className="fixed -translate-y-1/2 whitespace-nowrap px-3 py-[7px] rounded-lg tabular-nums text-[11px] font-semibold tracking-[0.06em] pointer-events-none"
           style={{
             top: tooltip.top,
             left: tooltip.left,
@@ -368,7 +368,7 @@ function EditToggle({
     <button
       onClick={editing ? onFinish : onStart}
       disabled={saving}
-      className="flex items-center justify-center gap-1 rounded-full font-mono text-[9px] font-semibold tracking-[1.4px] transition-colors flex-shrink-0"
+      className="flex items-center justify-center gap-1 rounded-full tabular-nums text-[11px] font-semibold tracking-[0.06em] transition-colors flex-shrink-0"
       style={{
         width: 54,
         height: 24,

@@ -47,7 +47,7 @@ export default function StandingTimerWidget() {
       className="rounded-[18px] p-6"
       style={{ background: 'var(--iven-surface)', border: '1px solid var(--iven-border)' }}
     >
-      <div className="font-mono text-[10px] font-semibold tracking-[2.5px] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
+      <div className="tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase mb-4" style={{ color: 'var(--iven-accent)' }}>
         STANDING TIMER
       </div>
       {timer.loading ? (
@@ -57,19 +57,19 @@ export default function StandingTimerWidget() {
           <div className="relative flex-shrink-0">
             <Ring pct={pct} size={88} sw={6} color={accentColor} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-mono text-[9px] tracking-[1.5px]" style={{ color: 'var(--iven-accent)' }}>{statusLabel}</span>
-              <span className="font-mono text-lg font-semibold" style={{ color: 'var(--iven-text)' }}>{remainMin}m</span>
+              <span className="tabular-nums text-[11px] tracking-[0.06em]" style={{ color: 'var(--iven-accent)' }}>{statusLabel}</span>
+              <span className="tabular-nums text-lg font-semibold" style={{ color: 'var(--iven-text)' }}>{remainMin}m</span>
             </div>
           </div>
           <div className="flex-1">
-            <div className="font-mono text-[9.5px] tracking-[1.5px] mb-1" style={{ color: 'var(--iven-muted)' }}>TODAY · STANDING</div>
-            <div className="font-mono text-xl font-semibold mb-1" style={{ color: 'var(--iven-text)' }}>{fmt(standingToday)}</div>
-            <div className="font-mono text-[9.5px] mb-3" style={{ color: 'var(--iven-muted)' }}>
+            <div className="tabular-nums text-[9.5px] tracking-[0.06em] mb-1" style={{ color: 'var(--iven-muted)' }}>TODAY · STANDING</div>
+            <div className="tabular-nums text-xl font-semibold mb-1" style={{ color: 'var(--iven-text)' }}>{fmt(standingToday)}</div>
+            <div className="tabular-nums text-[9.5px] mb-3" style={{ color: 'var(--iven-muted)' }}>
               GOAL {fmt(goalSeconds)} · {pct}%
             </div>
             <Link
               href="/apps/standing-timer"
-              className="inline-block font-mono text-[10px] tracking-[1.5px] font-semibold rounded-lg px-3 py-2"
+              className="inline-block tabular-nums text-[11px] tracking-[0.06em] font-semibold rounded-lg px-3 py-2"
               style={{ background: 'var(--iven-accent)', color: '#2C1F0E' }}
             >
               OPEN TIMER
