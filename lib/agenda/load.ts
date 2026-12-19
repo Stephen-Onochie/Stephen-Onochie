@@ -20,8 +20,13 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
     return error ? [] : ((data as T[]) ?? [])
   }
 
-  const [objectives, interviewRows, contacts, deadlines, bubbles, fasts, waves, wavesSettings, reading, readingSettings, nodes] =
+  const [courses, assignments, objectives, interviewRows, contacts, deadlines, bubbles, fasts, waves, wavesSettings, reading, readingSettings, nodes] =
     await Promise.all([
+      rows<AgendaData['courses'][number]>(read('study_courses', 'slug, code, name').is('archived_at', null).order('sort')),
+      rows<AgendaData['assignments'][number]>(
+        read('study_assignments', 'id, course, title, kind, status, opens_at, due_at, target_date, sort')
+          .in('status', ['todo', 'in_progress']).or(`due_at.is.null,due_at.gte.${iso}`)
+      ),
       rows<AgendaData['objectives'][number]>(read('study_objectives', 'course, minutes, plan_date').is('done_at', null).lte('plan_date', today)),
       rows<{ id: string; type: string; scheduled_at: string; application_id: string | null }>(
         read('internship_interviews', 'id, type, scheduled_at, application_id').gte('scheduled_at', iso).lte('scheduled_at', inDays(8))
@@ -50,6 +55,8 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
 
   return buildAgenda(
     {
+      courses,
+      assignments,
       objectives,
       interviews: interviewRows.map(i => ({ ...i, company: companies.find(c => c.id === i.application_id)?.company ?? null })),
       contacts,

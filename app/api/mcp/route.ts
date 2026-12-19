@@ -13,6 +13,7 @@ import {
   todoUserId,
 } from '@/lib/todo/admin'
 import { adminListOutfits, adminListWardrobe } from '@/lib/stylemate/admin'
+import { adminAddAssignments, adminListAssignments, adminListCourses, adminUpdateAssignment } from '@/lib/study/admin'
 import { CATEGORY_VALUES } from '@/lib/stylemate/constants'
 
 export const dynamic = 'force-dynamic'
@@ -367,12 +368,116 @@ const handler = createMcpHandler(
       {
         title: "Get Today's Agenda",
         description:
-          "What Stephen's other mini apps need from him today: upcoming exams and unfinished study objectives, internship follow-ups, interviews and closing applications, DECA dates, live routines, expiring bubbles, and the compute node if it is offline. Complements task_list (bucket: today), which holds his own tasks. `urgent` items are for today.",
+          "What Stephen's other mini apps need from him today: exams opening soon, school assignments due or planned for today, unfinished study objectives, internship follow-ups, interviews and closing applications, DECA dates, live routines, expiring bubbles, and the compute node if it is offline. Complements task_list (bucket: today), which holds his own tasks. `urgent` items are for today.",
         inputSchema: {},
       },
       async () => {
         try {
           return json(await loadAgenda(createAdminClient(), todoUserId()))
+        } catch (e) {
+          return jsonError(e)
+        }
+      }
+    )
+
+    // --- Study (school) tools ------------------------------------------------
+    const kindEnum = z.enum(['quiz', 'exam', 'homework', 'project', 'reading', 'task', 'other'])
+    server.registerTool(
+      'study_courses',
+      {
+        title: 'List School Courses',
+        description:
+          "Stephen's courses and orgs in the Study app: slug (used by every other study tool), code, grading groups and letter scale, rules, and ai_policy. ai_policy 'none' means the course bans AI: never write summaries, notes, practice questions or answers for it; only dates and task names.",
+        inputSchema: {},
+      },
+      async () => {
+        try {
+          return json(await adminListCourses(createAdminClient()))
+        } catch (e) {
+          return jsonError(e)
+        }
+      }
+    )
+
+    server.registerTool(
+      'study_assignments_list',
+      {
+        title: 'List School Assignments',
+        description:
+          'Assignments in the Study app. due_at is the hard deadline, target_date the day Stephen plans to do it, opens_at when it becomes available. Defaults to open items.',
+        inputSchema: {
+          course: z.string().optional().describe('Course slug from study_courses'),
+          status: z.enum(['open', 'done', 'all']).default('open'),
+          due_before: z.string().optional().describe('ISO 8601 datetime'),
+        },
+      },
+      async ({ course, status, due_before }) => {
+        try {
+          return json(await adminListAssignments(createAdminClient(), { course, status, due_before }))
+        } catch (e) {
+          return jsonError(e)
+        }
+      }
+    )
+
+    server.registerTool(
+      'study_assignments_add',
+      {
+        title: 'Add School Assignments',
+        description:
+          'Add one or more assignments to a course in the Study app, e.g. every item from a syllabus. Times are ISO 8601 with offset (Eastern). grade_group must be a key from the course grading groups. Check study_assignments_list first so nothing is added twice.',
+        inputSchema: {
+          items: z
+            .array(
+              z.object({
+                course: z.string().describe('Course slug'),
+                title: z.string(),
+                kind: kindEnum.optional(),
+                grade_group: z.string().nullable().optional(),
+                opens_at: z.string().nullable().optional(),
+                due_at: z.string().nullable().optional().describe('Hard deadline'),
+                target_date: z.string().nullable().optional().describe('YYYY-MM-DD planned day'),
+                points_possible: z.number().nullable().optional(),
+                minutes: z.number().int().nullable().optional(),
+                notes: z.string().nullable().optional(),
+                link: z.string().nullable().optional(),
+              })
+            )
+            .min(1)
+            .max(100),
+        },
+      },
+      async ({ items }) => {
+        try {
+          return json(await adminAddAssignments(createAdminClient(), items))
+        } catch (e) {
+          return jsonError(e)
+        }
+      }
+    )
+
+    server.registerTool(
+      'study_assignment_update',
+      {
+        title: 'Update School Assignment',
+        description:
+          "Change one assignment by id: mark it done (status 'done') and log points_earned, move its target_date, or fix its dates or notes. Setting status keeps done_at in step.",
+        inputSchema: {
+          id: z.string(),
+          status: z.enum(['todo', 'in_progress', 'done', 'skipped']).optional(),
+          points_earned: z.number().nullable().optional(),
+          points_possible: z.number().nullable().optional(),
+          title: z.string().optional(),
+          opens_at: z.string().nullable().optional(),
+          due_at: z.string().nullable().optional(),
+          target_date: z.string().nullable().optional(),
+          notes: z.string().nullable().optional(),
+        },
+      },
+      async ({ id, ...patch }) => {
+        try {
+          const clean = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined))
+          return json(await adminUpdateAssignment(createAdminClient(), id, clean))
         } catch (e) {
           return jsonError(e)
         }

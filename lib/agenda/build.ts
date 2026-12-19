@@ -1,4 +1,5 @@
-import { COURSES, daysUntil, examIsOver } from '@/lib/study/courses'
+import { daysBetween } from '@/lib/study/courses'
+import { dueSoon, formatWhen, hasClosed, type Timing } from '@/lib/study/assignments'
 import { addDaysToDateStr, easternDateStr, easternWeekday } from '@/lib/dates'
 import { formatDue } from '@/lib/todo/dates'
 import { PREP_DEADLINE, SCDC } from '@/lib/deca/events'
@@ -17,7 +18,12 @@ export interface AgendaItem {
   urgent: boolean
 }
 
+export type AgendaAssignment = Timing & { id: string; course: string; title: string; kind: string }
+
 export interface AgendaData {
+  // Active (unarchived) courses only; study work for any other course is ignored.
+  courses: { slug: string; code: string; name: string }[]
+  assignments: AgendaAssignment[]
   objectives: { course: string; minutes: number; plan_date: string }[]
   interviews: { id: string; type: string; scheduled_at: string; company: string | null }[]
   contacts: { id: string; name: string; company: string | null; next_action: string | null; next_action_date: string }[]
@@ -51,27 +57,48 @@ export function buildAgenda(d: AgendaData, now: Date = new Date()): AgendaItem[]
   const horizon = addDaysToDateStr(today, SOON_DAYS)
   const items: AgendaItem[] = []
 
-  for (const c of COURSES) {
-    if (!c.examAt || examIsOver(c.id, now)) continue
-    const days = daysUntil(c.examAt, today)
-    if (days <= SOON_DAYS) {
-      items.push({
-        id: `exam:${c.id}`,
-        app: 'study',
-        title: `${c.code} ${c.examLabel?.split(' · ')[0] ?? 'exam'}`,
-        detail: formatDue(new Date(c.examAt).toISOString(), now),
-        href: '/apps/study',
-        urgent: days <= 1,
-      })
-    }
-  }
-  for (const c of COURSES) {
-    const due = d.objectives.filter(o => o.course === c.id && o.plan_date <= today)
-    if (!due.length || examIsOver(c.id, now)) continue
+  const course = new Map(d.courses.map(c => [c.slug, c]))
+  const live = d.assignments.filter(a => course.has(a.course) && !hasClosed(a, now))
+
+  for (const a of live) {
+    if (a.kind !== 'exam' || !a.due_at) continue
+    const starts = a.opens_at && new Date(a.opens_at) > now ? a.opens_at : null
+    const day = easternDateStr(new Date(starts ?? a.due_at))
+    const days = daysBetween(today, day)
+    if (days > SOON_DAYS) continue
     items.push({
-      id: `study:${c.id}`,
+      id: `exam:${a.id}`,
       app: 'study',
-      title: `Study ${c.name}`,
+      title: `${course.get(a.course)!.code} ${a.title}`,
+      detail: starts ? `Opens ${formatDue(starts, now)}, closes ${formatWhen(a.due_at)}` : `Closes ${formatDue(a.due_at, now)}`,
+      href: '/apps/study',
+      urgent: days <= 1,
+    })
+  }
+  const work = dueSoon(live.filter(a => a.kind !== 'exam'), now)
+  for (const c of d.courses) {
+    const mine = work.filter(a => a.course === c.slug)
+    if (!mine.length) continue
+    const kinds = new Set(mine.map(a => a.kind))
+    const noun = kinds.size === 1 && mine[0].kind === 'quiz' ? 'quiz' : 'assignment'
+    const many = mine.length === 1 ? mine[0].title : noun === 'quiz' ? `${mine.length} quizzes` : `${mine.length} assignments`
+    const next = mine.find(a => a.due_at)
+    items.push({
+      id: `assignments:${c.slug}`,
+      app: 'study',
+      title: `${c.code}: ${many}`,
+      detail: next?.due_at ? `${mine.length === 1 ? 'Closes' : 'First closes'} ${formatDue(next.due_at, now)}` : null,
+      href: '/apps/study',
+      urgent: true,
+    })
+  }
+  for (const c of d.courses) {
+    const due = d.objectives.filter(o => o.course === c.slug && o.plan_date <= today)
+    if (!due.length) continue
+    items.push({
+      id: `study:${c.slug}`,
+      app: 'study',
+      title: `Study ${c.code}`,
       detail: `${plural(due.length, 'objective')}, ${minutesLabel(due.reduce((s, o) => s + o.minutes, 0))}`,
       href: '/apps/study',
       urgent: true,

@@ -1,30 +1,59 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgenda, type AgendaData } from './build'
+import { buildAgenda, type AgendaAssignment, type AgendaData } from './build'
 
-// Thursday 17 Dec 2026, 1:00 PM Eastern: PHYS and Discrete finals were
-// yesterday, the Data Science exam is tomorrow at 7.
+// Thursday 17 Dec 2026, 1:00 PM Eastern.
 const NOW = new Date('2026-12-17T18:00:00Z')
 const EMPTY: AgendaData = {
-  objectives: [], interviews: [], contacts: [], deadlines: [], bubbles: [], fasts: [],
+  courses: [], assignments: [], objectives: [], interviews: [], contacts: [], deadlines: [], bubbles: [], fasts: [],
   waves: [], washDay: null, reading: [], readingGoal: null, nodes: [],
 }
 const build = (d: Partial<AgendaData>) => buildAgenda({ ...EMPTY, ...d }, NOW)
 const titles = (d: Partial<AgendaData>) => build(d).map(i => i.title)
 
+const COM = { slug: 'com318', code: 'COM 318', name: 'Principles of Persuasion' }
+let n = 0
+const task = (p: Partial<AgendaAssignment>): AgendaAssignment => ({
+  id: `a${n++}`, course: 'com318', title: 'Quiz', kind: 'quiz', status: 'todo',
+  opens_at: null, due_at: null, target_date: null, sort: 0, ...p,
+})
+
 describe('buildAgenda', () => {
-  it('shows the next exam and drops study work for exams that are over', () => {
+  it('shows an exam that opens within a week, with when it opens and closes', () => {
+    const exam = task({ title: 'Exam 1', kind: 'exam', opens_at: '2026-12-18T05:00:00Z', due_at: '2026-12-19T04:30:00Z' })
+    const far = task({ title: 'Exam 2', kind: 'exam', opens_at: '2027-01-04T05:00:00Z', due_at: '2027-01-05T04:30:00Z' })
+    const items = build({ courses: [COM], assignments: [exam, far] })
+    expect(items.map(i => [i.title, i.urgent])).toEqual([['COM 318 Exam 1', true]])
+    expect(items[0].detail).toMatch(/^Opens Tomorrow/)
+  })
+
+  it('folds the day\'s quizzes for a course into one line and skips work planned for later', () => {
+    const closes = '2026-12-21T04:30:00Z'
     const items = build({
-      objectives: [
-        { course: 'phys272', minutes: 60, plan_date: '2026-12-15' },
-        { course: 'ece20875', minutes: 90, plan_date: '2026-12-16' },
-        { course: 'ece20875', minutes: 45, plan_date: '2026-12-17' },
-        { course: 'ece20875', minutes: 30, plan_date: '2026-12-18' },
+      courses: [COM],
+      assignments: [
+        task({ title: 'Quiz 1', target_date: '2026-12-17', due_at: closes }),
+        task({ title: 'Quiz 2', target_date: '2026-12-16', due_at: closes }),
+        task({ title: 'Quiz 4', target_date: '2026-12-20', due_at: '2026-12-28T04:30:00Z' }),
       ],
     })
-    expect(items.map(i => [i.title, i.detail])).toEqual([
-      ['ECE 20875 Exam 3', 'Tomorrow 7:00 PM'],
-      ['Study Data Science', '2 objectives, 2h 15m'],
-    ])
+    expect(items.map(i => [i.title, i.detail])).toEqual([['COM 318: 2 quizzes', 'First closes Sun 11:30 PM']])
+  })
+
+  it('ignores study work for courses that are not active, and work that has closed', () => {
+    const items = build({
+      courses: [COM],
+      assignments: [
+        task({ course: 'phys272', target_date: '2026-12-17' }),
+        task({ target_date: '2026-12-10', due_at: '2026-12-12T04:30:00Z' }),
+      ],
+      objectives: [
+        { course: 'phys272', minutes: 60, plan_date: '2026-12-15' },
+        { course: 'com318', minutes: 90, plan_date: '2026-12-16' },
+        { course: 'com318', minutes: 45, plan_date: '2026-12-17' },
+        { course: 'com318', minutes: 30, plan_date: '2026-12-18' },
+      ],
+    })
+    expect(items.map(i => [i.title, i.detail])).toEqual([['Study COM 318', '2 objectives, 2h 15m']])
   })
 
   it('lists a few follow-ups by name and folds a backlog into one line', () => {
