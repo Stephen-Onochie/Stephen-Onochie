@@ -45,6 +45,7 @@ import SourcesView from '@/components/internship/SourcesView'
 import ExpiredView from '@/components/internship/ExpiredView'
 import AutomationView from '@/components/internship/AutomationView'
 import AboutMeView from '@/components/internship/AboutMeView'
+import ProjectIdeasView from '@/components/internship/ProjectIdeas'
 import ResponsesView from '@/components/internship/ResponsesView'
 import TodayPanel from '@/components/internship/TodayPanel'
 import { Button } from '@/components/internship/ui'
@@ -56,10 +57,11 @@ import { buildTodayQueue, warmContacts } from '@/lib/internship/queue'
 import type { PostingCheck } from '@/lib/internship/posting'
 import { findDuplicates, sortByDuplicateGroup } from '@/lib/internship/duplicates'
 
-type Tab = 'board' | 'about' | 'responses' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
+type Tab = 'board' | 'about' | 'projects' | 'responses' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
 const TABS: { key: Tab; label: string }[] = [
   { key: 'board', label: 'Board' },
   { key: 'about', label: 'About Me' },
+  { key: 'projects', label: 'Projects' },
   { key: 'responses', label: 'Responses' },
   { key: 'expired', label: 'Expired' },
   { key: 'contacts', label: 'Contacts' },
@@ -373,6 +375,8 @@ function InternshipTracker() {
           )}
 
           {tab === 'about' && <AboutMeView />}
+
+          {tab === 'projects' && <ProjectIdeasView applications={applications} />}
 
           {tab === 'responses' && (
             <ResponsesView

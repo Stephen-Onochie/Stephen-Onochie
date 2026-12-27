@@ -4,7 +4,7 @@ import type { AboutMe, EntrySection, ProfileEntry } from './about-me'
 // and words; names, roles, places, dates and the header are copied from About
 // Me here, and any skill, number or named tool it can't back up is removed.
 
-export type ResumeTrack = 'engineering' | 'sales'
+export type ResumeTrack = 'engineering' | 'consulting' | 'sales'
 
 export interface ResumeDraft {
   coursework: string[]
@@ -92,6 +92,7 @@ function cleanBullet(text: string): string {
 
 const SECTION_ORDER: Record<ResumeTrack, EntrySection[]> = {
   engineering: ['projects', 'experience', 'leadership'],
+  consulting: ['experience', 'projects', 'leadership'],
   sales: ['experience', 'leadership', 'projects'],
 }
 
@@ -103,7 +104,9 @@ export function assembleResume(
   about: AboutMe,
   draft: ResumeDraft,
   track: ResumeTrack,
-  gpaLine = ''
+  gpaLine = '',
+  /** Projects he built from a Tailor idea: these open the Projects section. */
+  leadProjects: string[] = []
 ): { resume: Resume; report: ResumeReport } {
   const removed: string[] = []
   const allText = usableText(about)
@@ -147,6 +150,10 @@ export function assembleResume(
     return bullets.length ? [{ ...rest, bullets }] : []
   })
 
+  const lead = leadProjects.map(norm)
+  const rank = (e: ResumeEntry) => (e.section === 'projects' && lead.includes(norm(e.name)) ? 0 : 1)
+  entries.sort((a, b) => rank(a) - rank(b))
+
   const resume: Resume = {
     track,
     name: about.name,
@@ -164,68 +171,29 @@ export function assembleResume(
   return { resume, report: { matched: draft.matched, gaps: draft.gaps, removed, trimmed: 0 } }
 }
 
-// ── One page ────────────────────────────────────────────────────────────────
-// Times New Roman advance widths in 1/1000 em, enough to count wrapped lines.
-const NARROW = new Set(" .,:;'|!()[]/-ijltfI".split(''))
-const WIDE = new Set('mwMWOQGDHNKUVXYARBC&%@'.split(''))
-export const FONT_PT = 10
-const PAGE_WIDTH_PT = 7.5 * 72
-export const PAGE_LINES = 62
-
-function textWidth(text: string): number {
-  let em = 0
-  for (const ch of text) em += NARROW.has(ch) ? 0.3 : WIDE.has(ch) ? 0.72 : 0.48
-  return em * FONT_PT
+/** Takes out the least important bullet (last of the longest entry), or once
+ *  every entry is down to one bullet, the last entry. */
+export function trimOne(r: Resume): Resume {
+  const counts = r.entries.map(e => e.bullets.length)
+  const most = Math.max(...counts)
+  if (most <= 1) return { ...r, entries: r.entries.slice(0, -1) }
+  const at = counts.lastIndexOf(most)
+  return { ...r, entries: r.entries.map((e, i) => (i === at ? { ...e, bullets: e.bullets.slice(0, -1) } : e)) }
 }
 
-function linesFor(text: string, indentPt = 0): number {
-  return Math.max(1, Math.ceil(textWidth(text) / (PAGE_WIDTH_PT - indentPt)))
-}
-
-export function estimateLines(r: Resume): number {
-  let lines = 1.8 + linesFor(r.contact)
-  const heading = 1.6
-  lines += heading + 2
-  for (const l of [r.gpaLine, ...r.educationLines].filter(Boolean)) lines += linesFor(l, 14)
-  if (r.coursework.length) lines += linesFor(`Coursework: ${r.coursework.join(', ')}`, 14)
-  lines += heading
-  for (const g of r.skills) lines += linesFor(`${g.group}: ${g.items.join(', ')}`)
-  for (const section of sectionOrder(r.track)) {
-    const list = r.entries.filter(e => e.section === section)
-    if (!list.length) continue
-    lines += heading
-    for (const e of list) {
-      lines += (e.role ? 2 : 1) + 0.25
-      for (const b of e.bullets) lines += linesFor(b, 14)
-    }
-  }
-  return lines
-}
-
-/** Drops the least important bullets (last entries, last bullets) until it fits. */
-export function fitToPage(r: Resume, maxLines = PAGE_LINES): { resume: Resume; trimmed: number } {
-  let entries = r.entries
-  let trimmed = 0
-  while (entries.length && estimateLines({ ...r, entries }) > maxLines) {
-    const most = Math.max(...entries.map(e => e.bullets.length))
-    // Thin the longest entry first; once all are down to one bullet, drop the last entry.
-    if (most > 1) {
-      const at = entries.map(e => e.bullets.length).lastIndexOf(most)
-      entries = entries.map((e, i) => (i === at ? { ...e, bullets: e.bullets.slice(0, -1) } : e))
-    } else {
-      entries = entries.slice(0, -1)
-    }
-    trimmed++
-  }
-  return { resume: { ...r, entries }, trimmed }
-}
-
-export function resumeFileName(company: string, role: string, ext: 'docx' | 'pdf'): string {
-  const clean = (s: string, max: number) =>
-    s.normalize('NFKD').replace(/&/g, ' and ').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max).replace(/[ .]+$/, '')
-  return `Stephen Onochie - ${clean(company, 40)} - ${clean(role, 60)}.${ext}`
-}
-
-export function countPdfPages(pdf: Buffer): number {
-  return (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) ?? []).length
+/** "StephenOnochie-WestMonroe.pdf". A second card at the same company gets -2. */
+export function resumeFileName(company: string, taken: string[] = []): string {
+  const name = company
+    .normalize('NFKD')
+    .replace(/[^\p{L}\p{N} ]+/gu, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map(w => w[0].toUpperCase() + w.slice(1))
+    .join('')
+    .slice(0, 60)
+  const base = `StephenOnochie-${name || 'Resume'}`
+  const used = new Set(taken.map(t => t.toLowerCase()))
+  let label = `${base}.pdf`
+  for (let n = 2; used.has(label.toLowerCase()); n++) label = `${base}-${n}.pdf`
+  return label
 }

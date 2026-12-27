@@ -3,13 +3,15 @@ import { easternDateStr } from '@/lib/dates'
 import { hoursSincePosted } from './expiry'
 import { normCompany } from './ingest'
 import { isLikelyIneligible } from './posting-text'
-import type { ResumeTrack } from './resume'
+
+/** The daily mix has two kinds; the resume type is chosen per posting by Tailor. */
+export type QueueTrack = 'engineering' | 'sales'
 
 const SALES_TITLE =
   /\b(sales|sdr|bdr|business development|account (executive|manager|management)|solutions? (engineer\w*|consult\w*|architect)|customer success|pre-?sales|partnerships?|revenue|go[- ]to[- ]market|gtm|field application|consult(ing|ant))\b/i
 
-/** Which resume a posting calls for. `salesAreaIds` are the focus areas that are sales. */
-export function trackOf(app: Pick<Application, 'role_title' | 'focus_area_id'>, salesAreaIds: Set<string>): ResumeTrack {
+/** Which half of the daily mix a posting counts toward. `salesAreaIds` are the focus areas that are sales. */
+export function trackOf(app: Pick<Application, 'role_title' | 'focus_area_id'>, salesAreaIds: Set<string>): QueueTrack {
   if (app.focus_area_id && salesAreaIds.has(app.focus_area_id)) return 'sales'
   return SALES_TITLE.test(app.role_title) ? 'sales' : 'engineering'
 }
@@ -39,7 +41,7 @@ export function warmContacts(apps: Application[], contacts: Contact[]): Map<stri
 
 export interface QueuePick {
   app: Application
-  track: ResumeTrack
+  track: QueueTrack
   reasons: string[]
 }
 
@@ -108,7 +110,7 @@ export function buildTodayQueue({
   }
 
   const warm = warmContacts(apps, contacts)
-  const ranked: Record<ResumeTrack, (QueuePick & { points: number })[]> = { engineering: [], sales: [] }
+  const ranked: Record<QueueTrack, (QueuePick & { points: number })[]> = { engineering: [], sales: [] }
   let ineligible = 0
   for (const a of apps) {
     if (a.stage !== 'wishlist' || skipIds.has(a.id)) continue
@@ -125,7 +127,7 @@ export function buildTodayQueue({
   }
 
   const companies = new Set<string>()
-  const take = (track: ResumeTrack, n: number): QueuePick[] => {
+  const take = (track: QueueTrack, n: number): QueuePick[] => {
     const out: QueuePick[] = []
     for (const { points: _points, ...pick } of ranked[track]) {
       if (out.length >= n) break

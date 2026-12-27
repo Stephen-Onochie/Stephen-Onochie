@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { missingFromAboutMe, parseAboutMe, splitList } from './about-me'
+import { PDFDocument } from 'pdf-lib'
+import { addProjectToAboutMe, missingFromAboutMe, parseAboutMe, splitList } from './about-me'
+import { buildResumePdf, printable } from './resume-pdf'
 import {
-  PAGE_LINES,
   assembleResume,
-  countPdfPages,
-  estimateLines,
-  fitToPage,
   resumeFileName,
   unsupported,
   type ResumeDraft,
@@ -112,27 +110,49 @@ describe('assembleResume', () => {
   })
 })
 
-describe('fitToPage', () => {
-  it('trims a long resume to one page and leaves a short one alone', () => {
-    const about = parseAboutMe(ABOUT)
-    const { resume } = assembleResume(about, draft(), 'engineering')
-    expect(fitToPage(resume).trimmed).toBe(0)
-    const long = {
-      ...resume,
-      entries: Array.from({ length: 9 }, (_, i) => ({ ...resume.entries[0], name: `P${i}`, bullets: Array(6).fill('word '.repeat(40)) })),
-    }
-    const fitted = fitToPage(long)
-    expect(fitted.trimmed).toBeGreaterThan(0)
-    expect(estimateLines(fitted.resume)).toBeLessThanOrEqual(PAGE_LINES)
-    expect(fitted.resume.entries[0].name).toBe('P0')
+describe('the PDF', () => {
+  const about = parseAboutMe(ABOUT)
+  const { resume } = assembleResume(about, draft(), 'engineering')
+  it('keeps a short resume whole on one page', async () => {
+    const { pdf, trimmed } = await buildResumePdf(resume)
+    expect(trimmed).toBe(0)
+    expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1)
+  })
+  it('trims a long one to one page', async () => {
+    const entries = Array.from({ length: 9 }, (_, i) => ({ ...resume.entries[0], name: `P${i}`, bullets: Array(6).fill('word '.repeat(40)) }))
+    const { pdf, trimmed } = await buildResumePdf({ ...resume, entries })
+    expect(trimmed).toBeGreaterThan(0)
+    expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1)
+  })
+  it('survives characters the font lacks', () => {
+    expect(printable('HfO₂ ≥ 5 “ok” 日本')).toBe('HfO2  5 “ok” ')
+  })
+  it('opens Projects with one built from an idea', () => {
+    const d = draft({ entries: [
+      { name: 'Sensor Board', bullets: ['Designing a 4-layer board in KiCad'] },
+      { name: 'Web Shop', bullets: ['Built a store in Python'] },
+    ] })
+    expect(assembleResume(about, d, 'engineering', '', ['web shop']).resume.entries.map(e => e.name)).toEqual(['Web Shop', 'Sensor Board'])
   })
 })
 
-describe('files', () => {
-  it('names files without characters OneDrive rejects', () => {
-    expect(resumeFileName('AT&T: Labs', 'SWE Intern / Summer "27"', 'docx')).toBe('Stephen Onochie - AT and T Labs - SWE Intern Summer 27.docx')
+describe('resumeFileName', () => {
+  it('is his name and the company', () => {
+    expect(resumeFileName('West Monroe')).toBe('StephenOnochie-WestMonroe.pdf')
+    expect(resumeFileName('AT&T: Labs')).toBe('StephenOnochie-ATTLabs.pdf')
+    expect(resumeFileName('Oracle', ['StephenOnochie-Oracle.pdf'])).toBe('StephenOnochie-Oracle-2.pdf')
   })
-  it('counts pages, not the page tree', () => {
-    expect(countPdfPages(Buffer.from('/Type /Pages /Type /Page\n/Type/Page>>'))).toBe(2)
+})
+
+describe('adding a finished project', () => {
+  const next = addProjectToAboutMe(ABOUT, {
+    name: 'Cloud Lab', place: 'Avon, IN', start: '2026-12', end: '2027-01', skills: ['Terraform', 'python'], facts: ['Deployed 3 servers with Terraform'],
+  })
+  it('puts it first in Projects with its dates and new skills only', () => {
+    const about = parseAboutMe(next)
+    const first = about.entries.find(e => e.section === 'projects')
+    expect(first).toMatchObject({ name: 'Cloud Lab', role: 'Solo Build', dates: 'Dec. 2026 - Jan. 2027', facts: ['Deployed 3 servers with Terraform'] })
+    expect(about.skills.at(-1)).toEqual({ group: 'Project Skills', items: ['Terraform'] })
+    expect(about.entries).toHaveLength(3)
   })
 })

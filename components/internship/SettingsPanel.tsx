@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { upsertWeeklyGoal, updateSettings } from '@/lib/internship/supabase'
 import type { WeeklyGoal, InternshipSettings } from '@/types/internship'
 import { formatShortDate, currentWeekStart, mondayOf } from '@/lib/internship/dates'
+import OneDriveConnect from './OneDriveConnect'
 import { Field, TextInput, Button } from './ui'
 
 // Bookmarklet: opens the tracker's quick-add prefilled with the current page URL.
@@ -250,6 +251,10 @@ export default function SettingsPanel({
           Printed under Education exactly as you type it, for example &quot;Major GPA: 0.00/4.00&quot;. Say which GPA it is and
           match your transcript, because employers check it. Everything else on the resume comes from the About Me tab.
         </div>
+      </Section>
+
+      <Section title="OneDrive">
+        <OneDriveConnect />
       </Section>
 
       <Section title="Daily Applications">

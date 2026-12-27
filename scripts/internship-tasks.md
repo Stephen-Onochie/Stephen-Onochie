@@ -15,6 +15,8 @@ Item fields: `message_id` (`gmail:<id>` or `outlook:<id>`), `company`, `role_tit
 
 ## Tailored resume copy (OneDrive)
 
-Finds `internship_documents` rows with a `sync_token`, downloads each from
-`https://www.stephenonochie.com/api/internship/resume-file?t=<sync_token>`, uploads it to
-`Career/Tailored Resumes` under its `label`, then sets `sync_token = null, synced_at = now()`.
+Tailor starts a separate task, "Tailored resume to OneDrive", through its API trigger; the twice-daily task retries what
+it missed. Both take `internship_documents` rows with a `sync_token` and a `.pdf` label, download
+`https://www.stephenonochie.com/api/internship/resume-file?t=<sync_token>`, upload to `Career/Tailored Resumes` under
+`label` (`replace` when `replaces_synced`, else `rename`), then set `sync_token = null, synced_at = now()` and
+`external_url` to the file's web link.

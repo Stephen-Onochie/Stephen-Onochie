@@ -101,6 +101,25 @@ export function workdayApiUrl(address: string): string | null {
   }
 }
 
+/** Company career pages that embed Greenhouse: the page names the board, the
+ *  link carries the job id, and Greenhouse serves the text as JSON. */
+export function greenhouseApiUrl(address: string, html: string): string | null {
+  const direct = address.match(/greenhouse\.io\/(?:embed\/job_app\?for=)?([\w-]+)\/jobs\/(\d+)/i)
+  if (direct) return `https://boards-api.greenhouse.io/v1/boards/${direct[1]}/jobs/${direct[2]}`
+  const id = address.match(/[?&]gh_jid=(\d+)/i)?.[1]
+  const board = html.match(/greenhouse\.io\/embed\/job_(?:board|app)[^"'\s]*?[?&]for=([\w-]+)/i)?.[1]
+  return id && board ? `https://boards-api.greenhouse.io/v1/boards/${board}/jobs/${id}` : null
+}
+
+/** Oracle Recruiting pages, on Oracle's own host or behind a company domain. */
+export function oracleApiUrl(address: string, html: string): string | null {
+  const id = address.match(/\/job\/(\d+)/)?.[1]
+  const host = address.match(/https:\/\/([\w.-]+\.oraclecloud\.com)/i)?.[1] ?? html.match(/https:\/\/([\w.-]+\.oraclecloud\.com)/i)?.[1]
+  const site = html.match(/siteNumber=([\w-]+)/)?.[1] ?? address.match(/\/sites\/(CX[\w-]*)/)?.[1]
+  if (!id || !host || !site) return null
+  return `https://${host}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22${id}%22,siteNumber=${site}`
+}
+
 /** LinkedIn's logged-out copy of a posting, the one the ingestion searches use. */
 export function linkedinGuestUrl(address: string): string | null {
   const id = address.match(/linkedin\.com\/jobs\/view\/(?:[^/?]*-)?(\d+)/i)?.[1] ?? address.match(/linkedin\.com\/.*[?&]currentJobId=(\d+)/i)?.[1]
@@ -126,7 +145,6 @@ export function flagLabel(flag: string): string {
   switch (kind) {
     case UNREAD_FLAG: return 'Read rules yourself'
     case 'citizen': return 'US citizens only'
-    case 'gpa': return `GPA ${value}+`
     case 'upperclass': return 'Juniors and up'
     case 'grad_students': return 'Grad students'
     case 'grad_date': return `Graduating by ${value}`
@@ -145,14 +163,6 @@ export function readEligibility(text: string, graduationYear = GRADUATION_YEAR):
     /\b(u\.?s\.?|united states) citizen(ship)?\b[^.]{0,40}\b(is |are )?(required|only)\b/i.test(s) ||
     /\b(obtain|maintain|hold|active)\b[^.]{0,50}\bsecurity clearance\b/i.test(s)
   )) flags.push('citizen')
-
-  for (const s of sentences) {
-    const gpa = s.match(/\bG\.?P\.?A\.?\b[^0-9]{0,40}([2-4]\.\d{1,2})\b/i) ?? s.match(/\b([2-4]\.\d{1,2})\b(?:\s*\/\s*4(?:\.0+)?)?[^.0-9]{0,25}\bG\.?P\.?A\b/i)
-    if (gpa && !/preferred|ideal/i.test(s)) {
-      flags.push(`gpa:${gpa[1]}`)
-      break
-    }
-  }
 
   const younger = /\b(sophomores?|freshm[ae]n|first[- ]year|second[- ]year|underclass|all class years|any (class )?year)\b/i
   if (sentences.some(s =>

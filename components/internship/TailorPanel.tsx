@@ -1,142 +1,92 @@
 'use client'
 
-import { useState } from 'react'
-import { Download, FileText } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { flagLabel } from '@/lib/internship/posting-text'
-import type { Application, InternshipDocument, TailorResult } from '@/types/internship'
-import { Button, Pill, Select, TextArea } from './ui'
+import type { InternshipDocument, TailorResult } from '@/types/internship'
+import { Pill } from './ui'
 
 const WARN = '#A8743B'
+const POLL_MS = 8000
+const POLL_FOR_MS = 6 * 60_000
 
-type Track = 'auto' | 'engineering' | 'sales'
-
-export async function downloadDocument(doc: InternshipDocument): Promise<void> {
-  if (!doc.file_url) return
-  const { data } = await createClient().storage
-    .from('internship-docs')
-    .createSignedUrl(doc.file_url, 60, { download: doc.label })
-  if (data?.signedUrl) window.location.assign(data.signedUrl)
+export async function requestTailor(applicationId: string): Promise<TailorResult> {
+  let res: Response
+  try {
+    res = await fetch('/api/internship/tailor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ application_id: applicationId }),
+    })
+  } catch {
+    throw new Error('The connection dropped before the resume finished. Try again.')
+  }
+  const data = await res.json().catch(() => null)
+  if (!res.ok || !data) throw new Error(data?.error ?? 'The resume took too long. Try again.')
+  return data
 }
 
-export default function TailorPanel({
-  app,
-  onDone,
-  onClose,
-}: {
-  app: Application
-  onDone: (result: TailorResult) => void
-  onClose: () => void
-}) {
-  const [track, setTrack] = useState<Track>('auto')
-  const [posting, setPosting] = useState('')
-  const [askPosting, setAskPosting] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [result, setResult] = useState<TailorResult | null>(null)
-
-  async function tailor() {
-    setBusy(true)
-    setError('')
-    try {
-      const res = await fetch('/api/internship/tailor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          application_id: app.id,
-          track: track === 'auto' ? undefined : track,
-          posting_text: posting.trim() || undefined,
-        }),
-      })
-      const data = await res.json().catch(() => null)
-      if (!res.ok || !data) {
-        if (data?.code === 'posting') setAskPosting(true)
-        setError(data?.error ?? 'The resume took too long or the connection dropped. Try again.')
-        return
+/** Follows one resume until the copy task has put it in OneDrive. */
+function useOneDriveCopy(doc: InternshipDocument, waiting: boolean) {
+  const supabase = useMemo(() => createClient(), [])
+  const [state, setState] = useState<{ url: string | null; saved: boolean; late: boolean }>({ url: null, saved: false, late: false })
+  useEffect(() => {
+    setState({ url: null, saved: false, late: false })
+    if (!waiting) return
+    const until = Date.now() + POLL_FOR_MS
+    const timer = setInterval(async () => {
+      const { data } = await supabase.from('internship_documents').select('synced_at, external_url').eq('id', doc.id).maybeSingle()
+      if (data?.synced_at) {
+        setState({ url: data.external_url, saved: true, late: false })
+        clearInterval(timer)
+      } else if (Date.now() > until) {
+        setState(s => ({ ...s, late: true }))
+        clearInterval(timer)
       }
-      setResult(data)
-      onDone(data)
-    } catch {
-      setError('The connection dropped before the resume finished. Try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
+    }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [supabase, doc.id, waiting])
+  return state
+}
 
+export default function TailorReport({ result }: { result: TailorResult }) {
+  const copy = useOneDriveCopy(result.document, result.onedrive === 'sent')
   return (
     <div className="rounded-xl p-4 flex flex-col gap-3" style={{ background: 'var(--iven-bg)', border: '1px solid var(--iven-border)' }}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[15px] font-bold" style={{ color: 'var(--iven-text)' }}>Tailored resume</span>
-        <button onClick={onClose} className="text-[12px] underline underline-offset-2" style={{ color: 'var(--iven-muted)' }}>Close</button>
+      <div>
+        <div className="text-[15px] font-bold break-all" style={{ color: 'var(--iven-text)' }}>{result.document.label}</div>
+        <p role="status" className="text-[13px]" style={{ color: result.onedrive === 'sent' && !copy.late ? 'var(--iven-soft)' : WARN }}>
+          {copy.saved ? (
+            <>
+              Saved to OneDrive, in Tailored Resumes.{' '}
+              {copy.url && <a href={copy.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">Open it</a>}
+            </>
+          ) : result.onedrive === 'not_connected' ? (
+            'OneDrive isn’t connected yet, so this waits for the next copy at 12:43 PM or 8:43 PM. Connect it in Settings.'
+          ) : result.onedrive === 'failed' ? (
+            'The OneDrive copy didn’t start. The next copy at 12:43 PM or 8:43 PM picks it up.'
+          ) : copy.late ? (
+            'Still not in OneDrive. The next copy at 12:43 PM or 8:43 PM picks it up if this one failed.'
+          ) : (
+            'Saving to OneDrive… usually a minute or two.'
+          )}
+        </p>
       </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex-1 basis-[180px]">
-          <Select
-            value={track}
-            onChange={v => setTrack(v as Track)}
-            options={[
-              { value: 'auto', label: 'Pick the type from the title' },
-              { value: 'engineering', label: 'Engineering resume' },
-              { value: 'sales', label: 'Sales resume' },
-            ]}
-          />
-        </div>
-        <Button onClick={tailor} disabled={busy}>
-          <span className="flex items-center gap-1.5">
-            <FileText size={12} /> {busy ? 'Writing…' : result ? 'Make again' : 'Make resume'}
-          </span>
-        </Button>
-      </div>
-      {busy && (
-        <p className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>
-          Reading the posting and writing from About Me. This can take a minute; keep this card open.
+      {result.posting_copy_url && (
+        <p className="text-[13px]" style={{ color: WARN }}>
+          Their site blocked the tracker, so this used{' '}
+          <a href={result.posting_copy_url} target="_blank" rel="noreferrer" className="underline underline-offset-2">another copy of the posting</a>
+          . Check that it matches.
         </p>
       )}
-
-      {error && <p role="alert" className="text-[13px]" style={{ color: WARN }}>{error}</p>}
-
-      {askPosting ? (
-        <TextArea
-          aria-label="Job description"
-          value={posting}
-          onChange={e => setPosting(e.target.value)}
-          placeholder="Paste the full job description"
-          style={{ minHeight: 140 }}
-        />
-      ) : (
-        <button onClick={() => setAskPosting(true)} className="self-start text-[12px] underline underline-offset-2" style={{ color: 'var(--iven-muted)' }}>
-          Paste the job description instead
-        </button>
-      )}
-
-      {result && (
-        <div className="flex flex-col gap-3 pt-3" style={{ borderTop: '1px solid var(--iven-hair)' }}>
-          <div className="flex flex-wrap gap-2">
-            {result.documents.map(d => (
-              <Button key={d.id} variant="ghost" onClick={() => downloadDocument(d)}>
-                <span className="flex items-center gap-1.5">
-                  <Download size={12} /> {d.label.endsWith('.pdf') ? 'PDF' : 'Word'}
-                </span>
-              </Button>
-            ))}
-          </div>
-          <p className="text-[12px]" style={{ color: result.pages && result.pages > 1 ? WARN : 'var(--iven-muted)' }}>
-            {result.pages === 1 && 'One page. '}
-            {result.pages && result.pages > 1 ? `Runs to ${result.pages} pages, so trim a bullet in Word. ` : ''}
-            {result.pages === null && 'Built to fit one page, but no PDF was made to confirm it. Check the length in Word. '}
-            Read it once before you send it. It is also in this card&apos;s Documents tab.
-          </p>
-          {result.eligibility_flags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[12px]" style={{ color: 'var(--iven-soft)' }}>
-              Posting says: {result.eligibility_flags.map(f => <Pill key={f} color={WARN}>{flagLabel(f)}</Pill>)}
-            </div>
-          )}
-          <ReportList title="In the posting, but not in About Me" items={result.gaps} color={WARN} />
-          <ReportList title="Covered" items={result.matched} />
-          <ReportList title="Taken out because About Me doesn't back it up" items={result.removed} />
+      {result.eligibility_flags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[13px]" style={{ color: 'var(--iven-soft)' }}>
+          Posting says: {result.eligibility_flags.map(f => <Pill key={f} color={WARN}>{flagLabel(f)}</Pill>)}
         </div>
       )}
+      <ReportList title="They ask for this and About Me doesn’t show it" items={result.gaps} color={WARN} />
+      <ReportList title="Covered" items={result.matched} />
+      <ReportList title="Taken out because About Me doesn’t back it up" items={result.removed} />
     </div>
   )
 }
@@ -145,7 +95,7 @@ function ReportList({ title, items, color }: { title: string; items: string[]; c
   if (!items.length) return null
   return (
     <div>
-      <div className="text-[12px] font-semibold mb-1" style={{ color: color ?? 'var(--iven-text)' }}>{title}</div>
+      <div className="text-[13px] font-semibold mb-1" style={{ color: color ?? 'var(--iven-text)' }}>{title}</div>
       <ul className="list-disc pl-5 text-[13px]" style={{ color: 'var(--iven-soft)' }}>
         {items.map(i => <li key={i}>{i}</li>)}
       </ul>

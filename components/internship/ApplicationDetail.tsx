@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { X, Trash2, Plus, ExternalLink, Calendar, Flag, Sparkles, FileText, UserRound } from 'lucide-react'
+import { X, Trash2, Plus, ExternalLink, Calendar, Flag, FileText, UserRound } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
   updateApplication,
@@ -57,7 +57,8 @@ import { easternDateStr, easternMidnight } from '@/lib/dates'
 import { daysSinceScraped, isExpired } from '@/lib/internship/expiry'
 import { flagLabel } from '@/lib/internship/posting-text'
 import { referralAsk } from '@/lib/internship/queue'
-import TailorPanel, { downloadDocument } from './TailorPanel'
+import TailorReport, { requestTailor } from './TailorPanel'
+import { CardProjectIdeas } from './ProjectIdeas'
 import { Button, Field, TextInput, TextArea, Select, LaneBadge, Pill } from './ui'
 
 export interface RelatedCard {
@@ -238,6 +239,7 @@ export default function ApplicationDetail({
                 onTailored={result =>
                   onMerge(local.id, {
                     resume_version: 'tailored',
+                    notes: result.notes,
                     eligibility_flags: result.eligibility_flags,
                     eligibility_checked_at: result.eligibility_checked_at,
                   })
@@ -279,8 +281,10 @@ function OverviewTab({
   onTailored: (result: TailorResult) => void
 }) {
   const supabase = createClient()
-  const [generatingBio, setGeneratingBio] = useState(false)
   const [tailoring, setTailoring] = useState(false)
+  const [tailored, setTailored] = useState<TailorResult | null>(null)
+  const [tailorError, setTailorError] = useState('')
+  const [ideasVersion, setIdeasVersion] = useState(0)
   const [ask, setAsk] = useState<string | null>(null)
   const [askCopied, setAskCopied] = useState(false)
   const [notesVersion, setNotesVersion] = useState(0)
@@ -292,27 +296,19 @@ function OverviewTab({
     onClose()
   }
 
-  async function generateBio() {
-    setGeneratingBio(true)
+  async function tailor() {
+    setTailoring(true)
+    setTailorError('')
     try {
-      const res = await fetch('/api/internship/company-bio', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ company: app.company, role_title: app.role_title }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        alert(data.error || 'Bio generation failed')
-        return
-      }
-      const existing = app.notes?.trim()
-      const merged = existing ? `${existing}\n\n${data.notes}` : data.notes
-      await patch({ notes: merged })
+      const result = await requestTailor(app.id)
+      setTailored(result)
+      onTailored(result)
       setNotesVersion(v => v + 1) // remount TextArea so the new notes show
-    } catch {
-      alert('Bio generation failed')
+      setIdeasVersion(v => v + 1)
+    } catch (e) {
+      setTailorError(e instanceof Error ? e.message : 'The resume failed. Try again.')
     } finally {
-      setGeneratingBio(false)
+      setTailoring(false)
     }
   }
 
@@ -325,6 +321,26 @@ function OverviewTab({
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={tailor} disabled={tailoring}>
+          <span className="flex items-center gap-1.5">
+            <FileText size={12} /> {tailoring ? 'Tailoring…' : app.resume_version === 'tailored' ? 'Tailor again' : 'Tailor'}
+          </span>
+        </Button>
+        {app.job_url && (
+          <a href={app.job_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] underline underline-offset-2" style={{ color: 'var(--iven-text)' }}>
+            Open the application <ExternalLink size={12} />
+          </a>
+        )}
+        <span role="status" className="basis-full text-[13px]" style={{ color: 'var(--iven-muted)' }}>
+          {tailoring
+            ? 'Reading the posting and writing your resume. This takes a minute or two; keep this card open.'
+            : !tailored && 'Reads the posting, fills in Notes and saves a one-page PDF to OneDrive.'}
+        </span>
+      </div>
+      {tailorError && <p role="alert" className="text-[13px]" style={{ color: '#A8743B' }}>{tailorError}</p>}
+      {tailored && <TailorReport result={tailored} />}
+
       <div className="grid grid-cols-2 gap-3">
         <Field label="Company">
           <TextInput defaultValue={app.company} onBlur={e => patch({ company: e.target.value })} />
@@ -508,24 +524,7 @@ function OverviewTab({
           >
             Notes
           </span>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={generateBio} disabled={generatingBio}>
-              <span className="flex items-center gap-1.5">
-                <Sparkles size={12} /> {generatingBio ? 'Generating…' : 'Generate bio'}
-              </span>
-            </Button>
-            <Button onClick={() => setTailoring(t => !t)} title="Make a resume for this posting from About Me">
-              <span className="flex items-center gap-1.5">
-                <FileText size={12} /> Tailor
-              </span>
-            </Button>
-          </div>
         </div>
-        {tailoring && (
-          <div className="my-2">
-            <TailorPanel app={app} onDone={onTailored} onClose={() => setTailoring(false)} />
-          </div>
-        )}
         <TextArea
           key={notesVersion}
           defaultValue={app.notes ?? ''}
@@ -533,6 +532,8 @@ function OverviewTab({
           style={{ minHeight: 120 }}
         />
       </div>
+
+      <CardProjectIdeas applicationId={app.id} reloadKey={ideasVersion} />
 
       <div className="flex justify-end pt-2" style={{ borderTop: '1px solid var(--iven-grid)' }}>
         <Button variant="danger" onClick={handleDelete}>
@@ -840,10 +841,6 @@ function DocumentsTab({ applicationId }: { applicationId: string }) {
       window.open(doc.external_url, '_blank')
       return
     }
-    if (doc.file_url?.includes('/tailored/') && !doc.file_url.endsWith('.pdf')) {
-      await downloadDocument(doc)
-      return
-    }
     if (doc.file_url) {
       const { data } = await supabase.storage
         .from('internship-docs')
@@ -916,6 +913,11 @@ function DocumentsTab({ applicationId }: { applicationId: string }) {
           <button onClick={() => openDoc(d)} className="flex-1 text-left flex items-center gap-2" style={{ color: 'var(--iven-text)' }}>
             <Pill>{d.type === 'cover_letter' ? 'Cover' : d.type === 'resume' ? 'Resume' : 'Doc'}</Pill>
             <span className="text-[13px]">{d.label}</span>
+            {d.file_url?.includes('/tailored/') && (
+              <span className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>
+                {d.synced_at ? 'In OneDrive' : 'On its way to OneDrive'}
+              </span>
+            )}
             <ExternalLink size={12} style={{ color: 'var(--iven-muted)' }} />
           </button>
           <button onClick={() => remove(d)} style={{ color: 'var(--iven-muted)' }} title="Delete">

@@ -4,6 +4,8 @@ import {
   MIN_POSTING_CHARS,
   UNREAD_FLAG,
   extractPostingText,
+  greenhouseApiUrl,
+  oracleApiUrl,
   htmlToText,
   linkedinGuestUrl,
   readEligibility,
@@ -21,6 +23,23 @@ async function workdayText(url: string): Promise<string | null> {
   return typeof html === 'string' ? htmlToText(html) : null
 }
 
+async function boardJson(url: string | null): Promise<unknown> {
+  const page = url ? await fetchPublic(url, { accept: 'application/json' }) : null
+  return page ? JSON.parse(page.body) : null
+}
+
+async function embeddedBoardText(address: string, html: string): Promise<string | null> {
+  const job = (await boardJson(greenhouseApiUrl(address, html))) as { content?: string } | null
+  if (job?.content) return htmlToText(htmlToText(job.content))
+  const oracle = (await boardJson(oracleApiUrl(address, html))) as { items?: Record<string, unknown>[] } | null
+  const item = oracle?.items?.[0]
+  if (!item) return null
+  return ['ExternalDescriptionStr', 'ExternalResponsibilitiesStr', 'ExternalQualificationsStr', 'CorporateDescriptionStr']
+    .map(k => (typeof item[k] === 'string' ? htmlToText(item[k] as string) : ''))
+    .filter(Boolean)
+    .join('\n\n')
+}
+
 /** Plain text of a posting, or null when the site won't give it to a server. */
 export async function fetchPostingText(jobUrl: string): Promise<string | null> {
   try {
@@ -30,7 +49,8 @@ export async function fetchPostingText(jobUrl: string): Promise<string | null> {
     if (!page) return null
     // Feed links (go.vansh.nyc) land on the real board only after redirects.
     const moved = page.url !== jobUrl ? await workdayText(page.url) : null
-    const text = moved ?? extractPostingText(page.body)
+    const board = moved ? null : await embeddedBoardText(page.url, page.body).catch(() => null)
+    const text = moved ?? (board && board.length >= MIN_POSTING_CHARS ? board : extractPostingText(page.body))
     return text.length >= MIN_POSTING_CHARS ? text.slice(0, MAX_POSTING_CHARS) : null
   } catch {
     return null

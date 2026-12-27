@@ -219,6 +219,7 @@ export interface InternshipDocument {
   /** Waiting to be copied to OneDrive while set. */
   sync_token: string | null
   synced_at: string | null
+  replaces_synced: boolean
   created_at: string
 }
 
@@ -229,11 +230,31 @@ export interface InternshipProfile {
   updated_at: string
 }
 
+export interface ProjectIdea {
+  id: string
+  title: string
+  skills: string[]
+  /** Estimated build time, 35 days at most. */
+  build_days: number
+  /** Targets to hit while building it, not results. */
+  objectives: string[]
+  status: 'idea' | 'building' | 'done' | 'dismissed'
+  created_at: string
+  done_at: string | null
+  application_ids: string[]
+  /** Unapplied postings that ask for at least two of its skills. */
+  helps: number
+}
+
 export interface TailorResult {
-  documents: InternshipDocument[]
-  track: 'engineering' | 'sales'
-  /** Null when no PDF could be made to count. */
-  pages: number | null
+  document: InternshipDocument
+  track: 'engineering' | 'consulting' | 'sales'
+  /** The card's notes with the company summary merged in. */
+  notes: string
+  /** Set when the card's own link was blocked and a copy of the posting was used. */
+  posting_copy_url: string | null
+  onedrive: 'sent' | 'not_connected' | 'failed'
+  ideas: number
   matched: string[]
   gaps: string[]
   removed: string[]

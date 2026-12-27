@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractPostingText, htmlToText, isLikelyIneligible, linkedinGuestUrl, readEligibility, workdayApiUrl } from './posting-text'
+import { extractPostingText, greenhouseApiUrl, oracleApiUrl, htmlToText, isLikelyIneligible, linkedinGuestUrl, readEligibility, workdayApiUrl } from './posting-text'
 
 describe('htmlToText', () => {
   it('keeps list items on their own lines and drops scripts', () => {
@@ -31,6 +31,17 @@ describe('job board addresses', () => {
     )
     expect(workdayApiUrl('https://acme.com/job/1')).toBeNull()
   })
+  it('finds the Greenhouse board behind a company page', () => {
+    const html = '<script src="https://boards.greenhouse.io/embed/job_board/js?for=acme5"></script>'
+    expect(greenhouseApiUrl('https://acme.com/job?gh_jid=616', html)).toBe('https://boards-api.greenhouse.io/v1/boards/acme5/jobs/616')
+    expect(greenhouseApiUrl('https://acme.com/job/1', html)).toBeNull()
+  })
+  it('finds Oracle Recruiting behind a company page', () => {
+    const html = '<link href="https://eeho.fa.us2.oraclecloud.com:443/x?siteNumber=CX_45001">'
+    expect(oracleApiUrl('https://careers.oracle.com/en/sites/jobsearch/job/345687', html)).toContain(
+      'eeho.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails?expand=all&onlyData=true&finder=ById;Id=%22345687%22,siteNumber=CX_45001'
+    )
+  })
   it('maps LinkedIn postings to the logged-out copy', () => {
     expect(linkedinGuestUrl('https://www.linkedin.com/jobs/view/intern-at-acme-4012345678/?trk=1')).toMatch(/jobPosting\/4012345678$/)
   })
@@ -42,8 +53,8 @@ describe('readEligibility', () => {
     ['US citizenship is required for this role', ['citizen']],
     ['Ability to obtain a security clearance', ['citizen']],
     ['We welcome applicants regardless of citizenship.', []],
-    ['Minimum GPA of 3.0 on a 4.0 scale', ['gpa:3.0']],
-    ['A 3.5/4.0 cumulative GPA', ['gpa:3.5']],
+    ['Minimum GPA of 3.0 on a 4.0 scale', []],
+    ['A 3.5/4.0 cumulative GPA', []],
     ['GPA of 3.5 preferred', []],
     ['You are a rising senior studying engineering', ['upperclass']],
     ['Open to juniors and seniors', ['upperclass']],
@@ -61,7 +72,7 @@ describe('readEligibility', () => {
     expect(readEligibility(text)).toEqual(flags)
   })
   it('treats only class-year rules as blocking', () => {
-    expect(isLikelyIneligible(['citizen', 'gpa:3.0'])).toBe(false)
+    expect(isLikelyIneligible(['citizen'])).toBe(false)
     expect(isLikelyIneligible(['grad_date:2028'])).toBe(true)
   })
 })
