@@ -15,7 +15,7 @@ async function call(init?: RequestInit): Promise<ProjectIdea[]> {
   return data.ideas
 }
 
-function useIdeas(reloadKey = 0) {
+function useIdeas(reloadKey = '') {
   const [ideas, setIdeas] = useState<ProjectIdea[] | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -32,7 +32,7 @@ function useIdeas(reloadKey = 0) {
 }
 
 /** The ideas Tailor put on one card. */
-export function CardProjectIdeas({ applicationId, reloadKey }: { applicationId: string; reloadKey: number }) {
+export function CardProjectIdeas({ applicationId, reloadKey }: { applicationId: string; reloadKey: string }) {
   const { ideas, change } = useIdeas(reloadKey)
   const mine = (ideas ?? []).filter(i => i.application_ids.includes(applicationId))
   if (!mine.length) return null

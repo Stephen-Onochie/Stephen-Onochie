@@ -6,6 +6,7 @@ import type { AboutMe } from './about-me'
 import type { CompanyBio } from './notes'
 import { IDEAS_PER_CARD, MAX_BUILD_DAYS, OBJECTIVES_PER_IDEA, type IdeaDraft } from './project-ideas'
 import type { ResumeDraft, ResumeTrack } from './resume'
+import { draftStage, type TailorStage } from './tailor-progress'
 
 const draftSchema = z.object({
   track: z.enum(['engineering', 'consulting', 'sales']),
@@ -70,6 +71,7 @@ export async function draftResume(input: {
   posting: string
   existingIdeas: string[]
   builtFromIdeas: string[]
+  onStage: (stage: TailorStage) => void
 }): Promise<TailorDraft> {
   const { about } = input
   const data = {
@@ -81,7 +83,7 @@ export async function draftResume(input: {
     entries: about.entries,
   }
   const attr = (s: string) => s.replace(/"/g, "'")
-  const response = await claudeClient().beta.messages.parse({
+  const run = claudeClient().beta.messages.stream({
     model: CLAUDE_MODEL,
     max_tokens: 16000,
     ...FALLBACK_PARAMS,
@@ -99,6 +101,12 @@ export async function draftResume(input: {
       },
     ],
   })
+  let stage: TailorStage = 'matching'
+  run.on('text', (_, written) => {
+    const next = draftStage(written)
+    if (next !== stage) input.onStage((stage = next))
+  })
+  const response = await run.finalMessage()
   if (response.stop_reason === 'refusal') throw new ClaudeRefusalError('Claude declined to write this resume')
   const out = response.parsed_output
   if (!out) throw new Error('Claude returned no resume. Try again.')

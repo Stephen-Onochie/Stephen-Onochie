@@ -57,7 +57,8 @@ import { easternDateStr, easternMidnight } from '@/lib/dates'
 import { daysSinceScraped, isExpired } from '@/lib/internship/expiry'
 import { flagLabel } from '@/lib/internship/posting-text'
 import { referralAsk } from '@/lib/internship/queue'
-import TailorReport, { requestTailor } from './TailorPanel'
+import { startTailor, useTailorJob } from '@/lib/internship/tailor-jobs'
+import TailorReport, { TailorProgress } from './TailorPanel'
 import { CardProjectIdeas } from './ProjectIdeas'
 import { Button, Field, TextInput, TextArea, Select, LaneBadge, Pill } from './ui'
 
@@ -281,35 +282,17 @@ function OverviewTab({
   onTailored: (result: TailorResult) => void
 }) {
   const supabase = createClient()
-  const [tailoring, setTailoring] = useState(false)
-  const [tailored, setTailored] = useState<TailorResult | null>(null)
-  const [tailorError, setTailorError] = useState('')
-  const [ideasVersion, setIdeasVersion] = useState(0)
+  const job = useTailorJob(app.id)
+  const tailoring = !!job?.running
+  const tailored = job?.result ?? null
   const [ask, setAsk] = useState<string | null>(null)
   const [askCopied, setAskCopied] = useState(false)
-  const [notesVersion, setNotesVersion] = useState(0)
 
   async function handleDelete() {
     if (!confirm(`Delete ${app.company} — ${app.role_title}? This cannot be undone.`)) return
     await deleteApplication(supabase, app.id)
     onDeleted(app.id)
     onClose()
-  }
-
-  async function tailor() {
-    setTailoring(true)
-    setTailorError('')
-    try {
-      const result = await requestTailor(app.id)
-      setTailored(result)
-      onTailored(result)
-      setNotesVersion(v => v + 1) // remount TextArea so the new notes show
-      setIdeasVersion(v => v + 1)
-    } catch (e) {
-      setTailorError(e instanceof Error ? e.message : 'The resume failed. Try again.')
-    } finally {
-      setTailoring(false)
-    }
   }
 
   function toDatetimeLocal(iso: string | null): string {
@@ -322,7 +305,7 @@ function OverviewTab({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={tailor} disabled={tailoring}>
+        <Button onClick={() => startTailor(app.id, onTailored)} disabled={tailoring}>
           <span className="flex items-center gap-1.5">
             <FileText size={12} /> {tailoring ? 'Tailoring…' : app.resume_version === 'tailored' ? 'Tailor again' : 'Tailor'}
           </span>
@@ -332,14 +315,20 @@ function OverviewTab({
             Open the application <ExternalLink size={12} />
           </a>
         )}
-        <span role="status" className="basis-full text-[13px]" style={{ color: 'var(--iven-muted)' }}>
-          {tailoring
-            ? 'Reading the posting and writing your resume. This takes a minute or two; keep this card open.'
-            : !tailored && 'Reads the posting, fills in Notes and saves a one-page PDF to OneDrive.'}
-        </span>
+        {!job && (
+          <span className="basis-full text-[13px]" style={{ color: 'var(--iven-muted)' }}>
+            Reads the posting, fills in Notes and saves a one-page PDF to OneDrive.
+          </span>
+        )}
       </div>
-      {tailorError && <p role="alert" className="text-[13px]" style={{ color: '#A8743B' }}>{tailorError}</p>}
-      {tailored && <TailorReport result={tailored} />}
+      {job?.running && (
+        <div>
+          <TailorProgress stage={job.stage} since={job.stageAt} />
+          <p className="mt-1.5 text-[13px]" style={{ color: 'var(--iven-muted)' }}>You can close this card. It keeps going while this page is open.</p>
+        </div>
+      )}
+      {job?.error && <p role="alert" className="text-[13px]" style={{ color: '#A8743B' }}>{job.error}</p>}
+      {job && tailored && <TailorReport result={tailored} since={job.stageAt} />}
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Company">
@@ -526,14 +515,14 @@ function OverviewTab({
           </span>
         </div>
         <TextArea
-          key={notesVersion}
+          key={tailored && app.notes === tailored.notes ? tailored.document.id : 'notes'} // uncontrolled: remounts once Tailor's notes arrive
           defaultValue={app.notes ?? ''}
           onBlur={e => patch({ notes: e.target.value || null })}
           style={{ minHeight: 120 }}
         />
       </div>
 
-      <CardProjectIdeas applicationId={app.id} reloadKey={ideasVersion} />
+      <CardProjectIdeas applicationId={app.id} reloadKey={tailored?.document.id ?? ''} />
 
       <div className="flex justify-end pt-2" style={{ borderTop: '1px solid var(--iven-grid)' }}>
         <Button variant="danger" onClick={handleDelete}>
