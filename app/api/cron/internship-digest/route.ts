@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { buildDigest } from '@/lib/internship/digest'
-import { fetchApplications } from '@/lib/internship/supabase'
+import { fetchApplications, fetchResponses } from '@/lib/internship/supabase'
 import type {
   Contact,
   Interview,
@@ -54,12 +54,13 @@ export async function GET(request: Request) {
     const to = s.digest_email
     if (!to) continue
 
-    const [apps, contacts, interviews, tasks, goals] = await Promise.all([
+    const [apps, contacts, interviews, tasks, goals, responses] = await Promise.all([
       fetchApplications(supabase, s.user_id),
       supabase.from('internship_contacts').select('*').eq('user_id', s.user_id),
       supabase.from('internship_interviews').select('*').eq('user_id', s.user_id),
       supabase.from('internship_tasks').select('*').eq('user_id', s.user_id),
       supabase.from('internship_weekly_goals').select('*').eq('user_id', s.user_id),
+      fetchResponses(supabase, s.user_id),
     ])
 
     const digest = buildDigest({
@@ -69,6 +70,7 @@ export async function GET(request: Request) {
       tasks: (tasks.data as Task[]) ?? [],
       weeklyGoals: (goals.data as WeeklyGoal[]) ?? [],
       expiryDays: s.expiry_days,
+      responses,
     }, s.user_id)
 
     await resend.emails.send({

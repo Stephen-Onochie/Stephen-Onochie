@@ -27,6 +27,7 @@
     "d3-force": "^3.0.1",
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",
+    "docx": "^9.21.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.460.0",
     "mcp-handler": "^1.1.0",

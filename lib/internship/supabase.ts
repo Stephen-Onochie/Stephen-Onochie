@@ -15,6 +15,8 @@ import type {
   PipelineState,
   FocusArea,
   Target,
+  InternshipProfile,
+  EmailResponse,
 } from '@/types/internship'
 
 async function requireUserId(supabase: SupabaseClient): Promise<string> {
@@ -86,7 +88,11 @@ export const APPLIED_OR_LATER: Stage[] = ['applied', 'oa', 'interview', 'offer']
 /** Stage patch that also stamps applied_at the first time a card reaches
  *  applied or beyond (a card can jump straight from wishlist to OA). */
 export function stageChangePatch(app: Application, toStage: Stage): Partial<Application> {
-  const patch: Partial<Application> = { stage: toStage }
+  const patch: Partial<Application> = {
+    stage: toStage,
+    // The database trigger owns this; sent along so the page shows it right away.
+    closed_from: toStage === 'closed' ? (app.stage === 'closed' ? app.closed_from : app.stage) : null,
+  }
   if (APPLIED_OR_LATER.includes(toStage) && !app.applied_at) {
     patch.applied_at = new Date().toISOString()
   }
@@ -494,4 +500,56 @@ export async function updateTarget(
 export async function deleteTarget(supabase: SupabaseClient, id: string): Promise<void> {
   const { error } = await supabase.from('internship_targets').delete().eq('id', id)
   if (error) throw error
+}
+
+// ── About Me ────────────────────────────────────────────────────────────────
+export async function fetchProfile(supabase: SupabaseClient): Promise<InternshipProfile | null> {
+  const { data, error } = await supabase.from('internship_profile').select('*').maybeSingle()
+  if (error) throw error
+  return data as InternshipProfile | null
+}
+
+export async function saveProfile(
+  supabase: SupabaseClient,
+  content: string,
+  previous: string | null
+): Promise<InternshipProfile> {
+  const userId = await requireUserId(supabase)
+  const { data, error } = await supabase
+    .from('internship_profile')
+    .upsert({ user_id: userId, content, previous_content: previous, updated_at: new Date().toISOString() })
+    .select('*')
+    .single()
+  if (error) throw error
+  return data as InternshipProfile
+}
+
+// ── Email responses ─────────────────────────────────────────────────────────
+const RESPONSES_SHOWN = 200
+
+export async function fetchResponses(supabase: SupabaseClient, userId?: string): Promise<EmailResponse[]> {
+  let query = supabase
+    .from('internship_responses')
+    .select('*')
+    .order('received_at', { ascending: false })
+    .limit(RESPONSES_SHOWN)
+  if (userId) query = query.eq('user_id', userId)
+  const { data, error } = await query
+  if (error) throw error
+  return (data as EmailResponse[]) ?? []
+}
+
+export async function applyResponse(supabase: SupabaseClient, id: string, applicationId: string): Promise<void> {
+  const { error } = await supabase.rpc('internship_apply_response', { p_id: id, p_application_id: applicationId })
+  if (error) throw new Error(error.message)
+}
+
+export async function undoResponse(supabase: SupabaseClient, id: string): Promise<void> {
+  const { error } = await supabase.rpc('internship_undo_response', { p_id: id })
+  if (error) throw new Error(error.message)
+}
+
+export async function dismissResponse(supabase: SupabaseClient, id: string): Promise<void> {
+  const { error } = await supabase.from('internship_responses').update({ status: 'dismissed' }).eq('id', id)
+  if (error) throw new Error(error.message)
 }

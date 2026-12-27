@@ -1,4 +1,4 @@
-import type { Application, Contact, Interview } from '@/types/internship'
+import type { Application, Contact, EmailResponse, Interview } from '@/types/internship'
 import {
   INTERVIEW_TYPE_LABELS,
   LANE_LABELS,
@@ -57,7 +57,26 @@ function lane1Pounce(data: ReminderData, now: Date): Application[] {
     .sort((a, b) => new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime())
 }
 
-export function buildDigest(data: ReminderData, userId: string, now = new Date()): Digest {
+function answersLine(responses: EmailResponse[], now: Date): string {
+  const week = responses.filter(r => r.status !== 'dismissed' && daysUntil(r.received_at, now) > -7)
+  const count = (kind: EmailResponse['kind']) => week.filter(r => r.kind === kind).length
+  const parts = [
+    [count('interview'), 'interview'],
+    [count('assessment'), 'assessment'],
+    [count('offer'), 'offer'],
+    [count('rejection'), 'rejection'],
+  ] as const
+  const said = parts.filter(([n]) => n > 0).map(([n, word]) => `${n} ${word}${n === 1 ? '' : 's'}`)
+  const review = responses.filter(r => r.status === 'review').length
+  if (review) said.push(`${review} to review`)
+  return said.join(', ') || 'None'
+}
+
+export function buildDigest(
+  data: ReminderData & { responses?: EmailResponse[] },
+  userId: string,
+  now = new Date()
+): Digest {
   const wp = weeklyProgress(data, now)
   const tw = thisWeek(data, now)
   const stale = staleWishlist(data, now)
@@ -109,6 +128,7 @@ export function buildDigest(data: ReminderData, userId: string, now = new Date()
         ${row('Deadlines ≤14 days', String(tw.deadlines.length))}
         ${row('Overdue follow-ups', String(tw.overdueContacts.length))}
         ${row('Interviews this week', String(tw.interviews.length))}
+        ${row('Company answers this week', answersLine(data.responses ?? [], now))}
       </table>
     </div>
 

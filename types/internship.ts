@@ -14,6 +14,7 @@ export type Stage = 'wishlist' | 'applied' | 'oa' | 'interview' | 'offer' | 'clo
 export type ClosedReason = 'rejected' | 'withdrawn' | 'ghosted' | 'accepted_other'
 export type Priority = 'high' | 'medium' | 'low'
 export type ReferralStatus = 'none' | 'seeking' | 'secured'
+export type ResumeVersion = 'compe' | 'data' | 'sales' | 'tailored' | 'other'
 export type CreatedVia = 'manual' | 'ingestion'
 
 export type AtsPlatform = 'greenhouse' | 'lever' | 'ashby'
@@ -96,6 +97,14 @@ export const REFERRAL_LABELS: Record<ReferralStatus, string> = {
   secured: 'Secured',
 }
 
+export const RESUME_VERSION_LABELS: Record<ResumeVersion, string> = {
+  tailored: 'Tailored',
+  compe: 'CompE',
+  data: 'Data',
+  sales: 'Sales',
+  other: 'Other',
+}
+
 export const CONTACT_SOURCE_LABELS: Record<ContactSource, string> = {
   purdue: 'Purdue',
   nsbe: 'NSBE',
@@ -146,6 +155,13 @@ export interface Application {
   expiry_kept: boolean
   /** Cleared out of the Expired tab; kept only so the scan's dedupe still sees it. */
   expiry_cleared_at: string | null
+  /** Which resume went out with it. */
+  resume_version: ResumeVersion | null
+  /** Who may apply, read from the posting: `kind` or `kind:value` (posting-text.ts). */
+  eligibility_flags: string[]
+  eligibility_checked_at: string | null
+  /** The stage a closed card was in when it closed; set by a database trigger. */
+  closed_from: Exclude<Stage, 'closed'> | null
   created_at: string
   updated_at: string
 }
@@ -200,6 +216,49 @@ export interface InternshipDocument {
   file_url: string | null
   external_url: string | null
   type: DocumentType
+  /** Waiting to be copied to OneDrive while set. */
+  sync_token: string | null
+  synced_at: string | null
+  created_at: string
+}
+
+export interface InternshipProfile {
+  user_id: string
+  content: string
+  previous_content: string | null
+  updated_at: string
+}
+
+export interface TailorResult {
+  documents: InternshipDocument[]
+  track: 'engineering' | 'sales'
+  /** Null when no PDF could be made to count. */
+  pages: number | null
+  matched: string[]
+  gaps: string[]
+  removed: string[]
+  trimmed: number
+  eligibility_flags: string[]
+  eligibility_checked_at: string | null
+}
+
+export type ResponseKind = 'confirmation' | 'rejection' | 'assessment' | 'interview' | 'offer' | 'other'
+export type ResponseStatus = 'applied' | 'review' | 'no_change' | 'undone' | 'dismissed'
+
+/** One company email the scheduled scan found. */
+export interface EmailResponse {
+  id: string
+  user_id: string
+  message_id: string
+  company: string
+  role_title: string | null
+  kind: ResponseKind
+  summary: string
+  email_url: string | null
+  received_at: string
+  application_id: string | null
+  status: ResponseStatus
+  new_stage: Stage | null
   created_at: string
 }
 
@@ -229,6 +288,11 @@ export interface InternshipSettings {
   digest_email: string | null
   /** Days a scraped wishlist card may sit unapplied before it moves to Expired. */
   expiry_days: number
+  /** Printed on tailored resumes exactly as typed; blank leaves GPA off. */
+  resume_gpa_line: string
+  /** How many of each kind Today's 5 lines up. */
+  daily_engineering: number
+  daily_sales: number
   created_at: string
   updated_at: string
 }

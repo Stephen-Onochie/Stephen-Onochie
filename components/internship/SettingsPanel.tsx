@@ -34,6 +34,8 @@ export default function SettingsPanel({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [testState, setTestState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [testMsg, setTestMsg] = useState('')
+  const [gpaLine, setGpaLine] = useState(settings.resume_gpa_line)
+  const [mix, setMix] = useState({ daily_engineering: String(settings.daily_engineering), daily_sales: String(settings.daily_sales) })
   const [newWeek, setNewWeek] = useState('')
   const supabase = createClient()
 
@@ -71,6 +73,26 @@ export default function SettingsPanel({
     if (n === settings.expiry_days) return
     await updateSettings(supabase, { expiry_days: n })
     onSettingsChange({ ...settings, expiry_days: n })
+  }
+
+  async function saveGpaLine() {
+    const next = gpaLine.trim()
+    setGpaLine(next)
+    if (next === settings.resume_gpa_line) return
+    await updateSettings(supabase, { resume_gpa_line: next })
+    onSettingsChange({ ...settings, resume_gpa_line: next })
+  }
+
+  async function saveMix(key: 'daily_engineering' | 'daily_sales') {
+    const n = Math.round(Number(mix[key]))
+    if (!mix[key].trim() || !Number.isFinite(n) || n < 0 || n > 20) {
+      setMix(m => ({ ...m, [key]: String(settings[key]) }))
+      return
+    }
+    setMix(m => ({ ...m, [key]: String(n) }))
+    if (n === settings[key]) return
+    await updateSettings(supabase, { [key]: n })
+    onSettingsChange({ ...settings, [key]: n })
   }
 
   async function sendTest() {
@@ -210,6 +232,47 @@ export default function SettingsPanel({
         <div className="text-[12px] mt-2" style={{ color: 'var(--iven-muted)' }}>
           Counted from the day the scan found it. Applies to existing cards right away; applying or restoring keeps a
           card on the board.
+        </div>
+      </Section>
+
+      <Section title="Tailored Resume Settings">
+        <Field label="GPA line">
+          <TextInput
+            value={gpaLine}
+            maxLength={80}
+            onChange={e => setGpaLine(e.target.value)}
+            onBlur={saveGpaLine}
+            onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
+            placeholder="Leave blank to keep GPA off resumes"
+          />
+        </Field>
+        <div className="text-[12px] mt-2" style={{ color: 'var(--iven-muted)' }}>
+          Printed under Education exactly as you type it, for example &quot;Major GPA: 0.00/4.00&quot;. Say which GPA it is and
+          match your transcript, because employers check it. Everything else on the resume comes from the About Me tab.
+        </div>
+      </Section>
+
+      <Section title="Daily Applications">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {([['daily_engineering', 'engineering'], ['daily_sales', 'sales']] as const).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-3">
+              <span className="w-20">
+                <TextInput
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={mix[key]}
+                  onChange={e => setMix(m => ({ ...m, [key]: e.target.value }))}
+                  onBlur={() => saveMix(key)}
+                  onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
+                />
+              </span>
+              <span className="text-[13px]" style={{ color: 'var(--iven-text)' }}>{label} a day</span>
+            </label>
+          ))}
+        </div>
+        <div className="text-[12px] mt-2" style={{ color: 'var(--iven-muted)' }}>
+          What the Board lines up each day. If one kind runs short, the other fills in.
         </div>
       </Section>
 

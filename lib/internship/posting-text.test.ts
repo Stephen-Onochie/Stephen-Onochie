@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { extractPostingText, htmlToText, isLikelyIneligible, linkedinGuestUrl, readEligibility, workdayApiUrl } from './posting-text'
+
+describe('htmlToText', () => {
+  it('keeps list items on their own lines and drops scripts', () => {
+    expect(htmlToText('<p>Hi&nbsp;there</p><ul><li>One</li><li>Two &amp; three</li></ul><script>x()</script>')).toBe('Hi there\n\n- One\n\n- Two & three')
+  })
+  it('prefers the structured description, even when its HTML is escaped', () => {
+    const body = 'Build things. '.repeat(40)
+    const html = `<script type="application/ld+json">${JSON.stringify({ '@type': 'JobPosting', description: `&lt;p&gt;${body}&lt;/p&gt;` })}</script><body>Menu</body>`
+    expect(extractPostingText(html)).toBe(body.trim())
+  })
+})
+
+describe('job board addresses', () => {
+  it('maps Workday pages to their JSON', () => {
+    expect(workdayApiUrl('https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Austin/Intern_R1?source=x')).toBe(
+      'https://acme.wd5.myworkdayjobs.com/wday/cxs/acme/Careers/job/Austin/Intern_R1'
+    )
+    expect(workdayApiUrl('https://acme.com/job/1')).toBeNull()
+  })
+  it('maps LinkedIn postings to the logged-out copy', () => {
+    expect(linkedinGuestUrl('https://www.linkedin.com/jobs/view/intern-at-acme-4012345678/?trk=1')).toMatch(/jobPosting\/4012345678$/)
+  })
+})
+
+describe('readEligibility', () => {
+  const cases: [string, string[]][] = [
+    ['Must be a U.S. citizen.', ['citizen']],
+    ['US citizenship is required for this role', ['citizen']],
+    ['Ability to obtain a security clearance', ['citizen']],
+    ['We welcome applicants regardless of citizenship.', []],
+    ['Minimum GPA of 3.0 on a 4.0 scale', ['gpa:3.0']],
+    ['A 3.5/4.0 cumulative GPA', ['gpa:3.5']],
+    ['GPA of 3.5 preferred', []],
+    ['You are a rising senior studying engineering', ['upperclass']],
+    ['Open to juniors and seniors', ['upperclass']],
+    ['Open to sophomores, juniors and seniors', []],
+    ['You will work with senior engineers and junior developers', []],
+    ['Work for senior leaders', []],
+    ['Currently pursuing a Master’s or PhD in CS'.replace('’', "'"), ['grad_students']],
+    ["Pursuing a Bachelor's or Master's degree", []],
+    ['Graduating between December 2027 and June 2028', ['grad_date:2028']],
+    ['Expected graduation date of May 2029', []],
+    ['Expected graduation December 2027 or later', []],
+    ['Must return to school after the Summer 2027 internship before graduating', []],
+  ]
+  it.each(cases)('%s', (text, flags) => {
+    expect(readEligibility(text)).toEqual(flags)
+  })
+  it('treats only class-year rules as blocking', () => {
+    expect(isLikelyIneligible(['citizen', 'gpa:3.0'])).toBe(false)
+    expect(isLikelyIneligible(['grad_date:2028'])).toBe(true)
+  })
+})

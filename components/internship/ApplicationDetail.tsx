@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { X, Trash2, Plus, ExternalLink, Calendar, Flag, Sparkles } from 'lucide-react'
+import { X, Trash2, Plus, ExternalLink, Calendar, Flag, Sparkles, FileText, UserRound } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
   updateApplication,
@@ -37,8 +37,10 @@ import type {
   RoleType,
   Priority,
   ReferralStatus,
+  ResumeVersion,
   ClosedReason,
   FocusArea,
+  TailorResult,
 } from '@/types/internship'
 import {
   STAGE_LABELS,
@@ -47,11 +49,14 @@ import {
   ROLE_TYPE_LABELS,
   PRIORITY_LABELS,
   REFERRAL_LABELS,
+  RESUME_VERSION_LABELS,
   INTERVIEW_TYPE_LABELS,
 } from '@/types/internship'
 import { formatDateTime, formatShortDate, daysUntil } from '@/lib/internship/dates'
 import { easternDateStr, easternMidnight } from '@/lib/dates'
 import { daysSinceScraped, isExpired } from '@/lib/internship/expiry'
+import { flagLabel } from '@/lib/internship/posting-text'
+import TailorPanel, { downloadDocument } from './TailorPanel'
 import { Button, Field, TextInput, TextArea, Select, LaneBadge, Pill } from './ui'
 
 export interface RelatedCard {
@@ -97,6 +102,8 @@ export default function ApplicationDetail({
   expiryDays,
   related,
   onOpenRelated,
+  warm,
+  onMerge,
 }: {
   application: Application | null
   focusAreas: FocusArea[]
@@ -107,6 +114,9 @@ export default function ApplicationDetail({
   onDeleted: (id: string) => void
   related: RelatedCard[]
   onOpenRelated: (app: Application) => void
+  warm: Contact[]
+  /** Merges into the card by id: a resume can finish after its card was edited or closed. */
+  onMerge: (id: string, patch: Partial<Application>) => void
 }) {
   const [tab, setTab] = useState<TabKey>('overview')
   const [local, setLocal] = useState<Application | null>(application)
@@ -223,6 +233,14 @@ export default function ApplicationDetail({
                 onClose={() => onOpenChange(false)}
                 related={related}
                 onOpenRelated={onOpenRelated}
+                warm={warm}
+                onTailored={result =>
+                  onMerge(local.id, {
+                    resume_version: 'tailored',
+                    eligibility_flags: result.eligibility_flags,
+                    eligibility_checked_at: result.eligibility_checked_at,
+                  })
+                }
               />
             )}
             {tab === 'timeline' && <TimelineTab applicationId={local.id} />}
@@ -246,6 +264,8 @@ function OverviewTab({
   onClose,
   related,
   onOpenRelated,
+  warm,
+  onTailored,
 }: {
   app: Application
   focusAreas: FocusArea[]
@@ -254,9 +274,12 @@ function OverviewTab({
   onClose: () => void
   related: RelatedCard[]
   onOpenRelated: (app: Application) => void
+  warm: Contact[]
+  onTailored: (result: TailorResult) => void
 }) {
   const supabase = createClient()
   const [generatingBio, setGeneratingBio] = useState(false)
+  const [tailoring, setTailoring] = useState(false)
   const [notesVersion, setNotesVersion] = useState(0)
 
   async function handleDelete() {
@@ -362,6 +385,16 @@ function OverviewTab({
             options={Object.entries(REFERRAL_LABELS).map(([value, label]) => ({ value, label }))}
           />
         </Field>
+        <Field label="Resume Sent">
+          <Select
+            value={app.resume_version ?? ''}
+            onChange={v => patch({ resume_version: (v || null) as ResumeVersion | null })}
+            options={[
+              { value: '', label: 'Not set' },
+              ...Object.entries(RESUME_VERSION_LABELS).map(([value, label]) => ({ value, label })),
+            ]}
+          />
+        </Field>
         <Field label="Location">
           <TextInput defaultValue={app.location ?? ''} onBlur={e => patch({ location: e.target.value || null })} />
         </Field>
@@ -425,6 +458,19 @@ function OverviewTab({
         </span>
       </label>
 
+      {(warm.length > 0 || app.eligibility_flags.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--iven-text)' }}>
+          {warm.length > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <UserRound size={13} />
+              {app.referral_status === 'secured' ? 'Referral from' : 'You know'} {warm.map(c => c.name).join(', ')} here
+              {app.stage === 'wishlist' && app.referral_status !== 'secured' && '. Ask before you apply.'}
+            </span>
+          )}
+          {app.eligibility_flags.map(f => <Pill key={f} color="#A8743B">{flagLabel(f)}</Pill>)}
+        </div>
+      )}
+
       {related.length > 0 && <DuplicatesList related={related} onOpen={onOpenRelated} />}
 
       <div className="flex flex-col gap-1">
@@ -435,12 +481,24 @@ function OverviewTab({
           >
             Notes
           </span>
-          <Button variant="ghost" onClick={generateBio} disabled={generatingBio}>
-            <span className="flex items-center gap-1.5">
-              <Sparkles size={12} /> {generatingBio ? 'Generating…' : 'Generate bio'}
-            </span>
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" onClick={generateBio} disabled={generatingBio}>
+              <span className="flex items-center gap-1.5">
+                <Sparkles size={12} /> {generatingBio ? 'Generating…' : 'Generate bio'}
+              </span>
+            </Button>
+            <Button onClick={() => setTailoring(t => !t)} title="Make a resume for this posting from About Me">
+              <span className="flex items-center gap-1.5">
+                <FileText size={12} /> Tailor
+              </span>
+            </Button>
+          </div>
         </div>
+        {tailoring && (
+          <div className="my-2">
+            <TailorPanel app={app} onDone={onTailored} onClose={() => setTailoring(false)} />
+          </div>
+        )}
         <TextArea
           key={notesVersion}
           defaultValue={app.notes ?? ''}
@@ -753,6 +811,10 @@ function DocumentsTab({ applicationId }: { applicationId: string }) {
   async function openDoc(doc: InternshipDocument) {
     if (doc.external_url) {
       window.open(doc.external_url, '_blank')
+      return
+    }
+    if (doc.file_url?.includes('/tailored/') && !doc.file_url.endsWith('.pdf')) {
+      await downloadDocument(doc)
       return
     }
     if (doc.file_url) {

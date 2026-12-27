@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { Resend } from 'resend'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { checkPostings } from '@/lib/internship/posting'
 import { authorizeIngest } from '@/lib/internship/automation'
 import { dedupeKeys, computePriority } from '@/lib/internship/ingest'
 import { buildIngestEmail } from '@/lib/internship/ingest-email'
@@ -17,6 +18,7 @@ import type {
 } from '@/types/internship'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 const INSERT_CAP = 50
 // The routine may split one scan across several POSTs; the cap is per scan,
@@ -211,13 +213,19 @@ export async function POST(req: Request) {
 
   let inserted = 0
   if (rows.length > 0) {
-    const { error: insertErr } = await supabase
+    const { data: insertedRows, error: insertErr } = await supabase
       .from('internship_applications')
       .insert(rows)
+      .select('id, job_url')
     if (insertErr) {
       return NextResponse.json({ error: insertErr.message }, { status: 500 })
     }
     inserted = rows.length
+    // Reading 50 postings outlasts the routine's patience, so it runs after the
+    // answer is sent. Anything it misses is read when Today's 5 needs it.
+    after(async () => {
+      await checkPostings(supabase, userId, insertedRows ?? [], { concurrency: 8 }).catch(() => {})
+    })
     const keyRows = Array.from(new Set(toInsert.flatMap(c => dedupeKeys(c)))).map(key => ({ user_id: userId, key }))
     const { error: keyErr } = await supabase
       .from('internship_seen_keys')

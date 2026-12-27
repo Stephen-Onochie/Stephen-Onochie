@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createClient } from '@/lib/supabase/server'
 import { buildDigest } from '@/lib/internship/digest'
-import { fetchApplications } from '@/lib/internship/supabase'
+import { fetchApplications, fetchResponses } from '@/lib/internship/supabase'
 import type {
   Contact,
   Interview,
@@ -49,12 +49,13 @@ export async function POST() {
   }
   const from = process.env.INTERNSHIP_DIGEST_FROM ?? 'Internship Tracker <onboarding@resend.dev>'
 
-  const [apps, contacts, interviews, tasks, goals] = await Promise.all([
+  const [apps, contacts, interviews, tasks, goals, responses] = await Promise.all([
     fetchApplications(supabase, user.id),
     supabase.from('internship_contacts').select('*').eq('user_id', user.id),
     supabase.from('internship_interviews').select('*').eq('user_id', user.id),
     supabase.from('internship_tasks').select('*').eq('user_id', user.id),
     supabase.from('internship_weekly_goals').select('*').eq('user_id', user.id),
+    fetchResponses(supabase, user.id),
   ])
 
   const digest = buildDigest({
@@ -64,6 +65,7 @@ export async function POST() {
     tasks: (tasks.data as Task[]) ?? [],
     weeklyGoals: (goals.data as WeeklyGoal[]) ?? [],
     expiryDays: (settings as InternshipSettings).expiry_days,
+    responses,
   }, user.id)
 
   const resend = new Resend(apiKey)

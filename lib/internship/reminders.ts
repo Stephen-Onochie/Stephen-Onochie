@@ -120,14 +120,20 @@ export interface FunnelStats {
 }
 
 const STAGE_RANK: Record<string, number> = {
-  wishlist: 0, applied: 1, oa: 2, interview: 3, offer: 4, closed: 1,
+  wishlist: 0, applied: 1, oa: 2, interview: 3, offer: 4,
+}
+
+/** How far an application got. A closed one counts for the stage it closed from. */
+function reachedRank(a: Application): number {
+  if (a.stage !== 'closed') return STAGE_RANK[a.stage]
+  if (!a.applied_at) return 0
+  return Math.max(1, STAGE_RANK[a.closed_from ?? 'applied'])
 }
 
 export function funnel(data: ReminderData): FunnelStats {
   let reachedApplied = 0, reachedOA = 0, reachedInterview = 0, reachedOffer = 0
   for (const a of data.applications) {
-    // A closed app still counts as having been applied (it left wishlist).
-    const rank = a.stage === 'closed' ? (a.applied_at ? 1 : 0) : STAGE_RANK[a.stage]
+    const rank = reachedRank(a)
     if (rank >= 1) reachedApplied++
     if (rank >= 2) reachedOA++
     if (rank >= 3) reachedInterview++
@@ -163,6 +169,9 @@ export function allTimeTotals(applications: Application[]): AllTimeTotals {
   const rejected = applications.filter(
     a => a.stage === 'closed' && a.applied_at && a.closed_reason === 'rejected'
   ).length
+  const answered = applications.filter(
+    a => reachedRank(a) >= 2 || (reachedRank(a) === 1 && a.closed_reason === 'rejected')
+  ).length
   const pct = (n: number) => (f.reachedApplied ? Math.round((n / f.reachedApplied) * 100) : 0)
   return {
     sent: f.reachedApplied,
@@ -171,9 +180,32 @@ export function allTimeTotals(applications: Application[]): AllTimeTotals {
     reachedInterview: f.reachedInterview,
     offers: f.reachedOffer,
     rejected,
-    responseRate: pct(f.reachedOA + rejected),
+    responseRate: pct(answered),
     interviewRate: pct(f.reachedInterview),
   }
+}
+
+export interface BreakdownRow {
+  key: string
+  sent: number
+  answered: number
+  interviews: number
+}
+
+/** Sent applications grouped by `keyOf`, biggest group first. */
+export function breakdown(applications: Application[], keyOf: (a: Application) => string): BreakdownRow[] {
+  const rows = new Map<string, BreakdownRow>()
+  for (const a of applications) {
+    const rank = reachedRank(a)
+    if (rank < 1) continue
+    const key = keyOf(a)
+    const row = rows.get(key) ?? { key, sent: 0, answered: 0, interviews: 0 }
+    row.sent++
+    if (rank >= 2 || a.closed_reason === 'rejected') row.answered++
+    if (rank >= 3) row.interviews++
+    rows.set(key, row)
+  }
+  return Array.from(rows.values()).sort((a, b) => b.sent - a.sent)
 }
 
 /** Pipeline key for an application: its focus area id, or 'core' for none. */

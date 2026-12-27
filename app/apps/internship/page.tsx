@@ -14,6 +14,7 @@ import {
   fetchSettings,
   fetchFocusAreas,
   fetchTargets,
+  fetchResponses,
   APPLIED_OR_LATER,
 } from '@/lib/internship/supabase'
 import type {
@@ -26,6 +27,7 @@ import type {
   FocusArea,
   Target,
   Stage,
+  EmailResponse,
 } from '@/types/internship'
 import Board from '@/components/internship/Board'
 import FilterBar, { EMPTY_FILTERS, type Filters } from '@/components/internship/FilterBar'
@@ -40,16 +42,23 @@ import SettingsPanel from '@/components/internship/SettingsPanel'
 import SourcesView from '@/components/internship/SourcesView'
 import ExpiredView from '@/components/internship/ExpiredView'
 import AutomationView from '@/components/internship/AutomationView'
+import AboutMeView from '@/components/internship/AboutMeView'
+import ResponsesView from '@/components/internship/ResponsesView'
+import TodayPanel from '@/components/internship/TodayPanel'
 import { Button } from '@/components/internship/ui'
 import ApplyTracker from '@/components/internship/ApplyTracker'
 import ApplyCelebration, { type CelebrationEvent } from '@/components/internship/ApplyCelebration'
 import { applyPace } from '@/lib/internship/reminders'
 import { isExpired, sortByPosted, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
+import { buildTodayQueue, warmContacts } from '@/lib/internship/queue'
+import type { PostingCheck } from '@/lib/internship/posting'
 import { findDuplicates, sortByDuplicateGroup } from '@/lib/internship/duplicates'
 
-type Tab = 'board' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
+type Tab = 'board' | 'about' | 'responses' | 'expired' | 'contacts' | 'interviews' | 'sources' | 'automation' | 'dashboard' | 'settings'
 const TABS: { key: Tab; label: string }[] = [
   { key: 'board', label: 'Board' },
+  { key: 'about', label: 'About Me' },
+  { key: 'responses', label: 'Responses' },
   { key: 'expired', label: 'Expired' },
   { key: 'contacts', label: 'Contacts' },
   { key: 'interviews', label: 'Interviews' },
@@ -58,6 +67,8 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'settings', label: 'Settings' },
 ]
+
+const NO_CONTACTS: Contact[] = []
 
 function InternshipTracker() {
   const searchParams = useSearchParams()
@@ -76,6 +87,7 @@ function InternshipTracker() {
   const [settings, setSettings] = useState<InternshipSettings | null>(null)
   const [focusAreas, setFocusAreas] = useState<FocusArea[]>([])
   const [targets, setTargets] = useState<Target[]>([])
+  const [responses, setResponses] = useState<EmailResponse[]>([])
 
   // Board UI state
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
@@ -96,7 +108,7 @@ function InternshipTracker() {
       data: { session },
     } = await supabase.auth.getSession()
     if (!session) return
-    const [apps, cts, ivs, tks, goals, st, areas, tgts] = await Promise.all([
+    const [apps, cts, ivs, tks, goals, st, areas, tgts, rsp] = await Promise.all([
       fetchApplications(supabase),
       fetchContacts(supabase),
       fetchInterviews(supabase),
@@ -105,6 +117,7 @@ function InternshipTracker() {
       fetchSettings(supabase),
       fetchFocusAreas(supabase),
       fetchTargets(supabase),
+      fetchResponses(supabase),
     ])
     setApplications(apps)
     setContacts(cts)
@@ -114,6 +127,7 @@ function InternshipTracker() {
     setSettings(st)
     setFocusAreas(areas)
     setTargets(tgts)
+    setResponses(rsp)
     setLoading(false)
   }, [])
 
@@ -171,6 +185,41 @@ function InternshipTracker() {
   // change when a filter hides its twin.
   const duplicates = useMemo(() => findDuplicates(active), [active])
 
+  const warm = useMemo(() => warmContacts(active, contacts), [active, contacts])
+  const salesAreas = useMemo(() => focusAreas.filter(f => /sales/i.test(f.name)), [focusAreas])
+  const today = useMemo(() => {
+    const byId = new Map(active.map(a => [a.id, a]))
+    const skipIds = new Set<string>()
+    duplicates.forEach((info, id) => {
+      if (info.relatedIds.slice(0, info.sameCount).some(other => byId.get(other)?.applied_at)) skipIds.add(id)
+    })
+    return buildTodayQueue({
+      apps: active,
+      contacts,
+      salesAreaIds: new Set(salesAreas.map(f => f.id)),
+      mix: { engineering: settings?.daily_engineering ?? 3, sales: settings?.daily_sales ?? 2 },
+      skipIds,
+    })
+  }, [active, contacts, duplicates, salesAreas, settings])
+
+  const applyChecks = useCallback((checks: PostingCheck[]) => {
+    const byId = new Map(checks.map(c => [c.id, c]))
+    setApplications(prev =>
+      prev.map(a => {
+        const c = byId.get(a.id)
+        return c ? { ...a, eligibility_flags: c.eligibility_flags, eligibility_checked_at: c.eligibility_checked_at } : a
+      })
+    )
+  }, [])
+
+  const reviewCount = useMemo(() => responses.filter(r => r.status === 'review').length, [responses])
+  const reloadResponses = useCallback(async () => {
+    const supabase = createClient()
+    const [apps, rsp] = await Promise.all([fetchApplications(supabase), fetchResponses(supabase)])
+    setApplications(apps)
+    setResponses(rsp)
+  }, [])
+
   const deferredSearch = useDeferredValue(search)
   const filtered = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase()
@@ -217,6 +266,11 @@ function InternshipTracker() {
     setContactDialogOpen(true)
   }
 
+  const mergeApp = useCallback((id: string, patch: Partial<Application>) => {
+    setApplications(prev => prev.map(a => (a.id === id ? { ...a, ...patch } : a)))
+    setDetailApp(prev => (prev?.id === id ? { ...prev, ...patch } : prev))
+  }, [])
+
   function patchApp(updated: Application) {
     setApplications(prev => prev.map(a => (a.id === updated.id ? updated : a)))
     setDetailApp(updated)
@@ -254,6 +308,9 @@ function InternshipTracker() {
             }}
           >
             {t.label}
+            {t.key === 'responses' && reviewCount > 0 && (
+              <span className="ml-1.5" style={{ color: '#A8743B' }}>{reviewCount}</span>
+            )}
             {t.key === 'expired' && expired.length > 0 && (
               <span className="ml-1.5" style={{ color: 'var(--iven-muted)' }}>{expired.length}</span>
             )}
@@ -275,6 +332,13 @@ function InternshipTracker() {
                 weeklyGoals={weeklyGoals}
                 expiryDays={expiryDays}
               />
+              <TodayPanel
+                queue={today}
+                warm={warm}
+                salesPaused={salesAreas.length > 0 && salesAreas.every(f => !f.active)}
+                onOpen={openApp}
+                onChecked={applyChecks}
+              />
               <FilterBar
                 filters={filters}
                 onChange={setFilters}
@@ -293,8 +357,20 @@ function InternshipTracker() {
                 view={view}
                 postedSort={filters.dupesOnly ? 'duplicates' : filters.sort}
                 duplicates={duplicates}
+                warm={warm}
               />
             </>
+          )}
+
+          {tab === 'about' && <AboutMeView />}
+
+          {tab === 'responses' && (
+            <ResponsesView
+              responses={responses}
+              applications={applications}
+              onReload={reloadResponses}
+              onOpenApp={openApp}
+            />
           )}
 
           {tab === 'expired' && (
@@ -385,6 +461,8 @@ function InternshipTracker() {
         onDeleted={id => setApplications(prev => prev.filter(a => a.id !== id))}
         related={detailRelated}
         onOpenRelated={openApp}
+        warm={(detailApp && warm.get(detailApp.id)) || NO_CONTACTS}
+        onMerge={mergeApp}
       />
       <ContactDialog
         contact={contactDialog}

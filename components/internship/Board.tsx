@@ -12,15 +12,16 @@ import {
   type DragStartEvent,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import { Calendar, Flag, ExternalLink, Radar } from 'lucide-react'
+import { Calendar, Flag, ExternalLink, Radar, UserRound } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { moveApplicationStage, stageChangePatch } from '@/lib/internship/supabase'
-import type { Application, Stage } from '@/types/internship'
+import type { Application, Contact, Stage } from '@/types/internship'
 import { STAGES, STAGE_LABELS } from '@/types/internship'
 import { daysUntil, formatShortDate } from '@/lib/internship/dates'
 import { daysSinceScraped, scrapedAgoLabel, hoursSincePosted, postedAgoLabel, type PostedSort } from '@/lib/internship/expiry'
 import { duplicateBadge, type DuplicateInfo } from '@/lib/internship/duplicates'
-import { LaneBadge, CityBadge, PriorityDot, ReferralPill, DupePill } from './ui'
+import { flagLabel, isLikelyIneligible } from '@/lib/internship/posting-text'
+import { Pill, LaneBadge, CityBadge, PriorityDot, ReferralPill, DupePill } from './ui'
 
 function Card({
   app,
@@ -30,11 +31,13 @@ function Card({
   dupeLabel,
   dupeTone,
   dupeTitle,
+  warmNames,
 }: {
   app: Application
   expiryDays: number
   onOpen: () => void
   dragging?: boolean
+  warmNames?: string
   dupeLabel?: string
   dupeTone?: string
   dupeTitle?: string
@@ -59,6 +62,16 @@ function Card({
           <CityBadge city={app.city_tag} />
           <ReferralPill status={app.referral_status} />
           <DupePill label={dupeLabel} tone={dupeTone} title={dupeTitle} />
+          {warmNames && (
+            <Pill color="#7C8C5A" title={`You know ${warmNames} here`}>
+              <UserRound size={9} className="inline mr-1" /> Warm
+            </Pill>
+          )}
+          {app.stage === 'wishlist' && isLikelyIneligible(app.eligibility_flags) && (
+            <Pill color="#A8743B" title={`The posting says: ${app.eligibility_flags.map(flagLabel).join(', ')}`}>
+              Check year
+            </Pill>
+          )}
         </div>
         <div className="flex items-center gap-1.5 flex-shrink-0">
           {!app.is_paid_confirmed && <Flag size={12} style={{ color: '#A8743B' }} />}
@@ -122,10 +135,12 @@ const DraggableCard = memo(function DraggableCard({
   dupeLabel,
   dupeTone,
   dupeTitle,
+  warmNames,
 }: {
   app: Application
   expiryDays: number
   onOpen: (a: Application) => void
+  warmNames?: string
   dupeLabel?: string
   dupeTone?: string
   dupeTitle?: string
@@ -134,7 +149,7 @@ const DraggableCard = memo(function DraggableCard({
   const open = useMemo(() => () => onOpen(app), [onOpen, app])
   return (
     <div ref={setNodeRef} {...listeners} {...attributes} style={{ opacity: isDragging ? 0.4 : 1 }}>
-      <MemoCard app={app} expiryDays={expiryDays} onOpen={open} dupeLabel={dupeLabel} dupeTone={dupeTone} dupeTitle={dupeTitle} />
+      <MemoCard app={app} expiryDays={expiryDays} onOpen={open} dupeLabel={dupeLabel} dupeTone={dupeTone} dupeTitle={dupeTitle} warmNames={warmNames} />
     </div>
   )
 })
@@ -145,12 +160,14 @@ function Column({
   expiryDays,
   onOpen,
   duplicates,
+  warm,
 }: {
   stage: Stage
   apps: Application[]
   expiryDays: number
   onOpen: (a: Application) => void
   duplicates: Map<string, DuplicateInfo>
+  warm: Map<string, Contact[]>
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage })
   const [limit, setLimit] = useState(COLUMN_PAGE)
@@ -185,6 +202,7 @@ function Column({
               dupeLabel={badge?.label}
               dupeTone={badge?.tone}
               dupeTitle={badge?.title}
+              warmNames={warm.get(a.id)?.map(c => c.name).join(', ')}
             />
           )
         })}
@@ -206,8 +224,10 @@ function Board({
   view,
   postedSort,
   duplicates,
+  warm,
 }: {
   applications: Application[]
+  warm: Map<string, Contact[]>
   expiryDays: number
   onChange: (apps: Application[]) => void
   onOpen: (a: Application) => void
@@ -271,7 +291,7 @@ function Board({
     <DndContext sensors={sensors} onDragStart={handleStart} onDragEnd={handleEnd}>
       <div className="flex gap-3 overflow-x-auto pb-4">
         {STAGES.map(stage => (
-          <Column key={stage} stage={stage} apps={byStage[stage]} expiryDays={expiryDays} onOpen={onOpen} duplicates={duplicates} />
+          <Column key={stage} stage={stage} apps={byStage[stage]} expiryDays={expiryDays} onOpen={onOpen} duplicates={duplicates} warm={warm} />
         ))}
       </div>
       <DragOverlay>
@@ -284,6 +304,7 @@ function Board({
             dupeLabel={activeBadge?.label}
             dupeTone={activeBadge?.tone}
             dupeTitle={activeBadge?.title}
+            warmNames={warm.get(activeApp.id)?.map(c => c.name).join(', ')}
           />
         )}
       </DragOverlay>

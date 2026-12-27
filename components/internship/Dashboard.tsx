@@ -8,6 +8,8 @@ import {
   CITY_LABELS,
   ROLE_TYPE_LABELS,
   INTERVIEW_TYPE_LABELS,
+  REFERRAL_LABELS,
+  RESUME_VERSION_LABELS,
 } from '@/types/internship'
 import {
   weeklyProgress,
@@ -18,6 +20,8 @@ import {
   weeklyHistory,
   allTimeTotals,
   pipelineOf,
+  breakdown,
+  type BreakdownRow,
   CORE_PIPELINE,
   type ReminderData,
   type WeeklyHistory,
@@ -153,6 +157,24 @@ export default function Dashboard({
         </Panel>
       )}
 
+      <Panel title="What's Getting Interviews">
+        <div className="grid gap-x-10 gap-y-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+          <RateTable
+            title="Resume sent"
+            rows={breakdown(scoped, a => (a.resume_version ? RESUME_VERSION_LABELS[a.resume_version] : 'Not set'))}
+          />
+          <RateTable
+            title="Referral"
+            rows={breakdown(scoped, a => (a.referral_status === 'none' ? 'No referral' : REFERRAL_LABELS[a.referral_status]))}
+          />
+          <RateTable title="Lane" rows={breakdown(scoped, a => LANE_LABELS[a.lane])} />
+        </div>
+        <div className="text-[12px] mt-4" style={{ color: 'var(--iven-muted)' }}>
+          Applications sent in each group, and the share that reached an interview. Under about 20 sent, one interview moves
+          the rate a lot, so read it as a hint. Set &quot;Resume Sent&quot; on a card if you didn&apos;t use Tailor.
+        </div>
+      </Panel>
+
       {traction && (
         <Banner color="#A8743B" icon={<TrendingDown size={16} />}>
           Low interview traction this late in the cycle. The fix is resume framing + Lane 3 outreach,
@@ -275,6 +297,31 @@ export default function Dashboard({
 function rate(num: number, den: number): number {
   if (den === 0) return 0
   return Math.round((num / den) * 100)
+}
+
+function RateTable({ title, rows }: { title: string; rows: BreakdownRow[] }) {
+  return (
+    <table className="w-full text-[13px] self-start" style={{ color: 'var(--iven-text)' }}>
+      <thead>
+        <tr className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>
+          <th className="text-left font-semibold pb-1.5">{title}</th>
+          <th className="text-right font-semibold pb-1.5">Sent</th>
+          <th className="text-right font-semibold pb-1.5">Answered</th>
+          <th className="text-right font-semibold pb-1.5">Interview</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.key} style={{ borderTop: '1px solid var(--iven-hair)' }}>
+            <td className="py-1.5">{r.key}</td>
+            <td className="py-1.5 text-right tabular-nums">{r.sent}</td>
+            <td className="py-1.5 text-right tabular-nums">{rate(r.answered, r.sent)}%</td>
+            <td className="py-1.5 text-right tabular-nums">{rate(r.interviews, r.sent)}%</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
 }
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
