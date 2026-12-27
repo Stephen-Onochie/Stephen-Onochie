@@ -45,6 +45,31 @@ function jobPostingDescription(html: string): string | null {
   return null
 }
 
+// Pages drawn by JavaScript (Apple, IBM and similar) ship the posting as JSON
+// inside a script, sometimes escaped twice. Longest pieces win, in page order.
+function embeddedDescription(html: string): string | null {
+  const scripts = Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi), m => m[1])
+  const field = /"(?:\w*description|\w*summary|\w*qualifications|\w*responsibilities|\w*requirements)"\s*:\s*"((?:\\.|[^"\\]){120,})"/gi
+  const found: string[] = []
+  for (const script of scripts) {
+    for (const source of [script, script.replace(/\\(["\\])/g, '$1')]) {
+      const parts = Array.from(source.matchAll(field), m => {
+        try {
+          return htmlToText(htmlToText(JSON.parse(`"${m[1]}"`)))
+        } catch {
+          return ''
+        }
+      }).filter(Boolean)
+      if (parts.length) {
+        found.push(...parts)
+        break
+      }
+    }
+  }
+  const text = Array.from(new Set(found)).join('\n\n')
+  return text.length >= MIN_POSTING_CHARS ? text : null
+}
+
 export function extractPostingText(html: string): string {
   const structured = jobPostingDescription(html)
   if (structured) {
@@ -54,7 +79,8 @@ export function extractPostingText(html: string): string {
     if (text.length >= MIN_POSTING_CHARS) return text
   }
   const main = html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? html.match(/<body\b[\s\S]*<\/body>/i)?.[0] ?? html
-  return htmlToText(main)
+  const visible = htmlToText(main)
+  return visible.length >= 1200 ? visible : embeddedDescription(html) ?? visible
 }
 
 /** Workday pages are empty shells; the text is in a JSON twin of the page. */
@@ -81,7 +107,8 @@ export function linkedinGuestUrl(address: string): string | null {
   return id ? `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${id}` : null
 }
 
-export type EligibilityFlag = 'citizen' | 'gpa' | 'upperclass' | 'grad_students' | 'grad_date'
+/** Stored when the site wouldn't give the posting up, so silence isn't read as "you qualify". */
+export const UNREAD_FLAG = 'unread'
 
 /** Flags that say a sophomore probably can't get this one, not just "check this". */
 export const BLOCKING_FLAGS = ['upperclass', 'grad_students', 'grad_date']
@@ -97,6 +124,7 @@ export function isLikelyIneligible(flags: string[] | null | undefined): boolean 
 export function flagLabel(flag: string): string {
   const [kind, value] = flag.split(':')
   switch (kind) {
+    case UNREAD_FLAG: return 'Read rules yourself'
     case 'citizen': return 'US citizens only'
     case 'gpa': return `GPA ${value}+`
     case 'upperclass': return 'Juniors and up'

@@ -12,6 +12,18 @@ describe('htmlToText', () => {
   })
 })
 
+describe('postings drawn by JavaScript', () => {
+  const duties = 'You will build firmware for sensors. '.repeat(12).trim()
+  it('reads a description held in script data, plain or double-escaped', () => {
+    const data = JSON.stringify({ title: 'Intern', jobDescription: `<p>${duties}</p>` })
+    expect(extractPostingText(`<body><div id="root"></div><script>window.d=${data}</script></body>`)).toBe(duties)
+    expect(extractPostingText(`<body><script>window.d=JSON.parse(${JSON.stringify(data)})</script></body>`)).toBe(duties)
+  })
+  it('does not block a posting nobody could read', () => {
+    expect(isLikelyIneligible(['unread'])).toBe(false)
+  })
+})
+
 describe('job board addresses', () => {
   it('maps Workday pages to their JSON', () => {
     expect(workdayApiUrl('https://acme.wd5.myworkdayjobs.com/en-US/Careers/job/Austin/Intern_R1?source=x')).toBe(

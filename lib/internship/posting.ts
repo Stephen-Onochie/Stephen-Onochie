@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { fetchPublic } from '@/lib/net/public-fetch'
 import {
   MIN_POSTING_CHARS,
+  UNREAD_FLAG,
   extractPostingText,
   htmlToText,
   linkedinGuestUrl,
@@ -51,7 +52,7 @@ export async function savePosting(
   pasted = false
 ): Promise<PostingCheck> {
   const checkedAt = new Date().toISOString()
-  const flags = text ? readEligibility(text) : []
+  const flags = text ? readEligibility(text) : [UNREAD_FLAG]
   if (text) {
     const { error } = await supabase
       .from('internship_postings')
