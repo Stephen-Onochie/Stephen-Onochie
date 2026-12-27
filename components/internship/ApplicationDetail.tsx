@@ -56,6 +56,7 @@ import { formatDateTime, formatShortDate, daysUntil } from '@/lib/internship/dat
 import { easternDateStr, easternMidnight } from '@/lib/dates'
 import { daysSinceScraped, isExpired } from '@/lib/internship/expiry'
 import { flagLabel } from '@/lib/internship/posting-text'
+import { referralAsk } from '@/lib/internship/queue'
 import TailorPanel, { downloadDocument } from './TailorPanel'
 import { Button, Field, TextInput, TextArea, Select, LaneBadge, Pill } from './ui'
 
@@ -280,6 +281,8 @@ function OverviewTab({
   const supabase = createClient()
   const [generatingBio, setGeneratingBio] = useState(false)
   const [tailoring, setTailoring] = useState(false)
+  const [ask, setAsk] = useState<string | null>(null)
+  const [askCopied, setAskCopied] = useState(false)
   const [notesVersion, setNotesVersion] = useState(0)
 
   async function handleDelete() {
@@ -467,7 +470,31 @@ function OverviewTab({
               {app.stage === 'wishlist' && app.referral_status !== 'secured' && '. Ask before you apply.'}
             </span>
           )}
+          {warm.length > 0 && app.referral_status !== 'secured' && (
+            <Button variant="ghost" onClick={() => setAsk(a => (a === null ? referralAsk(app, warm[0]) : null))}>
+              Draft referral ask
+            </Button>
+          )}
           {app.eligibility_flags.map(f => <Pill key={f} color="#A8743B">{flagLabel(f)}</Pill>)}
+        </div>
+      )}
+      {ask !== null && (
+        <div className="flex flex-col gap-2">
+          <TextArea aria-label="Referral message" value={ask} onChange={e => setAsk(e.target.value)} style={{ minHeight: 110 }} />
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={async () => {
+                await navigator.clipboard.writeText(ask)
+                setAskCopied(true)
+                if (app.referral_status === 'none') await patch({ referral_status: 'seeking' })
+              }}
+            >
+              {askCopied ? 'Copied' : 'Copy message'}
+            </Button>
+            <span className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>
+              You send it yourself. Copying marks the referral as Seeking.
+            </span>
+          </div>
         </div>
       )}
 

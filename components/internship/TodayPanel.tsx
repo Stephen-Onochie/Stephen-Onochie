@@ -7,7 +7,7 @@ import type { PostingCheck } from '@/lib/internship/posting'
 import { flagLabel } from '@/lib/internship/posting-text'
 import type { TodayQueue } from '@/lib/internship/queue'
 import { hoursSincePosted, postedAgoLabel } from '@/lib/internship/expiry'
-import { Pill } from './ui'
+import { Button, Pill } from './ui'
 
 const OPEN_KEY = 'internship-today-open'
 // Each round can knock picks out and bring in unread ones; stop there rather
@@ -22,12 +22,14 @@ function TodayPanel({
   salesPaused,
   onOpen,
   onChecked,
+  onApplied,
 }: {
   queue: TodayQueue
   warm: Map<string, Contact[]>
   salesPaused: boolean
   onOpen: (a: Application) => void
   onChecked: (checks: PostingCheck[]) => void
+  onApplied: (a: Application) => void
 }) {
   const [open, setOpen] = useState(() => {
     try {
@@ -129,6 +131,7 @@ function TodayPanel({
                         <ExternalLink size={16} />
                       </a>
                     )}
+                    <Button variant="ghost" onClick={() => onApplied(app)} title="Move this card to Applied">Applied</Button>
                   </li>
                 )
               })}

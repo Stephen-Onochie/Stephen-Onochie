@@ -16,6 +16,8 @@ import {
   fetchTargets,
   fetchResponses,
   APPLIED_OR_LATER,
+  moveApplicationStage,
+  stageChangePatch,
 } from '@/lib/internship/supabase'
 import type {
   Application,
@@ -266,6 +268,13 @@ function InternshipTracker() {
     setContactDialogOpen(true)
   }
 
+  const markApplied = useCallback((app: Application) => {
+    setApplications(prev => prev.map(a => (a.id === app.id ? { ...a, ...stageChangePatch(a, 'applied') } : a)))
+    moveApplicationStage(createClient(), app, 'applied').catch(() => {
+      setApplications(prev => prev.map(a => (a.id === app.id ? app : a)))
+    })
+  }, [])
+
   const mergeApp = useCallback((id: string, patch: Partial<Application>) => {
     setApplications(prev => prev.map(a => (a.id === id ? { ...a, ...patch } : a)))
     setDetailApp(prev => (prev?.id === id ? { ...prev, ...patch } : prev))
@@ -338,6 +347,7 @@ function InternshipTracker() {
                 salesPaused={salesAreas.length > 0 && salesAreas.every(f => !f.active)}
                 onOpen={openApp}
                 onChecked={applyChecks}
+                onApplied={markApplied}
               />
               <FilterBar
                 filters={filters}
