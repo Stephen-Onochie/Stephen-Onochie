@@ -16,7 +16,8 @@ Item fields: `message_id` (`gmail:<id>` or `outlook:<id>`), `company`, `role_tit
 ## Tailored resume copy (OneDrive)
 
 Tailor starts a separate task, "Tailored resume to OneDrive", through its API trigger; the twice-daily task retries what
-it missed. Both take `internship_documents` rows with a `sync_token` and a `.pdf` label, download
+it missed. It has to be a Claude Code task (chat tasks have no API trigger), and its cloud environment must allow
+`www.stephenonochie.com`. Both take `internship_documents` rows with a `sync_token` and a `.pdf` label, download
 `https://www.stephenonochie.com/api/internship/resume-file?t=<sync_token>`, upload to `Career/Tailored Resumes` under
 `label` (`replace` when `replaces_synced`, else `rename`), then set `sync_token = null, synced_at = now()` and
 `external_url` to the file's web link.

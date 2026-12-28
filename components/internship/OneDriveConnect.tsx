@@ -8,6 +8,7 @@ interface Status { connected: boolean; hint: string | null }
 export default function OneDriveConnect() {
   const [status, setStatus] = useState<Status | null>(null)
   const [editing, setEditing] = useState(false)
+  const [url, setUrl] = useState('')
   const [token, setToken] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -25,12 +26,13 @@ export default function OneDriveConnect() {
     const res = await fetch('/api/internship/onedrive', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ url, token }),
     }).catch(() => null)
     const data = await res?.json().catch(() => null)
     setBusy(false)
     if (!res?.ok || !data) return setError(data?.error ?? 'The connection dropped. Try again.')
     setStatus(data)
+    setUrl('')
     setToken('')
     setEditing(false)
   }
@@ -48,16 +50,19 @@ export default function OneDriveConnect() {
           <ol className="list-decimal pl-5 leading-relaxed" style={{ color: 'var(--iven-soft)' }}>
             <li>
               Open <a href="https://claude.ai/code/routines" target="_blank" rel="noreferrer" className="underline underline-offset-2">claude.ai/code/routines</a> and
-              edit &quot;Tailored resume to OneDrive&quot;.
+              open the &quot;Tailored resume to OneDrive&quot; task with the {'</>'} icon. One with a clock icon can&apos;t make a token.
             </li>
-            <li>Under Select a trigger, choose Add another trigger, then API, then Generate token.</li>
-            <li>Paste the token here. Claude shows it only once.</li>
+            <li>In the menu next to its name, choose Edit. Under Trigger, open API and copy the Fire URL.</li>
+            <li>Copy the token too. Claude shows it only once, when the task is created or when you press Generate token or Regenerate.</li>
           </ol>
+          <Field label="Fire URL">
+            <TextInput autoComplete="off" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://api.anthropic.com/v1/claude_code/routines/trig_…/fire" />
+          </Field>
           <Field label="Task token">
             <TextInput type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} placeholder="sk-ant-oat01-…" />
           </Field>
           <div className="flex gap-2">
-            <Button onClick={connect} disabled={busy || !token.trim()}>{busy ? 'Checking…' : 'Connect'}</Button>
+            <Button onClick={connect} disabled={busy || !url.trim() || !token.trim()}>{busy ? 'Checking…' : 'Connect'}</Button>
             {editing && <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}
           </div>
         </>
