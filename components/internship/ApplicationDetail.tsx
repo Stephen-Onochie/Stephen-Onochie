@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { X, Trash2, Plus, ExternalLink, Calendar, Flag, FileText, UserRound } from 'lucide-react'
+import { X, Trash2, Plus, ExternalLink, Calendar, Flag, FileText } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
   updateApplication,
@@ -56,10 +56,10 @@ import { formatDateTime, formatShortDate, daysUntil } from '@/lib/internship/dat
 import { easternDateStr, easternMidnight } from '@/lib/dates'
 import { daysSinceScraped, isExpired } from '@/lib/internship/expiry'
 import { flagLabel } from '@/lib/internship/posting-text'
-import { referralAsk } from '@/lib/internship/queue'
 import { startTailor, useTailorJob } from '@/lib/internship/tailor-jobs'
 import TailorReport, { TailorProgress } from './TailorPanel'
 import { CardProjectIdeas } from './ProjectIdeas'
+import ConnectionsSection from './ConnectionsSection'
 import { Button, Field, TextInput, TextArea, Select, LaneBadge, Pill } from './ui'
 
 export interface RelatedCard {
@@ -105,7 +105,8 @@ export default function ApplicationDetail({
   expiryDays,
   related,
   onOpenRelated,
-  warm,
+  people,
+  onContactSaved,
   onMerge,
 }: {
   application: Application | null
@@ -117,7 +118,9 @@ export default function ApplicationDetail({
   onDeleted: (id: string) => void
   related: RelatedCard[]
   onOpenRelated: (app: Application) => void
-  warm: Contact[]
+  /** Contacts at this company or linked to this card. */
+  people: Contact[]
+  onContactSaved: (c: Contact) => void
   /** Merges into the card by id: a resume can finish after its card was edited or closed. */
   onMerge: (id: string, patch: Partial<Application>) => void
 }) {
@@ -236,7 +239,8 @@ export default function ApplicationDetail({
                 onClose={() => onOpenChange(false)}
                 related={related}
                 onOpenRelated={onOpenRelated}
-                warm={warm}
+                people={people}
+                onContactSaved={onContactSaved}
                 onTailored={result =>
                   onMerge(local.id, {
                     resume_version: 'tailored',
@@ -248,7 +252,7 @@ export default function ApplicationDetail({
               />
             )}
             {tab === 'timeline' && <TimelineTab applicationId={local.id} />}
-            {tab === 'contacts' && <ContactsTab application={local} />}
+            {tab === 'contacts' && <ContactsTab application={local} onContactSaved={onContactSaved} />}
             {tab === 'interviews' && <InterviewsTab application={local} />}
             {tab === 'documents' && <DocumentsTab applicationId={local.id} />}
             {tab === 'tasks' && <TasksTab applicationId={local.id} />}
@@ -268,7 +272,8 @@ function OverviewTab({
   onClose,
   related,
   onOpenRelated,
-  warm,
+  people,
+  onContactSaved,
   onTailored,
 }: {
   app: Application
@@ -278,15 +283,14 @@ function OverviewTab({
   onClose: () => void
   related: RelatedCard[]
   onOpenRelated: (app: Application) => void
-  warm: Contact[]
+  people: Contact[]
+  onContactSaved: (c: Contact) => void
   onTailored: (result: TailorResult) => void
 }) {
   const supabase = createClient()
   const job = useTailorJob(app.id)
   const tailoring = !!job?.running
   const tailored = job?.result ?? null
-  const [ask, setAsk] = useState<string | null>(null)
-  const [askCopied, setAskCopied] = useState(false)
 
   async function handleDelete() {
     if (!confirm(`Delete ${app.company} — ${app.role_title}? This cannot be undone.`)) return
@@ -466,44 +470,20 @@ function OverviewTab({
         </span>
       </label>
 
-      {(warm.length > 0 || app.eligibility_flags.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2 text-[13px]" style={{ color: 'var(--iven-text)' }}>
-          {warm.length > 0 && (
-            <span className="inline-flex items-center gap-1.5">
-              <UserRound size={13} />
-              {app.referral_status === 'secured' ? 'Referral from' : 'You know'} {warm.map(c => c.name).join(', ')} here
-              {app.stage === 'wishlist' && app.referral_status !== 'secured' && '. Ask before you apply.'}
-            </span>
-          )}
-          {warm.length > 0 && app.referral_status !== 'secured' && (
-            <Button variant="ghost" onClick={() => setAsk(a => (a === null ? referralAsk(app, warm[0]) : null))}>
-              Draft referral ask
-            </Button>
-          )}
+      {app.eligibility_flags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
           {app.eligibility_flags.map(f => <Pill key={f} color="#A8743B">{flagLabel(f)}</Pill>)}
-        </div>
-      )}
-      {ask !== null && (
-        <div className="flex flex-col gap-2">
-          <TextArea aria-label="Referral message" value={ask} onChange={e => setAsk(e.target.value)} style={{ minHeight: 110 }} />
-          <div className="flex items-center gap-3">
-            <Button
-              onClick={async () => {
-                await navigator.clipboard.writeText(ask)
-                setAskCopied(true)
-                if (app.referral_status === 'none') await patch({ referral_status: 'seeking' })
-              }}
-            >
-              {askCopied ? 'Copied' : 'Copy message'}
-            </Button>
-            <span className="text-[12px]" style={{ color: 'var(--iven-muted)' }}>
-              You send it yourself. Copying marks the referral as Seeking.
-            </span>
-          </div>
         </div>
       )}
 
       {related.length > 0 && <DuplicatesList related={related} onOpen={onOpenRelated} />}
+
+      <ConnectionsSection
+        app={app}
+        people={people}
+        onSeeking={() => patch({ referral_status: 'seeking' })}
+        onContactSaved={onContactSaved}
+      />
 
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
@@ -612,7 +592,7 @@ function TimelineTab({ applicationId }: { applicationId: string }) {
 }
 
 // ── Contacts ────────────────────────────────────────────────────────────────
-function ContactsTab({ application }: { application: Application }) {
+function ContactsTab({ application, onContactSaved }: { application: Application; onContactSaved: (c: Contact) => void }) {
   const [contacts, setContacts] = useState<Contact[]>([])
   const supabase = createClient()
 
@@ -635,12 +615,16 @@ function ContactsTab({ application }: { application: Application }) {
 
   async function link(id: string) {
     await updateContact(supabase, id, { linked_application_id: application.id })
+    const linked = allContacts.find(c => c.id === id)
+    if (linked) onContactSaved({ ...linked, linked_application_id: application.id })
     setLinkOpen(false)
     load()
   }
 
   async function unlink(id: string) {
     await updateContact(supabase, id, { linked_application_id: null })
+    const unlinked = contacts.find(c => c.id === id)
+    if (unlinked) onContactSaved({ ...unlinked, linked_application_id: null })
     load()
   }
 

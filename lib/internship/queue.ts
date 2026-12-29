@@ -154,11 +154,3 @@ export function buildTodayQueue({
     ineligible,
   }
 }
-
-/** A referral ask for him to send himself. */
-export function referralAsk(app: Pick<Application, 'company' | 'role_title' | 'job_url'>, contact: Pick<Contact, 'name'>): string {
-  const first = contact.name.trim().split(/\s+/)[0]
-  return `Hi ${first}, hope you're doing well! I'm about to apply for the ${app.role_title} role at ${app.company}${
-    app.job_url ? ` (${app.job_url})` : ''
-  }. Would you be open to referring me, or pointing me to someone on the team I could talk to for 10 minutes? I can send my resume and a short blurb to make it easy. Thanks either way! - Stephen`
-}

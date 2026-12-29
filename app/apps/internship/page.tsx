@@ -54,6 +54,7 @@ import ApplyCelebration, { type CelebrationEvent } from '@/components/internship
 import { applyPace } from '@/lib/internship/reminders'
 import { isExpired, sortByPosted, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
 import { buildTodayQueue, warmContacts } from '@/lib/internship/queue'
+import { isHiddenNonUS } from '@/lib/internship/location'
 import type { PostingCheck } from '@/lib/internship/posting'
 import { findDuplicates, sortByDuplicateGroup } from '@/lib/internship/duplicates'
 
@@ -71,8 +72,6 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'dashboard', label: 'Dashboard' },
   { key: 'settings', label: 'Settings' },
 ]
-
-const NO_CONTACTS: Contact[] = []
 
 function InternshipTracker() {
   const searchParams = useSearchParams()
@@ -174,16 +173,18 @@ function InternshipTracker() {
   }, [applications, loading, pace])
 
   const expiryDays = settings?.expiry_days ?? DEFAULT_EXPIRY_DAYS
+  const usOnly = settings?.us_only ?? true
   const [active, expired] = useMemo(() => {
     const now = new Date()
     const live: Application[] = []
     const gone: Application[] = []
     for (const a of applications) {
+      if (isHiddenNonUS(a, usOnly)) continue
       if (!isExpired(a, expiryDays, now)) live.push(a)
       else if (!a.expiry_cleared_at) gone.push(a)
     }
     return [live, gone]
-  }, [applications, expiryDays])
+  }, [applications, expiryDays, usOnly])
 
   // Computed over every live card, not the filtered list, so a badge doesn't
   // change when a filter hides its twin.
@@ -262,6 +263,16 @@ function InternshipTracker() {
       return app ? [{ app, samePosting: i < info.sameCount }] : []
     })
   }, [detailOpen, detailApp, duplicates, applications])
+
+  const detailPeople = useMemo(() => {
+    if (!detailApp) return []
+    const atCompany = new Set(warmContacts([detailApp], contacts).get(detailApp.id)?.map(c => c.id))
+    return contacts.filter(c => atCompany.has(c.id) || c.linked_application_id === detailApp.id)
+  }, [detailApp, contacts])
+
+  const saveContact = useCallback((c: Contact) => {
+    setContacts(prev => (prev.some(x => x.id === c.id) ? prev.map(x => (x.id === c.id ? c : x)) : [c, ...prev]))
+  }, [])
 
   const areaOptions = useMemo(() => Object.fromEntries(focusAreas.map(f => [f.id, f.name])), [focusAreas])
 
@@ -475,7 +486,8 @@ function InternshipTracker() {
         onDeleted={id => setApplications(prev => prev.filter(a => a.id !== id))}
         related={detailRelated}
         onOpenRelated={openApp}
-        warm={(detailApp && warm.get(detailApp.id)) || NO_CONTACTS}
+        people={detailPeople}
+        onContactSaved={saveContact}
         onMerge={mergeApp}
       />
       <ContactDialog
@@ -483,9 +495,7 @@ function InternshipTracker() {
         open={contactDialogOpen}
         onOpenChange={setContactDialogOpen}
         applications={applications}
-        onSaved={c =>
-          setContacts(prev => (prev.some(x => x.id === c.id) ? prev.map(x => (x.id === c.id ? c : x)) : [c, ...prev]))
-        }
+        onSaved={saveContact}
         onDeleted={id => setContacts(prev => prev.filter(c => c.id !== id))}
       />
     </IvenModule>

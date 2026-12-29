@@ -314,6 +314,8 @@ export interface InternshipSettings {
   /** How many of each kind Today's 5 lines up. */
   daily_engineering: number
   daily_sales: number
+  /** Skip scanned postings outside the US, and hide any already on the board. */
+  us_only: boolean
   created_at: string
   updated_at: string
 }
@@ -405,6 +407,7 @@ export interface IngestRun {
   skipped_duplicates: number
   skipped_season: number
   skipped_stale: number
+  skipped_non_us: number
   capped: boolean
   pruned_expired: number
   failed_sources: string[]
@@ -431,6 +434,7 @@ export interface IngestResponse {
   skipped_duplicates: number
   skipped_season: number
   skipped_stale: number
+  skipped_non_us: number
   capped: boolean
   /** Expired scan cards deleted to keep only the newest 50. */
   pruned_expired: number

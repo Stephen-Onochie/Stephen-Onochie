@@ -39,6 +39,7 @@ export function buildIngestEmail(summary: IngestResponse, userId: string, runAt:
         ${stat('Duplicates skipped', String(summary.skipped_duplicates))}
         ${stat('Out-of-season skipped', String(summary.skipped_season))}
         ${stat('Older than a month skipped', String(summary.skipped_stale))}
+        ${stat('Outside the US skipped', String(summary.skipped_non_us))}
         ${stat('Lane 1 deadline alerts', String(summary.deadline_alerts))}
         ${summary.capped ? stat('Capped at 50', 'yes') : ''}
       </table>

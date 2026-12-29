@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { addDaysToDateStr, todayEastern } from '@/lib/dates'
+import { isHiddenNonUS } from '@/lib/internship/location'
+import type { Application } from '@/types/internship'
 import { buildAgenda, type AgendaData, type AgendaItem } from './build'
 
 // The browser relies on RLS; service-role callers must pass `userId`. A module
@@ -20,7 +22,7 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
     return error ? [] : ((data as T[]) ?? [])
   }
 
-  const [courses, assignments, objectives, interviewRows, contacts, deadlines, bubbles, fasts, waves, wavesSettings, reading, readingSettings, nodes] =
+  const [courses, assignments, objectives, interviewRows, contacts, deadlines, bubbles, fasts, waves, wavesSettings, reading, readingSettings, nodes, scanSettings] =
     await Promise.all([
       rows<AgendaData['courses'][number]>(read('study_courses', 'slug, code, name').is('archived_at', null).order('sort')),
       rows<AgendaData['assignments'][number]>(
@@ -35,8 +37,8 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
         read('internship_contacts', 'id, name, company, next_action, next_action_date')
           .lte('next_action_date', inDays(1)).neq('pipeline_state', 'dormant').order('next_action_date')
       ),
-      rows<AgendaData['deadlines'][number]>(
-        read('internship_applications', 'id, company, role_title, deadline')
+      rows<AgendaData['deadlines'][number] & Pick<Application, 'stage' | 'created_via' | 'location'>>(
+        read('internship_applications', 'id, company, role_title, deadline, stage, created_via, location')
           .eq('stage', 'wishlist').gte('deadline', inDays(-1)).lte('deadline', inDays(4)).order('deadline').limit(5)
       ),
       rows<AgendaData['bubbles'][number]>(read('bubbles', 'id, title, expires_at').eq('saved', false).gt('expires_at', iso).lte('expires_at', inDays(1))),
@@ -46,6 +48,7 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
       rows<AgendaData['reading'][number]>(read('reading_sessions', 'session_date, minutes').gte('session_date', since)),
       rows<{ daily_goal_minutes: number }>(read('reading_settings', 'daily_goal_minutes')),
       rows<AgendaData['nodes'][number]>(read('compute_node_status', 'host_name, received_at')),
+      rows<{ us_only: boolean }>(read('internship_settings', 'us_only')),
     ])
 
   const appIds = interviewRows.flatMap(i => (i.application_id ? [i.application_id] : []))
@@ -60,7 +63,7 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
       objectives,
       interviews: interviewRows.map(i => ({ ...i, company: companies.find(c => c.id === i.application_id)?.company ?? null })),
       contacts,
-      deadlines,
+      deadlines: deadlines.filter(d => !isHiddenNonUS(d, scanSettings[0]?.us_only ?? true)),
       bubbles,
       fasts,
       waves,

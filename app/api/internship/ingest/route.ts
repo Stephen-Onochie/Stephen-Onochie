@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { checkPostings } from '@/lib/internship/posting'
 import { authorizeIngest } from '@/lib/internship/automation'
 import { dedupeKeys, computePriority } from '@/lib/internship/ingest'
+import { isOutsideUS } from '@/lib/internship/location'
 import { buildIngestEmail } from '@/lib/internship/ingest-email'
 import { daysUntil } from '@/lib/internship/dates'
 import { isPostingTooOld, isExpired, DEFAULT_EXPIRY_DAYS } from '@/lib/internship/expiry'
@@ -109,13 +110,28 @@ export async function POST(req: Request) {
   // pass (the source didn't say), and age off later by their scrape date.
   const now = new Date()
   let skippedStale = 0
-  const recent = inSeason.filter(c => {
+  const fromLastMonth = inSeason.filter(c => {
     if (!isPostingTooOld(c.posted_at, now)) return true
     skippedStale++
     return false
   })
 
-  // 3) Dedupe — against existing rows AND within the batch.
+  // 3) Country guard, ahead of the cap so foreign postings never use up its
+  // spots. Their keys aren't recorded, so turning the switch off lets them in.
+  const { data: scanSettings } = await supabase
+    .from('internship_settings')
+    .select('us_only')
+    .eq('user_id', userId)
+    .maybeSingle()
+  const usOnly = scanSettings?.us_only ?? true
+  let skippedNonUs = 0
+  const recent = fromLastMonth.filter(c => {
+    if (!usOnly || !isOutsideUS(c.location)) return true
+    skippedNonUs++
+    return false
+  })
+
+  // 4) Dedupe — against existing rows AND within the batch.
   // Existing rows AND the keys of postings deleted since (expired and pruned).
   type KeyRow = { job_url: string | null; company: string; role_title: string; location: string | null }
   let existingRows: KeyRow[]
@@ -162,7 +178,7 @@ export async function POST(req: Request) {
     fresh.push(c)
   }
 
-  // 4) Cap at 50 per scan, freshest posting first.
+  // 5) Cap at 50 per scan, freshest posting first.
   const { count: alreadyThisRun } = await supabase
     .from('internship_applications')
     .select('id', { count: 'exact', head: true })
@@ -174,7 +190,7 @@ export async function POST(req: Request) {
   const capped = fresh.length > room
   const toInsert = fresh.slice(0, room)
 
-  // 5) Build rows — compute priority server-side, ignore any sent.
+  // 6) Build rows — compute priority server-side, ignore any sent.
   const { data: areaRows } = await supabase
     .from('internship_focus_areas')
     .select('id, name')
@@ -242,7 +258,7 @@ export async function POST(req: Request) {
     // Pruning is housekeeping; the next scan retries it.
   }
 
-  // 6) Deadline alerts — Lane 1 programs with a deadline within 7 days.
+  // 7) Deadline alerts — Lane 1 programs with a deadline within 7 days.
   const { data: lane1Rows } = await supabase
     .from('internship_applications')
     .select('deadline')
@@ -259,6 +275,7 @@ export async function POST(req: Request) {
     skipped_duplicates: skippedDuplicates,
     skipped_season: skippedSeason,
     skipped_stale: skippedStale,
+    skipped_non_us: skippedNonUs,
     capped,
     pruned_expired: pruned,
     deadline_alerts: deadlineAlerts,
@@ -276,6 +293,7 @@ export async function POST(req: Request) {
     skipped_duplicates: skippedDuplicates,
     skipped_season: skippedSeason,
     skipped_stale: skippedStale,
+    skipped_non_us: skippedNonUs,
     capped,
     pruned_expired: pruned,
     failed_sources: failedSources,

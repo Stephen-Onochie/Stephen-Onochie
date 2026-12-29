@@ -269,7 +269,7 @@ export default function AutomationView() {
             <table className="w-full border-collapse">
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--iven-grid)' }}>
-                  {['When', 'Sent', 'Added', 'Duplicates', 'Too old', 'Wrong season', 'Expired removed', 'Failed sources'].map(h => (
+                  {['When', 'Sent', 'Added', 'Duplicates', 'Too old', 'Outside US', 'Wrong season', 'Expired removed', 'Failed sources'].map(h => (
                     <th
                       key={h}
                       className="text-left tabular-nums text-[11px] font-semibold tracking-[0.06em] uppercase px-2 py-2 whitespace-nowrap"
@@ -293,6 +293,7 @@ export default function AutomationView() {
                     </td>
                     <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_duplicates}</td>
                     <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_stale}</td>
+                    <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_non_us}</td>
                     <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.skipped_season}</td>
                     <td className="px-2 py-2 tabular-nums text-[12px]" style={{ color: 'var(--iven-muted)' }}>{r.pruned_expired}</td>
                     <td

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isHiddenNonUS } from '@/lib/internship/location'
 import { buildDigest } from '@/lib/internship/digest'
 import { fetchApplications, fetchResponses } from '@/lib/internship/supabase'
 import type {
@@ -64,7 +65,7 @@ export async function GET(request: Request) {
     ])
 
     const digest = buildDigest({
-      applications: apps,
+      applications: apps.filter(a => !isHiddenNonUS(a, s.us_only)),
       contacts: (contacts.data as Contact[]) ?? [],
       interviews: (interviews.data as Interview[]) ?? [],
       tasks: (tasks.data as Task[]) ?? [],

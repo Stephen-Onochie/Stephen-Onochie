@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { createClient } from '@/lib/supabase/server'
+import { isHiddenNonUS } from '@/lib/internship/location'
 import { buildDigest } from '@/lib/internship/digest'
 import { fetchApplications, fetchResponses } from '@/lib/internship/supabase'
 import type {
@@ -59,7 +60,7 @@ export async function POST() {
   ])
 
   const digest = buildDigest({
-    applications: apps,
+    applications: apps.filter(a => !isHiddenNonUS(a, (settings as InternshipSettings).us_only)),
     contacts: (contacts.data as Contact[]) ?? [],
     interviews: (interviews.data as Interview[]) ?? [],
     tasks: (tasks.data as Task[]) ?? [],

@@ -76,6 +76,15 @@ export default function SettingsPanel({
     onSettingsChange({ ...settings, expiry_days: n })
   }
 
+  async function toggleUsOnly(next: boolean) {
+    onSettingsChange({ ...settings, us_only: next })
+    try {
+      await updateSettings(supabase, { us_only: next })
+    } catch {
+      onSettingsChange({ ...settings, us_only: !next })
+    }
+  }
+
   async function saveGpaLine() {
     const next = gpaLine.trim()
     setGpaLine(next)
@@ -210,6 +219,17 @@ export default function SettingsPanel({
           <Button variant="ghost" onClick={toggleSubscribed}>
             {subscribed ? 'Unsubscribe' : 'Re-subscribe'}
           </Button>
+        </div>
+      </Section>
+
+      <Section title="Scan Location">
+        <label className="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" checked={settings.us_only} onChange={e => toggleUsOnly(e.target.checked)} />
+          <span className="text-[13px]" style={{ color: 'var(--iven-text)' }}>US internships only</span>
+        </label>
+        <div className="text-[12px] mt-2" style={{ color: 'var(--iven-muted)' }}>
+          Scans skip postings outside the US, and any already in Wishlist are hidden. Postings with at least one US
+          location, or no clear location, still come through. Cards you added or applied to always show.
         </div>
       </Section>
 
