@@ -6,7 +6,7 @@ import TodoWidget from './TodoWidget'
 import StandingTimerWidget from './StandingTimerWidget'
 import WeatherWidget from './WeatherWidget'
 import StocksWidget from './StocksWidget'
-import WavesStreakWidget from './WavesStreakWidget'
+import HairGrowthWidget from './HairGrowthWidget'
 import ReadingWidget from './ReadingWidget'
 import HealthStepsWidget from './health/HealthStepsWidget'
 import HealthRecoveryWidget from './health/HealthRecoveryWidget'
@@ -33,7 +33,7 @@ export const WIDGETS: WidgetDef[] = [
   { id: 'stocks', label: 'Markets', component: StocksWidget, defaultLayout: { x: 0, y: 624, w: 636, h: 300 }, minW: 240, minH: 200 },
   { id: 'standing-timer', label: 'Standing Timer', component: StandingTimerWidget, defaultLayout: { x: 652, y: 236, w: 636, h: 300 }, minW: 240, minH: 200 },
   { id: 'weather', label: 'Weather', component: WeatherWidget, defaultLayout: { x: 652, y: 552, w: 636, h: 220 }, minW: 240, minH: 140 },
-  { id: 'waves', label: 'Project Waves', component: WavesStreakWidget, defaultLayout: { x: 652, y: 788, w: 636, h: 220 }, minW: 240, minH: 140 },
+  { id: 'waves', label: 'Hair Growth', component: HairGrowthWidget, defaultLayout: { x: 652, y: 788, w: 636, h: 220 }, minW: 240, minH: 140 },
   { id: 'reading', label: 'Reading', component: ReadingWidget, defaultLayout: { x: 0, y: 940, w: 636, h: 220 }, minW: 240, minH: 140 },
   { id: 'health-steps', label: 'Health · Steps', component: HealthStepsWidget, defaultLayout: { x: 652, y: 1024, w: 636, h: 300 }, minW: 240, minH: 200 },
   { id: 'health-recovery', label: 'Health · Recovery', component: HealthRecoveryWidget, defaultLayout: { x: 0, y: 1176, w: 636, h: 300 }, minW: 240, minH: 200 },

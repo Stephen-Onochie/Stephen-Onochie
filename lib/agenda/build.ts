@@ -1,6 +1,7 @@
 import { daysBetween } from '@/lib/study/courses'
 import { dueSoon, formatWhen, hasClosed, type Timing } from '@/lib/study/assignments'
-import { addDaysToDateStr, easternDateStr, easternWeekday } from '@/lib/dates'
+import { addDaysToDateStr, easternDateStr } from '@/lib/dates'
+import { formatDay, weekOf } from '@/lib/hair/weeks'
 import { formatDue } from '@/lib/todo/dates'
 import { PREP_DEADLINE, SCDC } from '@/lib/deca/events'
 
@@ -30,8 +31,7 @@ export interface AgendaData {
   deadlines: { id: string; company: string; role_title: string; deadline: string }[]
   bubbles: { id: string; title: string; expires_at: string }[]
   fasts: { id: string; started_at: string }[]
-  waves: { session_date: string; session_type: string }[]
-  washDay: number | null
+  hairPhotos: { taken_on: string }[]
   reading: { session_date: string; minutes: number | null }[]
   readingGoal: number | null
   nodes: { host_name: string; received_at: string }[]
@@ -40,6 +40,7 @@ export interface AgendaData {
 // A routine you have stopped using should not nag: it counts as live only if it
 // was used in the last two weeks.
 const ROUTINE_DAYS = 14
+export const HAIR_ROUTINE_DAYS = 28
 const SOON_DAYS = 7
 const NODE_SILENT_MS = 10 * 60_000
 
@@ -166,13 +167,11 @@ export function buildAgenda(d: AgendaData, now: Date = new Date()): AgendaItem[]
   }
 
   const routineSince = addDaysToDateStr(today, -ROUTINE_DAYS)
-  if (d.waves.some(w => w.session_date >= routineSince)) {
-    const done = new Set(d.waves.filter(w => w.session_date === today).map(w => w.session_type))
-    const left = ['morning', 'afternoon', 'evening'].filter(s => !done.has(s))
-    if (d.washDay === easternWeekday(now) && !done.has('wash')) left.push('wash day')
-    if (left.length) {
-      items.push({ id: 'waves', app: 'waves', title: 'Brush waves', detail: `Left: ${left.join(', ')}`, href: '/apps/waves', urgent: false })
-    }
+  // Weekly, so it takes a month without a photo to count as dropped. A skipped
+  // angle is a choice: one photo is enough to clear the week.
+  const lastHair = d.hairPhotos.map(p => p.taken_on).sort().at(-1)
+  if (lastHair && lastHair >= addDaysToDateStr(today, -HAIR_ROUTINE_DAYS) && lastHair < weekOf(today)) {
+    items.push({ id: 'hair', app: 'waves', title: 'Take hair photos', detail: `Last taken ${formatDay(lastHair)}`, href: '/apps/hair', urgent: weekOf(today) === today })
   }
   if (d.readingGoal && d.reading.some(r => r.session_date >= routineSince)) {
     const read = d.reading.filter(r => r.session_date === today).reduce((s, r) => s + (r.minutes ?? 0), 0)

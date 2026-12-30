@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { addDaysToDateStr, todayEastern } from '@/lib/dates'
 import { isHiddenNonUS } from '@/lib/internship/location'
 import type { Application } from '@/types/internship'
-import { buildAgenda, type AgendaData, type AgendaItem } from './build'
+import { buildAgenda, HAIR_ROUTINE_DAYS, type AgendaData, type AgendaItem } from './build'
 
 // The browser relies on RLS; service-role callers must pass `userId`. A module
 // whose read fails is left out rather than taking the whole list down.
@@ -22,7 +22,7 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
     return error ? [] : ((data as T[]) ?? [])
   }
 
-  const [courses, assignments, objectives, interviewRows, contacts, deadlines, bubbles, fasts, waves, wavesSettings, reading, readingSettings, nodes, scanSettings] =
+  const [courses, assignments, objectives, interviewRows, contacts, deadlines, bubbles, fasts, hairPhotos, reading, readingSettings, nodes, scanSettings] =
     await Promise.all([
       rows<AgendaData['courses'][number]>(read('study_courses', 'slug, code, name').is('archived_at', null).order('sort')),
       rows<AgendaData['assignments'][number]>(
@@ -43,8 +43,7 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
       ),
       rows<AgendaData['bubbles'][number]>(read('bubbles', 'id, title, expires_at').eq('saved', false).gt('expires_at', iso).lte('expires_at', inDays(1))),
       rows<AgendaData['fasts'][number]>(read('fast_sessions', 'id, started_at').is('ended_at', null)),
-      rows<AgendaData['waves'][number]>(read('waves_sessions', 'session_date, session_type').gte('session_date', since)),
-      rows<{ wash_day: number }>(read('waves_settings', 'wash_day')),
+      rows<AgendaData['hairPhotos'][number]>(read('hair_photos', 'taken_on').gte('taken_on', addDaysToDateStr(today, -HAIR_ROUTINE_DAYS))),
       rows<AgendaData['reading'][number]>(read('reading_sessions', 'session_date, minutes').gte('session_date', since)),
       rows<{ daily_goal_minutes: number }>(read('reading_settings', 'daily_goal_minutes')),
       rows<AgendaData['nodes'][number]>(read('compute_node_status', 'host_name, received_at')),
@@ -66,8 +65,7 @@ export async function loadAgenda(db: SupabaseClient, userId?: string, now: Date 
       deadlines: deadlines.filter(d => !isHiddenNonUS(d, scanSettings[0]?.us_only ?? true)),
       bubbles,
       fasts,
-      waves,
-      washDay: wavesSettings[0]?.wash_day ?? null,
+      hairPhotos,
       reading,
       readingGoal: readingSettings[0]?.daily_goal_minutes ?? null,
       nodes,

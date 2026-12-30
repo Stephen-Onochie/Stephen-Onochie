@@ -5,7 +5,7 @@ import { buildAgenda, type AgendaAssignment, type AgendaData } from './build'
 const NOW = new Date('2026-12-17T18:00:00Z')
 const EMPTY: AgendaData = {
   courses: [], assignments: [], objectives: [], interviews: [], contacts: [], deadlines: [], bubbles: [], fasts: [],
-  waves: [], washDay: null, reading: [], readingGoal: null, nodes: [],
+  hairPhotos: [], reading: [], readingGoal: null, nodes: [],
 }
 const build = (d: Partial<AgendaData>) => buildAgenda({ ...EMPTY, ...d }, NOW)
 const titles = (d: Partial<AgendaData>) => build(d).map(i => i.title)
@@ -64,9 +64,17 @@ describe('buildAgenda', () => {
   })
 
   it('does not nag about routines that have lapsed', () => {
-    expect(titles({ waves: [], washDay: 4, readingGoal: 30 })).toEqual(titles({}))
-    const live = build({ waves: [{ session_date: '2026-12-16', session_type: 'morning' }], washDay: 4 })
-    expect(live.find(i => i.app === 'waves')?.detail).toBe('Left: morning, afternoon, evening, wash day')
+    expect(titles({ hairPhotos: [{ taken_on: '2026-11-01' }], readingGoal: 30 })).toEqual(titles({}))
+  })
+
+  it('asks for hair photos once a week, urgently on Sunday', () => {
+    const hair = (taken_on: string, now: Date) =>
+      buildAgenda({ ...EMPTY, hairPhotos: [{ taken_on }] }, now).find(i => i.id === 'hair')
+    const sunday = new Date('2026-12-20T18:00:00Z')
+    expect(hair('2026-12-13', NOW)).toBeUndefined()
+    expect(hair('2026-12-16', sunday)).toMatchObject({ detail: 'Last taken Wed, Dec 16', urgent: true })
+    expect(hair('2026-12-20', sunday)).toBeUndefined()
+    expect(hair('2026-12-09', NOW)?.urgent).toBe(false)
   })
 
   it('flags a silent compute node only once it has been quiet for a while', () => {

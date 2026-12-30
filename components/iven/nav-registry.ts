@@ -4,7 +4,7 @@ import {
   Clock,
   CheckSquare,
   Timer,
-  Waves,
+  Sprout,
   Shirt,
   MessageCircle,
   Hourglass,
@@ -39,7 +39,8 @@ export const NAV_APPS: NavItem[] = [
   { id: 'native-clock', label: 'NATIVE CLOCK', icon: Clock, href: '/apps/native-clock' },
   { id: 'todo', label: 'TODO', icon: CheckSquare, href: '/apps/todo' },
   { id: 'standing-timer', label: 'STANDING TIMER', icon: Timer, href: '/apps/standing-timer' },
-  { id: 'waves', label: 'PROJECT WAVES', icon: Waves, href: '/apps/waves' },
+  // Replaced Project Waves; the old id keeps its saved place in the sidebar.
+  { id: 'waves', label: 'HAIR GROWTH', icon: Sprout, href: '/apps/hair' },
   { id: 'stylemate', label: 'STYLEMATE', icon: Shirt, href: '/apps/stylemate' },
   { id: 'bubbles', label: 'BUBBLES', icon: MessageCircle, href: '/apps/bubbles' },
   { id: 'fast', label: 'FASTTRACK', icon: Hourglass, href: '/apps/fast' },
