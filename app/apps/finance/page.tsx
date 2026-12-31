@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import IvenModule from '@/components/iven/IvenModule'
+import BanksTab from '@/components/finance/BanksTab'
 import BillsTab from '@/components/finance/BillsTab'
 import BudgetTab from '@/components/finance/BudgetTab'
 import DoublesCard from '@/components/finance/DoublesCard'
@@ -18,7 +19,7 @@ import { loadBook, type Book } from '@/lib/finance/book'
 import { createClient } from '@/lib/supabase/client'
 
 const TABS = [
-  ['home', 'Home'], ['spending', 'Spending'], ['transactions', 'Transactions'], ['budget', 'Budget'], ['bills', 'Bills'], ['review', 'Review'], ['import', 'Import'],
+  ['home', 'Home'], ['spending', 'Spending'], ['transactions', 'Transactions'], ['budget', 'Budget'], ['bills', 'Bills'], ['review', 'Review'], ['banks', 'Banks'], ['import', 'Import'],
 ] as const
 type Tab = (typeof TABS)[number][0]
 
@@ -99,6 +100,7 @@ function Finance() {
             {tab === 'transactions' && <TransactionsTab key={params.get('category') ?? ''} initialCategory={params.get('category') ?? ''} supabase={supabase} categories={data.categories} accounts={data.accounts} version={version} onChanged={changed} />}
             {tab === 'review' && data.doubles.length > 0 && <div className="mb-4 max-w-[860px]"><DoublesCard supabase={supabase} doubles={data.doubles} accounts={data.accounts} onChanged={changed} /></div>}
             {tab === 'review' && <ReviewTab supabase={supabase} categories={data.categories} accounts={data.accounts} unsorted={data.unsorted} version={version} onChanged={changed} />}
+            {tab === 'banks' && <BanksTab connections={data.connections} onChanged={changed} />}
             {tab === 'import' && <ImportTab onDone={changed} />}
           </>
         )}

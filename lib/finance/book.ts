@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { FinanceAccount, FinanceBill, FinanceCategory, FinanceSettings } from '@/types/finance'
+import type { FinanceAccount, FinanceBill, FinanceCategory, FinanceConnection, FinanceSettings } from '@/types/finance'
 import { findDoubles, isWallet, type BankTx, type Double } from './doubles'
 import { cadenceFor, findRecurring, type Cadence, type Kinds, type Recurring } from './insights'
 
@@ -27,6 +27,7 @@ export interface Book {
   paychecks: Recurring[]
   doubles: Double[]
   settings: FinanceSettings
+  connections: FinanceConnection[]
   review: number
   unsorted: number
 }
@@ -66,14 +67,15 @@ export function mergeBills(found: Recurring[], saved: FinanceBill[]): Bill[] {
 }
 
 export async function loadBook(db: SupabaseClient, today: string): Promise<Book> {
-  const [rows, accts, cats, bills, settings] = await Promise.all([
+  const [rows, accts, cats, bills, settings, banks] = await Promise.all([
     allTransactions(db),
-    db.from('finance_accounts').select('id, name, institution, mask, kind, balance, balance_at, included, business, usable_from').order('name'),
+    db.from('finance_accounts').select('id, name, institution, mask, kind, balance, balance_at, included, business, usable_from, connection_id, credit_limit, statement_balance, min_payment, payment_due').order('name'),
     db.from('finance_categories').select('id, name, kind, color, monthly_cap').order('name'),
     db.from('finance_bills').select('id, key, name, kind, status, amount, cadence_days, next_date, reviewed_on'),
     db.from('finance_settings').select('invest_pct, cushion').maybeSingle(),
+    db.from('finance_connections').select('id, institution, kind, status, error, last_synced').order('created_at'),
   ])
-  for (const q of [accts, cats, bills, settings]) if (q.error) throw q.error
+  for (const q of [accts, cats, bills, settings, banks]) if (q.error) throw q.error
   const accounts = accts.data as FinanceAccount[]
   const categories = cats.data as FinanceCategory[]
   const kinds: Kinds = new Map(categories.map(c => [c.id, c.kind]))
@@ -89,6 +91,7 @@ export async function loadBook(db: SupabaseClient, today: string): Promise<Book>
     bills: mergeBills(findRecurring(clean, kinds, 'spend', today).filter(r => !/international|foreign|conversion|\batm\b/i.test(r.name)), bills.data as FinanceBill[]),
     paychecks: findRecurring(clean, kinds, 'income', today),
     settings: (settings.data as FinanceSettings | null) ?? { invest_pct: 30, cushion: 0 },
+    connections: banks.data as FinanceConnection[],
     review: rows.filter(t => t.needs_review).length,
     unsorted: rows.filter(t => !t.category_id && !t.needs_review && !t.ignored).length,
   }

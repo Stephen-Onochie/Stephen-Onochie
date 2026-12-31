@@ -12,6 +12,11 @@ export interface FinanceAccount {
   included: boolean
   business: boolean
   usable_from: string | null
+  connection_id: string | null
+  credit_limit: number | null
+  statement_balance: number | null
+  min_payment: number | null
+  payment_due: string | null
 }
 
 export interface FinanceCategory {
@@ -32,6 +37,15 @@ export interface FinanceBill {
   cadence_days: number | null
   next_date: string | null
   reviewed_on: string | null
+}
+
+export interface FinanceConnection {
+  id: string
+  institution: string
+  kind: 'bank' | 'investment'
+  status: 'ok' | 'reconnect' | 'error' | 'removed'
+  error: string | null
+  last_synced: string | null
 }
 
 export interface FinanceSettings {

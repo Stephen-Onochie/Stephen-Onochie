@@ -37,7 +37,7 @@ function AccountRow({ account, onSave }: { account: FinanceAccount; onSave: (pat
         <span className="min-w-0">
           <span className="block truncate text-[15px] font-semibold">{account.name}{account.business && ' (business)'}</span>
           <span className="block truncate text-[13px]" style={soft}>
-            {account.institution}{account.balance_at && ` · as of ${new Date(account.balance_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })}`}
+            {account.institution}{account.connection_id && ' · live'}{account.kind === 'credit' && account.credit_limit && account.balance !== null ? ` · ${Math.round((Math.max(0, account.balance) / account.credit_limit) * 100)}% of limit` : ''}{account.balance_at && ` · as of ${new Date(account.balance_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })}`}
           </span>
         </span>
         {account.balance === null ? <span className="shrink-0 text-[14px] underline">Add balance</span> : <Money value={-Math.abs(account.balance)} className="text-[15px] font-semibold" />}
@@ -98,8 +98,17 @@ export default function HomeTab({ book, today, supabase, onChanged, go }: { book
   const waiting = book.review + book.unsorted
   const insight = dailyInsight(book, today)
 
+  const broken = book.connections.filter(c => c.status === 'reconnect' || c.status === 'error' || (c.status === 'ok' && c.last_synced && Date.now() - Date.parse(c.last_synced) > 26 * 3600_000))
+  const due = book.accounts.filter(a => a.kind === 'credit' && a.payment_due && a.payment_due >= today && a.payment_due <= soon && (a.statement_balance ?? 0) > 0)
+
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      {broken.length > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-3 p-5 lg:col-span-2" style={{ ...card, borderColor: 'var(--iven-late)' }}>
+          <p className="m-0 text-[15px]"><strong>{broken.map(c => c.institution).join(', ')}</strong> stopped updating, so these numbers may be old.</p>
+          <button type="button" className={button} style={primary} onClick={() => go('banks')}>Fix it</button>
+        </section>
+      )}
       <section className="p-5" style={card}>
         <h2 className="m-0 text-[15px] font-semibold" style={soft}>Safe to spend{safe.payday ? ` until ${nice(safe.payday)}` : ' this month'}</h2>
         {missing.length ? (
@@ -143,6 +152,9 @@ export default function HomeTab({ book, today, supabase, onChanged, go }: { book
 
       <section className="p-5" style={card}>
         <h2 className="m-0 mb-2 text-[18px] font-bold">Next two weeks</h2>
+        {due.map(a => (
+          <p key={a.id} className="m-0 py-2 text-[15px]" style={{ borderTop: '1px solid var(--iven-hair)' }}><strong>{a.name} payment</strong> due {nice(a.payment_due!)}: <Money value={-a.statement_balance!} /> statement{a.min_payment ? <>, <Money value={-a.min_payment} /> minimum</> : ''}</p>
+        ))}
         {!upcoming.length ? <p className="m-0 text-[15px]" style={soft}>Nothing due.</p> : (
           <ul className="m-0 list-none p-0">{upcoming.map(u => (
             <li key={u.id} className="flex min-h-[44px] items-center justify-between gap-3 text-[15px]" style={{ borderTop: '1px solid var(--iven-hair)' }}>
@@ -162,7 +174,7 @@ export default function HomeTab({ book, today, supabase, onChanged, go }: { book
       </section>
 
       <section className="p-5 lg:col-span-2" style={card}>
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="m-0 text-[18px] font-bold">Accounts</h2><button type="button" className={button} style={secondary} onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add account'}</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="m-0 text-[18px] font-bold">Accounts</h2><span className="flex flex-wrap gap-2"><button type="button" className={button} style={primary} onClick={() => go('banks')}>Connect a bank</button><button type="button" className={button} style={secondary} onClick={() => setAdding(!adding)}>{adding ? 'Close' : 'Add by hand'}</button></span></div>
         {adding && (
           <form className="mt-3 grid gap-3 sm:grid-cols-3" onSubmit={async e => {
             e.preventDefault()

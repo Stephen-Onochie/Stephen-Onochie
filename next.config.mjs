@@ -38,6 +38,15 @@ const securityHeaders = [
   },
 ]
 
+// Plaid Link runs from Plaid's own site, on the private apps only.
+const plaidCsp = cspDirectives
+  .map(d =>
+    d.startsWith('script-src') || d.startsWith('frame-src') ? `${d} https://cdn.plaid.com`
+      : d.startsWith('connect-src') ? `${d} https://production.plaid.com`
+        : d
+  )
+  .join('; ')
+
 const nextConfig = {
   async headers() {
     return [
@@ -45,6 +54,7 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      ...['/apps', '/apps/:path*', '/login/:path*'].map(source => ({ source, headers: [{ key: 'Content-Security-Policy', value: plaidCsp }] })),
     ]
   },
 }

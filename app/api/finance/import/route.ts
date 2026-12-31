@@ -55,17 +55,21 @@ export async function POST(request: Request) {
     for (const s of seeded) if (s.error) throw s.error
     const [cats, accts, rules] = await Promise.all([
       db.from('finance_categories').select('id, name'),
-      db.from('finance_accounts').select('id, key'),
+      db.from('finance_accounts').select('id, key, external_id, import_through'),
       db.from('finance_rules').select('match, rename, category_id'),
     ])
     for (const q of [cats, accts, rules]) if (q.error) throw q.error
     const catId = new Map(cats.data!.map(c => [c.name as string, c.id as string]))
     const acctId = new Map(accts.data!.map(a => [a.key as string, a.id as string]))
+    // A connected bank supplies everything after the first file; older rows still come from files.
+    const live = new Map(accts.data!.filter(a => a.external_id).map(a => [a.key as string, (a.import_through as string | null) ?? '']))
+    const wanted = rows.filter(r => !live.has(accountKey(r)) || r.date <= live.get(accountKey(r))!)
+    if (!wanted.length) return NextResponse.json({ added: 0, already: rows.length }, { headers: NO_STORE })
 
     const { data: added, error } = await db
       .from('finance_transactions')
       .upsert(
-        rows.map(r => {
+        wanted.map(r => {
           const rule = findRule(rules.data as Rule[], r.name, r.rawName)
           const imported = catId.get(r.category) ?? null
           return {
