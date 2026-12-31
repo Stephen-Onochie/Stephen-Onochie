@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { rateLimited } from '@/lib/net/rate-limit'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isValidClickTarget } from '@/lib/site-analytics/click-targets'
 import { isPrivatePath } from '@/lib/site-analytics/visitor'
@@ -19,7 +20,10 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 204 })
   }
 
-  await createAdminClient()
+  const db = createAdminClient()
+  if (await rateLimited(db, request, 'track-click', 60, 60)) return new NextResponse(null, { status: 204 })
+
+  await db
     .from('site_click_events')
     .insert({ target, path, country: request.headers.get('x-vercel-ip-country') })
 

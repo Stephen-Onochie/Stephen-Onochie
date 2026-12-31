@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { parseAtsUrl } from '@/lib/internship/sources'
 import type { AtsPlatform } from '@/types/internship'
+import { ownerSession } from '@/lib/auth/owner'
 
 // Finds a company's public Greenhouse / Lever / Ashby board so the ingestion
 // routine can scan it. Takes a pasted board/careers URL, or guesses slugs from
@@ -48,15 +48,8 @@ function slugCandidates(company: string): string[] {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-  }
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
 
   let body: { company?: string; url?: string }
   try {

@@ -18,20 +18,23 @@ async function assertPublicHost(url: URL) {
   if (!addresses.length || !addresses.every(a => isPublicAddress(a.address))) throw new Error('not a public host')
 }
 
-async function readCapped(res: Response): Promise<string> {
+async function readUpTo(res: Response, maxBytes: number): Promise<{ bytes: Buffer; complete: boolean }> {
   const reader = res.body?.getReader()
-  if (!reader) return ''
-  const decoder = new TextDecoder()
-  let text = ''
-  let bytes = 0
-  while (bytes < MAX_BYTES) {
+  if (!reader) return { bytes: Buffer.alloc(0), complete: true }
+  const chunks: Uint8Array[] = []
+  let size = 0
+  let complete = false
+  while (size < maxBytes) {
     const { done, value } = await reader.read()
-    if (done) break
-    bytes += value.byteLength
-    text += decoder.decode(value, { stream: true })
+    if (done) {
+      complete = true
+      break
+    }
+    size += value.byteLength
+    chunks.push(value)
   }
   reader.cancel().catch(() => {})
-  return text
+  return { bytes: Buffer.concat(chunks), complete }
 }
 
 export interface PublicPage {
@@ -40,11 +43,7 @@ export interface PublicPage {
   contentType: string
 }
 
-/** Null when the site answers with an error; throws when blocked, private or timed out. */
-export async function fetchPublic(
-  start: string,
-  { timeoutMs = 8000, accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' } = {}
-): Promise<PublicPage | null> {
+async function openPublic(start: string, timeoutMs: number, accept: string): Promise<{ res: Response; url: string } | null> {
   const signal = AbortSignal.timeout(timeoutMs)
   let current = new URL(start)
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
@@ -61,7 +60,30 @@ export async function fetchPublic(
       continue
     }
     if (!res.ok) return null
-    return { body: await readCapped(res), url: current.toString(), contentType: res.headers.get('content-type') ?? '' }
+    return { res, url: current.toString() }
   }
   return null
+}
+
+/** Null when the site answers with an error; throws when blocked, private or timed out. */
+export async function fetchPublic(
+  start: string,
+  { timeoutMs = 8000, accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' } = {}
+): Promise<PublicPage | null> {
+  const hit = await openPublic(start, timeoutMs, accept)
+  if (!hit) return null
+  const { bytes } = await readUpTo(hit.res, MAX_BYTES)
+  return { body: new TextDecoder().decode(bytes), url: hit.url, contentType: hit.res.headers.get('content-type') ?? '' }
+}
+
+/** Same guards for a file. Null when it errors or is larger than maxBytes. */
+export async function fetchPublicBytes(
+  start: string,
+  { timeoutMs = 8000, accept = '*/*', maxBytes = MAX_BYTES } = {}
+): Promise<{ bytes: Buffer; contentType: string } | null> {
+  const hit = await openPublic(start, timeoutMs, accept)
+  if (!hit) return null
+  const { bytes, complete } = await readUpTo(hit.res, maxBytes + 1)
+  if (!complete || bytes.length > maxBytes) return null
+  return { bytes, contentType: hit.res.headers.get('content-type') ?? '' }
 }

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { createClient } from '@/lib/supabase/server'
 import { openRouterChat } from '@/lib/openrouter'
 import { easternIsoNow } from '@/lib/todo/dates'
+import { ownerSession } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,15 +33,8 @@ function systemPrompt(now: string, projects: string[]): string {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-  }
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
   const apiKey = process.env.OPENROUTER_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'OpenRouter not configured' }, { status: 500 })
 

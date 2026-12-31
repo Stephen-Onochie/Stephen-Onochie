@@ -1,31 +1,20 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { requireOwner } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 
 // The Ojis @ 50 control surface for /apps/ojis.
 //
-// /apps is already gated by middleware to the signed-in ALLOWED_EMAIL, so the
+// /apps is already gated by middleware to the signed-in owner, so the
 // page itself carries no admin key. This route re-checks the session on the
 // server (middleware alone is not an authorization boundary for an API route)
 // and then talks to the database with the service role. The ojis_sr_* functions
 // are revoked from anon, so none of this is reachable from a browser directly.
 
-async function requireOwner() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 403 }) }
-  }
-  return { error: null }
-}
-
 export async function GET() {
-  const { error } = await requireOwner()
-  if (error) return error
+  const owner = await requireOwner()
+  if (typeof owner !== 'string') return owner
 
   const db = createAdminClient()
 
@@ -52,8 +41,8 @@ type Body =
   | { action: 'set_event_code'; code: string }
 
 export async function POST(request: Request) {
-  const { error } = await requireOwner()
-  if (error) return error
+  const owner = await requireOwner()
+  if (typeof owner !== 'string') return owner
 
   let body: Body
   try {

@@ -4,6 +4,7 @@ import { todoUserId } from '@/lib/todo/admin'
 import type { Todo, TodoList, TriageSuggestion } from '@/types/todo'
 import { openRouterChat } from '@/lib/openrouter'
 import { easternIsoNow } from '@/lib/todo/dates'
+import { denyUnlessCron } from '@/lib/auth/cron'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -14,13 +15,8 @@ export const maxDuration = 60
 // todos.triage_suggestion — never auto-applied. The user accepts per-item in the
 // UI. Triggered by Vercel Cron (Authorization: Bearer <CRON_SECRET>).
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET
-  if (cronSecret) {
-    const auth = request.headers.get('authorization')
-    if (auth !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-  }
+  const denied = denyUnlessCron(request)
+  if (denied) return denied
   const apiKey = process.env.OPENROUTER_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'OpenRouter not configured' }, { status: 500 })
 

@@ -1,25 +1,17 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { fetchDailySeries, rollingAverage } from '@/lib/health/aggregate'
 import { getMetricDef } from '@/lib/health/metrics'
 import type { DateRange } from '@/types/health'
+import { ownerSession } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 
 const RANGES: DateRange[] = ['7d', '30d', '90d', 'all']
 
 export async function GET(request: Request) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-  }
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
+  const { supabase } = auth
 
   const { searchParams } = new URL(request.url)
   const rangeParam = searchParams.get('range') as DateRange | null

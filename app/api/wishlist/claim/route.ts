@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto'
 import { NextResponse } from 'next/server'
+import { rateLimited } from '@/lib/net/rate-limit'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { UUID_RE } from '@/lib/wishlist/items'
 
@@ -16,6 +17,9 @@ export async function POST(request: Request) {
   }
 
   const db = createAdminClient()
+  if (await rateLimited(db, request, 'wishlist-claim', 20, 600)) {
+    return NextResponse.json({ error: 'Too many tries. Wait a few minutes.' }, { status: 429 })
+  }
 
   if (payload?.action === 'undo') {
     const token = typeof payload?.token === 'string' ? payload.token : ''

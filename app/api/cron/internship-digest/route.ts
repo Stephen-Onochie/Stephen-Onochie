@@ -11,19 +11,15 @@ import type {
   WeeklyGoal,
   InternshipSettings,
 } from '@/types/internship'
+import { denyUnlessCron } from '@/lib/auth/cron'
 
 export const dynamic = 'force-dynamic'
 
 // Weekly Sunday digest. Triggered by Vercel Cron (see vercel.json). Vercel
 // stamps cron requests with an Authorization: Bearer <CRON_SECRET> header.
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET
-  if (cronSecret) {
-    const auth = request.headers.get('authorization')
-    if (auth !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-  }
+  const denied = denyUnlessCron(request)
+  if (denied) return denied
 
   const supabase = createAdminClient()
 

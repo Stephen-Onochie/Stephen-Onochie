@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isOwner, needsSecondFactor, safeNextPath } from '@/lib/auth/access'
 
 function isSupabaseConfigured() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -79,18 +80,31 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(url)
       }
 
-      const allowedEmail = process.env.ALLOWED_EMAIL
-      if (allowedEmail && user.email !== allowedEmail) {
+      if (!isOwner(user)) {
         await supabase.auth.signOut()
         const url = request.nextUrl.clone()
         url.pathname = '/login'
         url.searchParams.set('error', 'unauthorized')
         return NextResponse.redirect(url)
       }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+      if (needsSecondFactor(user, session?.access_token)) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/login/verify'
+        url.search = ''
+        url.searchParams.set('next', pathname + request.nextUrl.search)
+        const redirect = NextResponse.redirect(url)
+        // Keep a session that was refreshed during this request.
+        response.cookies.getAll().forEach(c => redirect.cookies.set(c))
+        return redirect
+      }
     }
 
     if (pathname === '/login' && user) {
-      const next = request.nextUrl.searchParams.get('next') || '/apps'
+      const next = safeNextPath(request.nextUrl.searchParams.get('next'))
       return NextResponse.redirect(new URL(next, request.url))
     }
 

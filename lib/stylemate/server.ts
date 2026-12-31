@@ -1,26 +1,9 @@
-import { NextResponse } from 'next/server'
-import type { SupabaseClient, User } from '@supabase/supabase-js'
-import { createClient } from '@/lib/supabase/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { WARDROBE_IMAGES_BUCKET } from '@/lib/stylemate/constants'
 import type { ImageMediaType } from '@/lib/stylemate/claude'
 import type { ImageInput } from '@/lib/stylemate/images'
 
-type OwnerResult =
-  | { ok: true; supabase: SupabaseClient; user: User }
-  | { ok: false; response: NextResponse }
-
-export async function requireOwner(): Promise<OwnerResult> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return { ok: false, response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) }
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return { ok: false, response: NextResponse.json({ error: 'Unauthorized' }, { status: 403 }) }
-  }
-  return { ok: true, supabase, user }
-}
+export { ownerSession as requireOwner } from '@/lib/auth/owner'
 
 /** Single-owner app: machine routes (Gmail ingest, weekly cron) write as this user. */
 export function ownerUserId(): string | null {

@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import {
   DEFAULT_PROMPT,
@@ -8,25 +7,13 @@ import {
   bootstrapPrompt,
   generateKey,
 } from '@/lib/internship/automation'
+import { requireOwner } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 
 // Owner-only backing API for the tracker's Automation tab. The tables are
 // service-role only, so this checks the signed-in owner and then reads/writes
 // with the admin client.
-async function requireOwner(): Promise<string | NextResponse> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-  }
-  return user.id
-}
-
 async function readState(userId: string) {
   const admin = createAdminClient()
   const [auto, runs] = await Promise.all([

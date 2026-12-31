@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
-import { createClient } from '@/lib/supabase/server'
 import { isHiddenNonUS } from '@/lib/internship/location'
 import { buildDigest } from '@/lib/internship/digest'
 import { fetchApplications, fetchResponses } from '@/lib/internship/supabase'
@@ -11,6 +10,7 @@ import type {
   WeeklyGoal,
   InternshipSettings,
 } from '@/types/internship'
+import { ownerSession } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,13 +19,9 @@ export const dynamic = 'force-dynamic'
 // the cron route, it ignores the email_nudges_enabled toggle so it can be used
 // to verify delivery before turning nudges on.
 export async function POST() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
+  const { supabase, user } = auth
 
   const { data: settings, error: settingsErr } = await supabase
     .from('internship_settings')

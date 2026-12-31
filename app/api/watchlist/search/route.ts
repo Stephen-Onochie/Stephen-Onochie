@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { searchTitles, TmdbNotConfiguredError } from '@/lib/watchlist/tmdb'
+import { ownerSession } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
 
   const q = new URL(request.url).searchParams.get('q')?.trim()
   if (!q) return NextResponse.json({ results: [] })

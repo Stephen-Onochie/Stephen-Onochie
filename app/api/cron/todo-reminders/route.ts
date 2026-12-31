@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { sendNotification, setVapidDetails } from 'web-push'
+import { sameSecret } from '@/lib/auth/cron'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { todoUserId } from '@/lib/todo/admin'
 import { pushConfig } from '@/lib/todo/push-config'
@@ -21,8 +22,8 @@ export async function GET(request: Request) {
   const db = createAdminClient()
   const config = await pushConfig(db)
   const auth = request.headers.get('authorization')
-  const secrets = [process.env.CRON_SECRET, config?.cronSecret].filter(Boolean)
-  if (!secrets.some(s => auth === `Bearer ${s}`)) {
+  const secrets = [process.env.CRON_SECRET, config?.cronSecret]
+  if (!secrets.some(s => s && sameSecret(auth, `Bearer ${s}`))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   if (!config) return NextResponse.json({ sent: 0, reason: 'reminders not turned on' })

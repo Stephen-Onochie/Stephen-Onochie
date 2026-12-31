@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
+import { ownerSession } from '@/lib/auth/owner'
 import type { BookSearchResult } from '@/types/reading'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 interface OpenLibraryDoc {
   title?: string
@@ -11,6 +12,9 @@ interface OpenLibraryDoc {
 }
 
 export async function GET(request: Request) {
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
+
   const { searchParams } = new URL(request.url)
   const q = searchParams.get('q')?.trim()
   if (!q) return NextResponse.json([])

@@ -1,17 +1,16 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { normalizeUrl } from '@/lib/wishlist/items'
 import { fetchPublic } from '@/lib/net/public-fetch'
 import { extractProductImage } from '@/lib/wishlist/product-image'
+import { ownerSession } from '@/lib/auth/owner'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 // Owner-only: finds the main photo on a gift's product page.
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
 
   const payload = await request.json().catch(() => null)
   const url = typeof payload?.url === 'string' ? normalizeUrl(payload.url) : null

@@ -1,3 +1,4 @@
+import { sameSecret } from '@/lib/auth/cron'
 import { createMcpHandler } from 'mcp-handler'
 import { z } from 'zod'
 import * as hevy from '@/lib/hevy/client'
@@ -534,8 +535,10 @@ const handler = createMcpHandler(
 function authorized(req: Request) {
   const secret = process.env.MCP_HEVY_SECRET
   if (!secret) return false
-  const url = new URL(req.url)
-  return url.searchParams.get('key') === secret
+  return (
+    sameSecret(req.headers.get('authorization'), `Bearer ${secret}`) ||
+    sameSecret(new URL(req.url).searchParams.get('key'), secret)
+  )
 }
 
 async function withAuth(req: Request) {

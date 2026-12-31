@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { openRouterChat } from '@/lib/openrouter'
+import { ownerSession } from '@/lib/auth/owner'
 
 // Suggests companies (and search terms) for a focus area the owner is
 // exploring, via OpenRouter with web search so the list reflects who is
@@ -17,15 +17,8 @@ interface Suggestion {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  const allowedEmail = process.env.ALLOWED_EMAIL
-  if (allowedEmail && user.email !== allowedEmail) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-  }
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
 
   const apiKey = process.env.OPENROUTER_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'OpenRouter not configured' }, { status: 500 })

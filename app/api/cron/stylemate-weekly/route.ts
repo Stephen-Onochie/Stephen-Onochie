@@ -6,6 +6,7 @@ import { errorMessage, ownerUserId } from '@/lib/stylemate/server'
 import { planWeek } from '@/lib/stylemate/week'
 import { buildWeeklyEmail } from '@/lib/stylemate/weekly-email'
 import type { WardrobeItem } from '@/types/stylemate'
+import { denyUnlessCron } from '@/lib/auth/cron'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
@@ -19,10 +20,8 @@ function easternHour(): number {
 // Sunday outfit plan. vercel.json fires this at both 12:00 and 13:00 UTC so one
 // of them lands on 8am Eastern across daylight saving; the other exits early.
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET
-  if (!cronSecret || request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const denied = denyUnlessCron(request)
+  if (denied) return denied
 
   const force = new URL(request.url).searchParams.get('force') === '1'
   if (!force && easternHour() !== SEND_HOUR_EASTERN) {

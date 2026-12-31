@@ -208,12 +208,22 @@ IVEN is the live private app shell — a JARVIS-style personal OS replacing the 
 - **Page:** `useNodeStatus` loads status, subscribes to Realtime, polls every 30 s while the channel isn't joined, refetches on focus. Online = `received_at` within 35 s (`isOnline`). Every payload field is optional (`normalizePayload` in `lib/compute-node/metrics.ts`); a card only renders if its value arrived.
 - **Agent:** `compute-node-agent/` (PowerShell 5.1, see its README). Settings → PC agent issues the key and shows one command to paste on the PC (`lib/compute-node/install-command.ts` → `setup.ps1`, which downloads the rest from `main`). Only the key's hash is stored, so it is shown once. Never commit a real `config.json`.
 
+## Security
+
+- **Ownership is decided only in `lib/auth/access.ts`** (`isOwner`): `ALLOWED_EMAIL`, else the uid in `HEALTH_USER_ID`, else deny. Never read `ALLOWED_EMAIL` elsewhere.
+- **Every new `app/api` route needs a guard** or an entry in `PUBLIC_ROUTES` in `lib/security/repo.test.ts`; the test fails otherwise. Machine routes compare keys with `sameSecret`, crons start with `denyUnlessCron` (`lib/auth/cron.ts`), which refuses everyone when `CRON_SECRET` is missing.
+- **Two-factor** (Supabase TOTP): enrolled in Site Settings → Security, enforced in `middleware.ts` and `ownerSession` once a device is verified, code entered at `/login/verify`. Browser queries go straight to Supabase and skip those checks, so sensitive tables (Finance) also need a restrictive RLS policy on `auth.jwt()->>'aal' = 'aal2'`. Lost every device: delete the rows in `auth.mfa_factors` from the Supabase dashboard.
+- **Server-side fetches of an address someone supplied** go through `lib/net/public-fetch.ts`. **Post-login redirects** go through `safeNextPath`.
+- **Public writes** call `rateLimited` (`lib/net/rate-limit.ts`, table `rate_limits`).
+- The same test scans the repo for keys. The repo is public: no secrets, and no personal or financial data, ever.
+- The Ojis @ 50 guest functions and ticket images are service-role only since Dec 30 2026.
+
 ## Key Conventions
 
 - **Package manager is pnpm.** Vercel deploys with `pnpm install --frozen-lockfile`, which fails the build if `pnpm-lock.yaml` is out of sync with `package.json`. **Always add/remove deps with `pnpm add` / `pnpm remove`** (or run `pnpm install --lockfile-only` after editing `package.json`) and commit the updated `pnpm-lock.yaml`. Do NOT use `npm install` — it only updates `package-lock.json`, leaving the pnpm lockfile stale and breaking the deploy. (`package-lock.json` is gone on purpose; don't bring it back.)
 - Dev server `pnpm dev`. **Before pushing run `pnpm check`** (types, ESLint, Vitest) and `pnpm build`; GitHub Actions runs the same on every push. Tests are `lib/**/*.test.ts`, pinned to `TZ=America/New_York`.
 - **Migrations:** adding a file to `supabase/migrations/` does not apply it. Apply it to the live project in the same session and confirm it (`list_migrations`); the Compute Node app sat broken for five days because that step was missed.
-- Owner-only API routes use `requireOwner` from `lib/auth/owner.ts` (middleware only guards pages)
+- Owner-only API routes use `ownerSession` or `requireOwner` from `lib/auth/owner.ts` (middleware only guards pages). See "Security"
 - **OpenRouter chat calls go through `openRouterChat` in `lib/openrouter.ts`**, never a raw `fetch`. It tries the caller's models (per-feature env override, then `OPENROUTER_MODEL`), then `FALLBACK_MODELS`, moving on only when a model 404s (retired); other errors are returned untouched. A retired `OPENROUTER_MODEL` once broke every AI feature at once (Dec 2026).
 - Supabase client helpers live in `lib/supabase/`; browser client in `client.ts`, server client in `server.ts`
 - App-specific types in `/types/<app-name>.ts`; app-specific Supabase helpers in `lib/<app-name>/supabase.ts`

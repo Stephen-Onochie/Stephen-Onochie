@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { sameSecret } from '@/lib/auth/cron'
 import { parseHealthExport } from '@/lib/health/parse'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
   // raw secret. `Authorization: Bearer <secret>` is still accepted as a fallback.
   const customSecret = req.headers.get('x-health-secret')
   const authHeader = req.headers.get('authorization')
-  const authorized = customSecret === secret || authHeader === `Bearer ${secret}`
+  const authorized = sameSecret(customSecret, secret) || sameSecret(authHeader, `Bearer ${secret}`)
 
   if (!authorized) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

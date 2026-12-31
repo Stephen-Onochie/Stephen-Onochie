@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fetchPublicBytes } from '@/lib/net/public-fetch'
+import { sameSecret } from '@/lib/auth/cron'
 import { tagClothing } from '@/lib/stylemate/claude'
 import { tagsToColumns } from '@/lib/stylemate/items'
 import { claudeMediaType, errorMessage, extFor, ownerUserId, uploadImage } from '@/lib/stylemate/server'
@@ -35,13 +37,10 @@ async function fetchProductImage(url: string | null | undefined): Promise<{ byte
       parsed.searchParams.set('h', '0')
       parsed.searchParams.delete('filter')
     }
-    const res = await fetch(parsed, { signal: AbortSignal.timeout(8000), redirect: 'follow' })
-    if (!res.ok) return null
-    const mimeType = res.headers.get('content-type') ?? ''
-    if (!claudeMediaType(mimeType)) return null
-    const bytes = Buffer.from(await res.arrayBuffer())
-    if (bytes.length === 0 || bytes.length > MAX_IMAGE_BYTES) return null
-    return { bytes, mimeType: claudeMediaType(mimeType)! }
+    const file = await fetchPublicBytes(parsed.toString(), { accept: 'image/*', maxBytes: MAX_IMAGE_BYTES })
+    const mimeType = claudeMediaType(file?.contentType)
+    if (!file?.bytes.length || !mimeType) return null
+    return { bytes: file.bytes, mimeType }
   } catch {
     return null
   }
@@ -67,7 +66,7 @@ export async function POST(req: Request) {
   const secret = process.env.STYLEMATE_INGEST_SECRET
   const userId = ownerUserId()
   if (!secret || !userId) return NextResponse.json({ error: 'Ingest not configured' }, { status: 500 })
-  if (req.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!sameSecret(req.headers.get('authorization'), `Bearer ${secret}`)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

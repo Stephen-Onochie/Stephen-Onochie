@@ -3,12 +3,12 @@
 // Content-Security-Policy scoped to what the site actually loads:
 // - self for app assets/API; Supabase for auth + storage (https + websocket realtime)
 // - Instagram for the profile embed iframe; youtube-nocookie for Watchlist trailers
-// - Google Fonts for the Ojis @ 50 check-in pages (Playfair Display + Manrope)
-// - 'unsafe-inline'/'unsafe-eval' on scripts are required by Next.js' inline runtime
+// - 'unsafe-inline' on scripts is required by Next.js' inline runtime; 'unsafe-eval'
+//   only by its dev server, so production doesn't allow it
 //   (tighten later with nonces if desired)
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
@@ -38,25 +38,7 @@ const securityHeaders = [
   },
 ]
 
-
-// Short, trustworthy ticket links for the Ojis @ 50 invitations.
-// stephenonochie.com/t/0010 -> the hosted ticket image for OJIS-2026-0010.
-// A supabase.co URL in a text message to 350 guests reads as spam; this does not.
-const ticketRedirects = {
-  async redirects() {
-    return [
-      {
-        source: '/t/:id(\\d{1,4})',
-        destination:
-          'https://qaunsrwutckiovtkvuhm.supabase.co/storage/v1/object/public/ojis-tickets/OJIS-2026-:id.jpg',
-        permanent: false,
-      },
-    ]
-  },
-}
-
 const nextConfig = {
-  ...ticketRedirects,
   async headers() {
     return [
       {

@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import AnalyticsPanel from '@/components/site-settings/AnalyticsPanel'
 import ResumePanel from '@/components/site-settings/ResumePanel'
 import SiteSettingsPanel from '@/components/site-settings/SiteSettingsPanel'
+import SecurityPanel from '@/components/site-settings/SecurityPanel'
 import ProjectsEditor from '@/components/public-view/ProjectsEditor'
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { key: 'resume', label: 'Résumé' },
   { key: 'projects', label: 'Projects' },
   { key: 'settings', label: 'Site settings' },
+  { key: 'security', label: 'Security' },
 ] as const
 
 type Tab = (typeof TABS)[number]['key']
@@ -63,6 +65,7 @@ function SiteSettings() {
       {tab === 'resume' && <ResumePanel supabase={supabase} />}
       {tab === 'projects' && <ProjectsEditor supabase={supabase} />}
       {tab === 'settings' && <SiteSettingsPanel supabase={supabase} />}
+      {tab === 'security' && <SecurityPanel supabase={supabase} />}
     </IvenModule>
   )
 }

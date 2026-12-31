@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { ownerSession } from '@/lib/auth/owner'
+import { fetchPublic } from '@/lib/net/public-fetch'
 
 // Best-effort metadata scrape for quick-add. Fetches the job URL server-side
 // (avoids CORS) and pulls company/role/location from OpenGraph + JSON-LD +
@@ -30,13 +31,8 @@ function meta(html: string, prop: string): string | null {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await ownerSession()
+  if (!auth.ok) return auth.response
 
   let body: { url?: string }
   try {
@@ -55,14 +51,7 @@ export async function POST(request: Request) {
   let location: string | null = null
 
   try {
-    const res = await fetch(url, {
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (compatible; InternshipTracker/1.0; +https://stephenonochie.com)',
-      },
-      signal: AbortSignal.timeout(8000),
-    })
-    const html = await res.text()
+    const html = (await fetchPublic(url))?.body ?? ''
 
     // JSON-LD JobPosting is the richest source when present.
     const ldMatches = Array.from(
