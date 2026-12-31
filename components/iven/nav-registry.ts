@@ -20,6 +20,7 @@ import {
   Gift,
   Trophy,
   Cpu,
+  Wallet,
 } from 'lucide-react'
 
 export interface NavItem {
@@ -56,6 +57,7 @@ export const NAV_APPS: NavItem[] = [
   { id: 'wishlist', label: 'WISHLIST', icon: Gift, href: '/apps/wishlist' },
   { id: 'deca', label: 'DECA', icon: Trophy, href: '/apps/deca' },
   { id: 'compute-node', label: 'COMPUTE NODE', icon: Cpu, href: '/apps/compute-node' },
+  { id: 'finance', label: 'FINANCE', icon: Wallet, href: '/apps/finance' },
 ]
 
 // Longest match wins so /apps/native-clock/settings belongs to Native Clock.
