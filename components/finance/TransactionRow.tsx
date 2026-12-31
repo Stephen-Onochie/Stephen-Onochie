@@ -4,17 +4,20 @@ import { useState } from 'react'
 import type { FinanceAccount, FinanceCategory, FinanceTransaction } from '@/types/finance'
 import { Money, button, field, fieldClass, messageOf, post, primary, secondary, soft } from './ui'
 
-export function CategorySelect({ categories, value, onChange, id, empty = 'Not sorted' }: {
+export function CategorySelect({ categories, value, onChange, id, empty = 'Not sorted', withNone = false }: {
   categories: FinanceCategory[]
   value: string
   onChange: (id: string) => void
   id: string
   empty?: string
+  /** Adds a choice for transactions with no category. */
+  withNone?: boolean
 }) {
   const groups = [['spend', 'Spending'], ['income', 'Income'], ['transfer', 'Transfers (not counted)']] as const
   return (
     <select id={id} value={value} onChange={e => onChange(e.target.value)} className={fieldClass} style={field}>
       <option value="">{empty}</option>
+      {withNone && <option value="none">Not sorted</option>}
       {groups.map(([kind, label]) => (
         <optgroup key={kind} label={label}>
           {categories.filter(c => c.kind === kind).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}

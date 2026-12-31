@@ -10,16 +10,17 @@ import { button, card, field, fieldClass, secondary, soft } from './ui'
 const PAGE = 60
 const DAY = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
-export default function TransactionsTab({ supabase, categories, accounts, version, onChanged }: {
+export default function TransactionsTab({ supabase, categories, accounts, version, initialCategory = '', onChanged }: {
   supabase: SupabaseClient
   categories: FinanceCategory[]
   accounts: FinanceAccount[]
   version: number
+  initialCategory?: string
   onChanged: () => void
 }) {
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('')
+  const [category, setCategory] = useState(initialCategory)
   const [account, setAccount] = useState('')
   const [limit, setLimit] = useState(PAGE)
   const [rows, setRows] = useState<FinanceTransaction[] | null>(null)
@@ -37,7 +38,8 @@ export default function TransactionsTab({ supabase, categories, accounts, versio
   useEffect(() => {
     let live = true
     let q = supabase.from('finance_transactions').select(TX_COLUMNS, { count: 'exact' })
-    if (category) q = q.eq('category_id', category)
+    if (category === 'none') q = q.is('category_id', null)
+    else if (category) q = q.eq('category_id', category)
     if (account) q = q.eq('account_id', account)
     const words = search.replace(/[%_\\"(),]/g, ' ').trim()
     if (words) q = q.or(['name', 'raw_name', 'note'].map(c => `${c}.ilike."%${words}%"`).join(','))
@@ -59,7 +61,7 @@ export default function TransactionsTab({ supabase, categories, accounts, versio
     <div className="flex max-w-[860px] flex-col gap-4">
       <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr]">
         <input type="search" aria-label="Search transactions" placeholder="Search names and notes" value={typed} onChange={e => setTyped(e.target.value)} className={fieldClass} style={field} />
-        <div><label className="sr-only" htmlFor="tx-category">Category</label><CategorySelect id="tx-category" categories={categories} value={category} empty="All categories" onChange={v => { setCategory(v); setLimit(PAGE) }} /></div>
+        <div><label className="sr-only" htmlFor="tx-category">Category</label><CategorySelect id="tx-category" categories={categories} value={category} empty="All categories" withNone onChange={v => { setCategory(v); setLimit(PAGE) }} /></div>
         <select aria-label="Account" value={account} onChange={e => { setAccount(e.target.value); setLimit(PAGE) }} className={fieldClass} style={field}>
           <option value="">All accounts</option>
           {accounts.map(a => <option key={a.id} value={a.id}>{a.name}{a.mask && ` ${a.mask}`}</option>)}
